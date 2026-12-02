@@ -15,5 +15,12 @@
     "sar_boundary_recovery": "8/8",
     "false_upgrades": 1,
     "note": "Automated L2 reviewer over the queue: pipeline+reviewer right-call 98.9% vs 91.2% pipeline alone. The single false upgrade (CASE-GEN025) is evidence-identical to SAR-labelled cases - the priced cost of the AUTO_SAR_CASH_GEO rule under the asymmetric cost model."
+  },
+  "rag": {
+    "embedder": "hashing-768 (offline, deterministic; endpoint embedder pluggable via AML_EMBED_ENDPOINT)",
+    "documents": 118,
+    "typology_hit_at_3_pct": 96.7,
+    "precedent_class_agreement_pct": 100.0,
+    "note": "Leave-one-out on the 91 bench cases. Typologies use a fixed expanded-query track (measured +8.8pts over the summary query); precedents use confidence-gated multi-attempt retrieval. Retrieval is evidence for the record, never a decision input."
   }
 }

@@ -327,8 +327,43 @@ def post_auto_review() -> Dict[str, Any]:
     verdicts = run_auto_reviews(cases, preds, db_path=bench_db)
     from agent.review.review_queue import list_pending
 
+    # Attach the RAG evidence pack to each verdict for the record. The
+    # reviewer's rules never see it (doctrine: retrieval is evidence,
+    # not a decision input) - it answers "what does the case law say?"
+    try:
+        from agent.rag.build import build_index
+        from agent.rag.retriever import retrieve_for_case
+        from agent.rag.store import count as rag_count
+
+        if rag_count() == 0:
+            build_index()
+        for v in verdicts:
+            pack = retrieve_for_case(cases[v["case_id"]])
+            v["rag_context"] = {"confidence": pack["confidence"],
+                                "attempts_used": pack["attempts_used"],
+                                "typologies": pack["typologies"],
+                                "precedents": pack["precedents"]}
+    except Exception:
+        pass
     return {"reviewed": len(verdicts), "verdicts": verdicts,
             "still_pending": len(list_pending(db_path=bench_db))}
+
+
+@app.get("/api/rag/context/{case_id}")
+def get_rag_context(case_id: str) -> Dict[str, Any]:
+    """The RAG evidence pack for one bench case: typology cards, precedent
+    cases (leave-one-out), policy clauses, and the retrieval attempts log.
+    Evidence for the record - never an input to any decision."""
+    from agent.rag.build import build_index
+    from agent.rag.retriever import retrieve_for_case
+    from agent.rag.store import count as rag_count
+
+    case_path = BASE_DIR / "evals" / "cases" / f"{case_id}.json"
+    if not case_path.exists():
+        raise HTTPException(status_code=404, detail=f"bench case {case_id} not found")
+    if rag_count() == 0:
+        build_index()
+    return retrieve_for_case(json.loads(case_path.read_text()))
 
 
 @app.post("/api/run-stream")

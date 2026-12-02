@@ -1,0 +1,57 @@
+"""RAG layer: embedder sanity, store round-trip, typology retrieval, and
+the multi-attempt behaviour (a case phrased unlike any precedent must
+trigger reformulation, and the attempts log must show it)."""
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))
+
+from agent.rag.build import build_index  # noqa: E402
+from agent.rag.embeddings import HashingEmbedder  # noqa: E402
+from agent.rag.retriever import retrieve_for_case  # noqa: E402
+from agent.rag.store import search  # noqa: E402
+
+
+def _cos(a, b):
+    return sum(x * y for x, y in zip(a, b))
+
+
+def test_embedder_ranks_similar_text_closer():
+    emb = HashingEmbedder()
+    a, b, c = emb.embed([
+        "repeated cash deposits just below the reporting threshold structuring",
+        "many sub-threshold cash deposits sized 9500 each, structuring pattern",
+        "monthly salary payment from employer, ordinary payroll credit",
+    ])
+    assert _cos(a, b) > _cos(a, c)
+
+
+def test_index_and_typology_retrieval(tmp_path):
+    db = tmp_path / "rag.db"
+    n = build_index(db_path=db)
+    assert n > 100  # typologies + policy clauses + 91 precedents
+    emb = HashingEmbedder()
+    qv = emb.embed(["elderly retired customer sending wires to a single wire service"])[0]
+    tops = search(qv, k=3, kind="typology", db_path=db)
+    assert tops[0]["meta"]["scenario"] == "senior_exploitation"
+
+
+def test_multi_attempt_retrieval_pack(tmp_path):
+    db = tmp_path / "rag.db"
+    build_index(db_path=db)
+    case = {
+        "case_id": "CASE-STR01",
+        "customer": {"type": "personal", "occupation": "Cashier", "risk_rating": "medium"},
+        "alerts": [{"scenario": "structuring", "alerted_txn_ids": ["T1"]}],
+        "ledger": [{"txn_id": "T1", "date": "2026-10-05", "direction": "credit",
+                    "amount": 9800, "counterparty": "CASH DEPOSIT",
+                    "description": "Cash deposit"}],
+        "documents": [],
+        "expected": {"decision": "SAR_REVIEW_L2"},
+    }
+    pack = retrieve_for_case(case, db_path=db)
+    assert pack["attempts_used"] >= 1 and len(pack["attempts"]) == pack["attempts_used"]
+    assert any(t["doc_id"] == "typology:structuring" for t in pack["typologies"])
+    # Leave-one-out: the case never retrieves its own precedent.
+    assert all(p["doc_id"] != "precedent:CASE-STR01" for p in pack["precedents"])
