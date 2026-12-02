@@ -1,149 +1,103 @@
 # AML Investigation Agent
 
-An agentic pipeline that automates AML case investigation: it computes risk and behavior signals, runs a policy engine, then generates an LLM-backed justification for the decision. Built with LangGraph, FastAPI, and React.
+**Deterministic policy decides. The LLM only narrates. Humans keep the risk decision.**
 
----
-![AML_Investigation_Agent](images/D4FE330E-81BA-4980-B855-DD2420837FF3.png)
+An end-to-end AML alert-investigation system: an enriched case (alerts + flagged
+transactions + customer snapshot) goes in; a decision, a computed case record, and —
+when a model is attached — a machine-checked narrative come out. Escalations wait in a
+human review queue, because a SAR determination is a human act.
 
----
-![AML_Investigation_Agent](images/7848335C-A538-45AA-831E-ADF3BB812D54.png)
----
+Built with LangGraph, FastAPI, and React. The design doctrine, borrowed from how
+production AML vendors are converging: *prompting is not enforcement — judgment may be
+probabilistic, correctness may not.*
 
-## What problem does this solve?
+## Measured results
 
-**Investigative automation for AML (anti–money laundering).**
+Frozen bench, 91 synthetic investigation cases (dataset v2), pipeline
+`GT_V1+CAL_V1.1+EXPL_V2+DS_V2`, scored with asymmetric costs (a missed escalation
+costs 4× an over-escalation) and a separate record-quality gate:
 
-- **Massive alert queues** — Teams drown in transaction-monitoring alerts and pending tasks.
-- **Rising regulatory pressure** — Regulators expect consistent, documented decisions.
-- **Expensive manual work** — Each case is reviewed by hand; slow and inconsistent.
+| Metric | Result |
+|---|---|
+| Right-call accuracy | **91.2%** |
+| Record-pass (complete, reconciled case record) | **91.2%** |
+| Missed escalations | **0** |
+| Over-escalations | **0** |
+| Specificity on benign cases | **100%** |
+| Checklist gate | **91/91** runs complete |
+| Shortcut audit | No trivial baseline (date / amount / single feature) recovers the labels |
 
-This project turns a single “enriched case” (alerts + transactions + customer snapshot) into a **decision** (e.g. CLOSE_NO_ACTION, L1_REVIEW, ESCALATE_L2, SAR_REVIEW_L2) plus a **short, audit-ready justification** — so investigators get a consistent first pass and auditors get clear reasoning.
+Honest caveats: the only wrong calls are 8 SAR-tier boundary cases, left to the human
+queue by design rather than tuned away — thresholds were deliberately not fitted to
+chase 100%. Narrative quality is not yet scored; the LLM phase
+(`evals/run_llm_eval.py`) runs against a local model. Reproduce the bench with
+`python evals/run_eval.py`. Dataset design: [docs/DATASET_STRATEGY.md](docs/DATASET_STRATEGY.md).
 
----
+## Run it
 
-## Who is it for?
-
-- **OCC-regulated banks** — Transaction monitoring and alert triage.
-- **Payroll / fintech platforms** — Compliance and SAR workflows.
-- **Global exchanges** — Alert backlogs, investigator workload, policy consistency, regulatory reporting.
-
----
-
-## How we tackle it
-
-1. **Risk + behavior signals** — Derived from the enriched case (amounts, velocity, crypto %, patterns, etc.).
-2. **Deterministic policy engine** — Rule-based evaluation on those signals → decision + reasons + debug signals.
-3. **LLM justification** — A local LLM (e.g. via LM Studio) writes a short, structured narrative from the policy output only (no extra data), so the narrative stays aligned with the decision.
-4. **Validation** — Check that the justification is present and valid; optional guardrails (e.g. must reference policy reasons).
-
-So: **signals → policy decision → narrative → validate**. The “intelligence” is in the policy rules and the structured prompt; the LLM only explains, it doesn’t decide.
-
----
-
-## Data used
-
-- **Enriched cases** — `Generate_Data/enriched_cases/enriched_cases.jsonl`. Each line is one case: `case_id`, `customer_id`, `customer_snapshot`, `case_metadata`, `alerts_in_case`, `flagged_transactions`, `behavior_snapshot`. The UI and API load cases from here (and optionally attach customer names from `Generate_Data/customer_engine/customer_profiles.jsonl`).
-- **Policy** — `policies/policy_v1.json` (and optional `policy_v1.md`). Defines decision tiers, thresholds, and rule blocks the policy engine evaluates.
-- **LLM** — No extra data. The LLM only sees the policy engine output (decision, reasons, debug_signals) and a fixed system prompt so it can’t invent new facts.
-
----
-
-## Architecture (high level)
-
-```
-[Frontend]  →  [FastAPI]  →  [LangGraph]
-   React          API           pipeline
-                    ↓
-            enriched_case
-                    ↓
-   tool1_risk → tool2_behavior → policy_engine → llm_justify → validate
-        ↓              ↓               ↓              ↓            ↓
-   risk_signals  behavior_signals  policy_decision  llm_justification  validation_ok
+```bash
+docker compose up --build
+# UI  → http://localhost:5173      API health → http://localhost:8000/health
 ```
 
-- **Frontend (React + Vite):** Case dropdown (by customer name), “Run Agent”, streaming progress, then result (validation, decision, reasons, LLM justification).
-- **API (FastAPI):** `GET /api/cases` (list cases, one per customer), `POST /api/run` (run agent, return final state), `POST /api/run-stream` (same run but SSE progress events).
-- **Graph (LangGraph):** Single linear graph. One shared state (TypedDict); each node reads from state and writes back a delta (e.g. `risk_signals`, then `behavior_signals`, then `policy_decision`, then `llm_justification`, then `validation_ok` / `validation_errors`).
+No Docker? Native quickstart, production build, environment variables, and deployment
+options are in [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md). The stack runs fully without
+an LLM attached: decisions and records are complete; the narrative panel honestly
+reports *not generated* instead of inventing one.
 
----
+![Investigation result — decision, case record, signals](docs/images/ui-result.png)
+![Cases and the human review queue](docs/images/ui-home.png)
 
-## How LangGraph is used
+A two-minute guided walkthrough is in [docs/DEMO.md](docs/DEMO.md).
 
-- **State:** One `AgentState` TypedDict: `enriched_case`, `risk_signals`, `behavior_signals`, `policy_decision`, `llm_justification`, `llm_justification_meta`, `validation_ok`, `validation_errors`.
-- **Nodes:**  
-  - `tool1_risk` — calls risk-signals logic on `enriched_case`, returns `risk_signals` (or validation error).  
-  - `tool2_behavior` — calls behavior-signals logic on `enriched_case`, returns `behavior_signals`.  
-  - `policy_engine` — runs `PolicyEngine.evaluate_enriched_case(enriched_case)` (which uses risk + behavior internally), returns `policy_decision`.  
-  - `llm_justify` — builds a prompt from `policy_decision` + system prompt, calls LM Studio, parses JSON, validates keys and guardrails, returns `llm_justification` (+ meta).  
-  - `validate` — checks `policy_decision` and `llm_justification` (e.g. present and non-empty), returns `validation_ok` and `validation_errors`.
-- **Edges:** Linear: tool1 → tool2 → policy_engine → llm_justify → validate → END. No branching; state is passed along and merged after each node.
-- **Streaming:** For the UI, the API uses `graph.stream(state, stream_mode="values")` and sends SSE progress events (one per node) so the frontend can show “Calculating risk…”, “Running policy…”, etc., then the final result.
+## How an investigation flows
 
-So LangGraph is used as a **fixed, linear pipeline** with shared state and clear node boundaries — no cycles or conditional edges.
+```
+enriched case
+  → risk + behavior signals            (computed from the case data)
+  → policy engine GT_V1                (the decision — deterministic, reasoned)
+  → movement floor CAL_V1.1            (raise-only: fast in-and-out money escalates)
+  → explanation layer EXPL_V2          (verified documents may close; assertions never do)
+  → findings substrate                 (the case record: per-counterparty, reconciled)
+  → LLM justification                  (narrates the decision; checked against the record)
+  → validation + checklist gate        (every run's required work: done, N/A, or visibly failed)
+  → append-only audit log              (every run, answered or refused, is on the record)
+  → human review queue                 (escalations wait for a person; SAR is decided here)
+```
 
----
+Every layer is versioned and frozen in a manifest (`config/layers.json`); a silent
+change to any layer fails CI. Policy: [docs/VERSIONING.md](docs/VERSIONING.md).
+Full architecture: [ARCHITECTURE.md](ARCHITECTURE.md). What building it taught:
+[SYSTEM_DESIGN_LESSONS.md](SYSTEM_DESIGN_LESSONS.md).
 
-## Important implementation details
+## Design principles
 
-- **Policy engine** — Loads JSON policy, runs rule blocks (thresholds, severity), merges risk/behavior with case data, applies conflict resolution, outputs decision + reasons + debug_signals. All logic is in `agent/policy_engine/`.
-- **LLM node** — Only gets a slice of `policy_decision` (decision, confidence, reasons, required_next_actions, debug_signals). Output is validated JSON with required keys (e.g. case_summary, risk_assessment_summary, policy_alignment_explanation, recommended_action_rationale). Optional guardrail: justification should reference at least one of the policy reasons.
-- **Customer names in UI** — API loads `customer_profiles.jsonl`, builds `customer_id → "first_name last_name"`, attaches `customer_name` to each case in `/api/cases`. Dropdown shows one case per customer (deduplicated by `customer_id`).
+1. **The LLM never decides.** It writes from the policy output only, and its numbers
+   are verified against the computed record before anything is shown.
+2. **The record is the product.** A decision without a complete, reconciled
+   counterparty record does not pass the gate.
+3. **Refusal and escalation are capabilities.** Verified evidence can close a case;
+   asserted stories cannot; the SAR call belongs to a human with a reason code.
+4. **Every run is auditable.** An append-only log records answered, refused, and
+   failed runs alike; logging failures never block a response.
+5. **Frozen means frozen.** Layers, datasets, and thresholds are versioned, never
+   edited in place — a better threshold earns a new version, not a quiet tweak.
 
----
+## Repository map
 
-## Tech stack
+| Path | What |
+|---|---|
+| `agent/` | Signals, policy engine, calibration + explanation layers, findings, evaluator, review queue, audit log |
+| `api/` | FastAPI service (`/api/cases`, `/api/run`, `/api/run-stream`, `/api/review-queue`, `/api/scorecard`, `/health`) — [docs/API.md](docs/API.md) |
+| `frontend/` | React UI: case picker, live pipeline steps, decision + record, review queue |
+| `evals/` | Case generators, scorer (gate → call → record), slice + LLM eval runners, committed scorecards |
+| `policies/`, `config/` | The frozen policy file and the layer manifest |
+| `tests/` | 53 tests: scorer gates, audit log, layers, evaluator, FE↔BE API contract |
+| `Generate_Data/` | The original synthetic case generator and demo cases |
 
-- **Backend:** Python 3, FastAPI, LangGraph, OpenAI-compatible client (for LM Studio).
-- **Policy + tools:** Pure Python (no LLM in policy); `agent/tools/` for risk and behavior signals; `agent/policy_engine/` for rule evaluation.
-- **Frontend:** React 18, TypeScript, Vite.
+## Status
 
----
-
-## Setup and run
-
-**1. Backend**
-
-- From repo root:
-  - `python -m venv .venv` (or use existing venv).
-  - Activate: `source .venv/bin/activate` (or `.venv\Scripts\activate` on Windows).
-  - Install: `pip install fastapi uvicorn pydantic json-repair langgraph langchain openai`.
-- Optional: run LM Studio locally, load a model (e.g. Llama 3.2 3B), start server (e.g. port 1234). If you skip this, the graph still runs but the LLM node will fail and return `llm_justification: null` with an error in meta.
-- Run API: `PYTHONPATH=. python api/main.py` (or `uvicorn api.main:app --reload` with `PYTHONPATH=.`). API listens on port 8000.
-
-**2. Frontend**
-
-- `cd frontend`
-- `npm install`
-- `npm run dev`. Dev server runs on port 5173; set `API_BASE` in the app if your API is elsewhere.
-
-**3. Data**
-
-- Ensure `Generate_Data/enriched_cases/enriched_cases.jsonl` exists (one JSON object per line per case).
-- Ensure `policies/policy_v1.json` exists.
-- Optional: `Generate_Data/customer_engine/customer_profiles.jsonl` for customer names in the dropdown.
-
-**4. Use**
-
-- Open the frontend (e.g. http://localhost:5173), pick a customer/case, click “Run Agent”. Progress streams step-by-step; then you see validation, policy decision, and LLM justification (or an error if the LLM call or validation failed).
-
----
-
-## Project layout (main pieces)
-
-- `api/main.py` — FastAPI app, `/api/cases`, `/api/run`, `/api/run-stream`.
-- `agent/graph/build_graph.py` — LangGraph definition (nodes + edges).
-- `agent/graph/state.py` — `AgentState` TypedDict.
-- `agent/graph/node.py` — tool1, tool2, policy_engine wrapper, validate node.
-- `agent/graph/node_llm_justification.py` — LLM call, JSON parse, validation, guardrails.
-- `agent/policy_engine/` — Policy loading and rule evaluation.
-- `agent/tools/` — Risk and behavior signal extraction.
-- `config/prompts.py` — System prompt for the LLM.
-- `frontend/src/App.tsx` — UI (case select, run, progress, results).
-- `policies/policy_v1.json` — Policy spec.
-- `Generate_Data/` — Enriched cases, customer profiles, and any upstream data generation.
-
----
-
-## License / status
-
-Code as-is for experimentation and demos. Not production-hardened (e.g. auth, rate limits, full error handling). Tune policy and prompts for your own rules and compliance needs.
+The deterministic pipeline, bench, UI, review queue, and one-command deployment are
+complete and verified from a clean clone. Open, by design: the LLM narrative phase
+(runs on a local model via LM Studio), and wave-2 hardening of the demo case set to
+the same standard as the bench.

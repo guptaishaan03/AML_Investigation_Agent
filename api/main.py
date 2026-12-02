@@ -51,27 +51,37 @@ def _load_customer_names() -> Dict[str, str]:
 def load_cases(limit: int = 5) -> List[Dict[str, Any]]:
     """Load up to `limit` cases from enriched_cases.jsonl, one per customer (no duplicate customer_id).
     Attach customer_name when available."""
-    # Read more lines so we have enough to deduplicate by customer_id
-    read_limit = max(limit * 3, 20)
+    # Scan the whole file (2.6k lines is cheap): cases cluster by customer,
+    # so a shallow read returns near-duplicates. Keep the first case per
+    # customer, then interleave aggregated-score bands so the picker shows a
+    # spread (quiet cases and loud ones), not just the first cluster.
     raw_cases: List[Dict[str, Any]] = []
     with ENRICHED_CASES_PATH.open("r") as f:
-        for i, line in enumerate(f):
-            if i >= read_limit:
-                break
+        for line in f:
             line = line.strip()
             if line:
                 raw_cases.append(json.loads(line))
 
-    # Keep first case per customer_id until we have `limit` unique customers
     seen_customer_ids: set = set()
-    cases: List[Dict[str, Any]] = []
+    unique: List[Dict[str, Any]] = []
     for c in raw_cases:
-        if len(cases) >= limit:
-            break
         cid = c.get("customer_id")
         if cid is not None and cid not in seen_customer_ids:
             seen_customer_ids.add(cid)
-            cases.append(c)
+            unique.append(c)
+
+    def _band(c: Dict[str, Any]) -> int:
+        score = (c.get("case_metadata") or {}).get("aggregated_score") or 0
+        return 0 if score < 200 else (1 if score < 450 else 2)
+
+    bands: Dict[int, List[Dict[str, Any]]] = {0: [], 1: [], 2: []}
+    for c in unique:
+        bands[_band(c)].append(c)
+    cases: List[Dict[str, Any]] = []
+    while len(cases) < limit and any(bands.values()):
+        for b in (0, 1, 2):
+            if bands[b] and len(cases) < limit:
+                cases.append(bands[b].pop(0))
 
     customer_names = _load_customer_names()
     for c in cases:

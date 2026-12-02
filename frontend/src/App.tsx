@@ -103,7 +103,7 @@ function App() {
   }, [])
 
   useEffect(() => {
-    fetch(`${API_BASE}/api/cases?limit=5`)
+    fetch(`${API_BASE}/api/cases?limit=8`)
       .then((res) => { if (!res.ok) throw new Error('Failed to fetch cases'); return res.json() })
       .then((data) => {
         setCases(data.cases ?? [])
