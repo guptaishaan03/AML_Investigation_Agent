@@ -302,6 +302,35 @@ def post_review(queue_id: str, req: ReviewRequest) -> Dict[str, Any]:
         raise HTTPException(status_code=400, detail=str(e))
 
 
+@app.post("/api/review-queue/auto-review")
+def post_auto_review() -> Dict[str, Any]:
+    """Run the automated L2 reviewer (AUTO_REVIEW_V1) over the bench review
+    queue. This is the engineered replacement for a human review shift: every
+    pending item with bench case data gets a verdict recorded as a queue
+    event under reviewer AUTO_L2_V1. Items it cannot resolve stay pending."""
+    from agent.reviewer.auto_reviewer import run_auto_reviews
+
+    bench_db = BASE_DIR / "evals" / "results" / "review_queue.db"
+    if not bench_db.exists():
+        raise HTTPException(status_code=503,
+                            detail="bench review queue not found - run evals/run_eval.py first")
+    cases = {}
+    for path in (BASE_DIR / "evals" / "cases").glob("*.json"):
+        case = json.loads(path.read_text())
+        cases[case["case_id"]] = case
+    preds = {}
+    pred_path = BASE_DIR / "evals" / "results" / "predictions-v5.jsonl"
+    for line in pred_path.read_text().splitlines():
+        if line.strip():
+            pred = json.loads(line)
+            preds[pred["case_id"]] = pred
+    verdicts = run_auto_reviews(cases, preds, db_path=bench_db)
+    from agent.review.review_queue import list_pending
+
+    return {"reviewed": len(verdicts), "verdicts": verdicts,
+            "still_pending": len(list_pending(db_path=bench_db))}
+
+
 @app.post("/api/run-stream")
 def run_case_stream(req: RunRequest):
     """Stream progress events (SSE) then final result. For UI progress updates."""

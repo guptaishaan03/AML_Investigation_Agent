@@ -65,6 +65,16 @@ def verify_drift() -> List[str]:
     if explanation_check.LAYER_VERSION != layers["explanation"]["version"]:
         problems.append("explanation LAYER_VERSION does not match manifest")
 
+    if "auto_reviewer" in layers:
+        from agent.reviewer import auto_reviewer
+        rev = layers["auto_reviewer"]["parameters"]
+        for key, expected in rev.items():
+            got = getattr(auto_reviewer, key, None)
+            if got != expected:
+                problems.append(f"auto_reviewer constant {key}: manifest {expected!r} != code {got!r}")
+        if auto_reviewer.LAYER_VERSION != layers["auto_reviewer"]["version"]:
+            problems.append("auto_reviewer LAYER_VERSION does not match manifest")
+
     ds = layers["dataset"]
     if dataset_fingerprint() != ds["fingerprint_sha256"]:
         problems.append("dataset changed since DS_V1 freeze (fingerprint mismatch) — bump dataset version and re-baseline scorecards")

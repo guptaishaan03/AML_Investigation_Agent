@@ -32,6 +32,15 @@ REASON_CODES = {
     "DOCUMENTED_EXPLANATION",     # verified evidence closes it after all
     "DUPLICATE_OR_SYSTEM_ALERT",  # alert artefact, not a case
     "OTHER",                      # requires a note
+    # Machine reason codes (automated L2 reviewer, AUTO_REVIEW_V1). Only
+    # events whose reviewer is AUTO_L2_V1 may carry these; the human UI
+    # offers the human subset above.
+    "AUTO_SAR_STRUCTURING_VOLUME",
+    "AUTO_SAR_CASH_GEO",
+    "AUTO_SAR_SENIOR_EXPLOITATION",
+    "AUTO_CONFIRMED_EVIDENCE",
+    "AUTO_CONFIRMED_SAR_TIER",
+    "AUTO_WEAK_ESCALATION",
 }
 ACTIONS = {
     "CONFIRMED": None,                    # stays at its current decision

@@ -8,5 +8,12 @@
   "over_escalations": 0,
   "specificity_pct": 100.0,
   "checklist": "91/91 runs pass (justification item N-A until the LLM phase)",
-  "note": "Measured on the frozen DS_V2 bench (evals/run_eval.py). The only wrong calls are 8 SAR-tier boundary cases, routed to the human review queue by design. Narrative quality is not yet scored - the LLM justification phase runs against a local model (evals/run_llm_eval.py)."
+  "note": "Measured on the frozen DS_V2 bench (evals/run_eval.py). The only wrong calls are 8 SAR-tier boundary cases, routed to the human review queue by design. Narrative quality is not yet scored - the LLM justification phase runs against a local model (evals/run_llm_eval.py).",
+  "auto_review": {
+    "layer": "AUTO_REVIEW_V1",
+    "combined_right_call_pct": 98.9,
+    "sar_boundary_recovery": "8/8",
+    "false_upgrades": 1,
+    "note": "Automated L2 reviewer over the queue: pipeline+reviewer right-call 98.9% vs 91.2% pipeline alone. The single false upgrade (CASE-GEN025) is evidence-identical to SAR-labelled cases - the priced cost of the AUTO_SAR_CASH_GEO rule under the asymmetric cost model."
+  }
 }

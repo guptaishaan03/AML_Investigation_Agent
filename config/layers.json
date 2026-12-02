@@ -1,5 +1,18 @@
 {
   "layers": {
+    "auto_reviewer": {
+      "module": "agent/reviewer/auto_reviewer.py",
+      "parameters": {
+        "BAND_HIGH": 10000.0,
+        "BAND_LOW": 9000.0,
+        "CASH_GEO_SAR_MIN_CREDITS": 4,
+        "SENIOR_SAR_MIN_CONCENTRATION": 0.8,
+        "SENIOR_SAR_MIN_DEBITS": 10000.0,
+        "STRUCTURING_SAR_MIN_BAND_CREDITS": 8,
+        "WEAK_MAX_EXPOSURE": 5000.0
+      },
+      "version": "AUTO_REVIEW_V1"
+    },
     "calibration_floor": {
       "module": "agent/calibration/movement_floor.py",
       "parameters": {

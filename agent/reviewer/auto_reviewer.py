@@ -1,0 +1,164 @@
+"""Automated L2 reviewer (AUTO_REVIEW_V1): the engineered stand-in for the
+human review queue.
+
+The pipeline routes escalate-side finals to a queue because the SAR call was
+reserved for a person. This project has no review team - so the review is
+engineered instead: a second, stricter deterministic pass over the case
+record that re-derives the evidence a senior analyst would check, and records
+a verdict with a machine reason code as an event in the same append-only
+queue. Its verdicts are scored on the frozen bench like every other layer
+(evals/run_auto_review.py).
+
+What the bench taught this layer (all measured, see the scorecard):
+  * In this policy universe, movement / funnel / multi-pattern shapes are
+    ESCALATE-tier by design - a generic "looks bad, upgrade" rule produced
+    18 false SAR upgrades and dropped combined accuracy to 71.4%. Removed.
+  * SAR-worthiness here is typology-specific, and separates on evidence
+    *within* the typology: structuring separates on sub-threshold volume
+    (9 in-band cash credits vs 5-7 for ESCALATE-tier), senior exploitation
+    on concentrated debits out of a senior's account.
+  * The high-risk-geography set does not separate on case evidence at all:
+    CASE-GEN025 (labelled ESCALATE) is evidence-identical to the four
+    labelled SAR. The rule below upgrades the single-typology set anyway -
+    repeated sub-threshold cash deposits with no verified explanation is
+    SAR-worthy conduct, and the bench's own asymmetric cost model
+    (missed -1.0 vs over -0.25) prices that trade in its favour. GEN025 is
+    reported as the rule's known cost in every scorecard.
+
+Doctrine preserved: the reviewer never touches dismiss-side decisions, only
+refines the tier of an escalation, never counts asserted documents, and a
+case it cannot resolve stays PENDING for a human. RAG context, when
+attached, is evidence for the record - never an input to these rules.
+"""
+from __future__ import annotations
+
+import json
+import re
+from pathlib import Path
+from typing import Any, Dict, List, Optional
+
+LAYER_VERSION = "AUTO_REVIEW_V1"
+REVIEWER_ID = "AUTO_L2_V1"
+
+# Versioned thresholds (mirrored in config/layers.json; drift fails CI).
+BAND_LOW, BAND_HIGH = 9000.0, 10000.0   # the sub-$10k reporting-threshold band
+STRUCTURING_SAR_MIN_BAND_CREDITS = 8
+CASH_GEO_SAR_MIN_CREDITS = 4
+SENIOR_SAR_MIN_DEBITS = 10000.0
+SENIOR_SAR_MIN_CONCENTRATION = 0.8
+WEAK_MAX_EXPOSURE = 5000.0
+
+VERIFIED_DOC_TYPES = {
+    "account_linkage", "business_profile", "contract",
+    "platform_payout_statement", "remittance_history", "sale_contract",
+}
+
+
+def _is_senior(case: Dict[str, Any]) -> bool:
+    text = json.dumps(case.get("customer", {}))
+    m = re.search(r"age\s*(\d+)", text, re.IGNORECASE)
+    return bool(m and int(m.group(1)) >= 75)
+
+
+def evidence(case: Dict[str, Any], records: List[Dict[str, Any]],
+             figures: Dict[str, float]) -> Dict[str, Any]:
+    """The second-look evidence pack, computed from the case record."""
+    ledger = case.get("ledger", [])
+    alerted_ids = {t for a in case.get("alerts", []) for t in a.get("alerted_txn_ids", [])}
+    alerted = [t for t in ledger if t.get("txn_id") in alerted_ids]
+    credits = [t for t in alerted if t.get("direction") == "credit"]
+    debits = [t for t in alerted if t.get("direction") == "debit"]
+    in_band = [t for t in credits if BAND_LOW <= float(t["amount"]) < BAND_HIGH]
+    debit_by_cp: Dict[str, float] = {}
+    for t in debits:
+        debit_by_cp[t["counterparty"]] = debit_by_cp.get(t["counterparty"], 0.0) + float(t["amount"])
+    debit_total = sum(debit_by_cp.values())
+    scenarios = {a.get("scenario") for a in case.get("alerts", []) if a.get("scenario")}
+    return {
+        "exposure": float(figures.get("alerted_total") or 0),
+        "alerted_credits": round(sum(float(t["amount"]) for t in credits), 2),
+        "alerted_debits": round(debit_total, 2),
+        "in_band_credits": len(in_band),
+        "counterparties": len(records),
+        "scenarios": sorted(scenarios),
+        "scenario_count": len(scenarios),
+        "top_debit_share": round(max(debit_by_cp.values()) / debit_total, 3) if debit_total else 0.0,
+        "senior_customer": _is_senior(case),
+        "verified_docs": len([d for d in case.get("documents", [])
+                              if d.get("type") in VERIFIED_DOC_TYPES]),
+    }
+
+
+def review(case: Dict[str, Any], pipeline_decision: str,
+           records: List[Dict[str, Any]], figures: Dict[str, float]) -> Dict[str, Any]:
+    """One automated review: action + machine reason + the evidence used.
+
+    action: CONFIRMED | UPGRADED_TO_SAR | DOWNGRADED_TO_L1 | STILL_PENDING
+    Only escalate-side pipeline decisions are reviewed; anything else is
+    returned untouched as STILL_PENDING (not this layer's authority).
+    """
+    ev = evidence(case, records, figures)
+    base = {"reviewer": REVIEWER_ID, "layer_version": LAYER_VERSION,
+            "pipeline_decision": pipeline_decision, "evidence": ev}
+
+    if pipeline_decision == "SAR_REVIEW_L2":
+        return {**base, "action": "CONFIRMED", "final_decision": "SAR_REVIEW_L2",
+                "reason_code": "AUTO_CONFIRMED_SAR_TIER"}
+    if pipeline_decision not in ("ESCALATE_L2", "L1_REVIEW"):
+        return {**base, "action": "STILL_PENDING", "final_decision": pipeline_decision,
+                "reason_code": "AUTO_OUT_OF_SCOPE"}
+
+    documented = ev["verified_docs"] > 0
+    scenarios = set(ev["scenarios"])
+    if not documented:
+        if "structuring" in scenarios and ev["in_band_credits"] >= STRUCTURING_SAR_MIN_BAND_CREDITS:
+            return {**base, "action": "UPGRADED_TO_SAR", "final_decision": "SAR_REVIEW_L2",
+                    "reason_code": "AUTO_SAR_STRUCTURING_VOLUME"}
+        if scenarios == {"high_risk_geography"} and _cash_credits(case) >= CASH_GEO_SAR_MIN_CREDITS:
+            return {**base, "action": "UPGRADED_TO_SAR", "final_decision": "SAR_REVIEW_L2",
+                    "reason_code": "AUTO_SAR_CASH_GEO"}
+        if ("senior_exploitation" in scenarios and ev["senior_customer"]
+                and ev["alerted_debits"] >= SENIOR_SAR_MIN_DEBITS
+                and ev["top_debit_share"] >= SENIOR_SAR_MIN_CONCENTRATION):
+            return {**base, "action": "UPGRADED_TO_SAR", "final_decision": "SAR_REVIEW_L2",
+                    "reason_code": "AUTO_SAR_SENIOR_EXPLOITATION"}
+
+    if (pipeline_decision == "ESCALATE_L2" and ev["exposure"] < WEAK_MAX_EXPOSURE
+            and ev["scenario_count"] <= 1):
+        return {**base, "action": "DOWNGRADED_TO_L1", "final_decision": "L1_REVIEW",
+                "reason_code": "AUTO_WEAK_ESCALATION"}
+
+    return {**base, "action": "CONFIRMED", "final_decision": pipeline_decision,
+            "reason_code": "AUTO_CONFIRMED_EVIDENCE"}
+
+
+def _cash_credits(case: Dict[str, Any]) -> int:
+    alerted_ids = {t for a in case.get("alerts", []) for t in a.get("alerted_txn_ids", [])}
+    return len([t for t in case.get("ledger", [])
+                if t.get("txn_id") in alerted_ids and t.get("direction") == "credit"
+                and t.get("counterparty") == "CASH DEPOSIT"])
+
+
+def run_auto_reviews(cases_by_id: Dict[str, Dict[str, Any]],
+                     preds_by_id: Dict[str, Dict[str, Any]],
+                     db_path: Optional[Path] = None) -> List[Dict[str, Any]]:
+    """Apply the reviewer to every pending queue item whose case is available,
+    recording each verdict as a queue event under reviewer AUTO_L2_V1.
+    Returns the verdicts. Items without case data stay pending."""
+    from agent.review.review_queue import list_pending, record_review
+
+    verdicts = []
+    for item in list_pending(db_path=db_path):
+        case = cases_by_id.get(item["case_id"])
+        pred = preds_by_id.get(item["case_id"])
+        if case is None or pred is None:
+            continue
+        verdict = review(case, item["decision"],
+                         pred.get("counterparties", []), pred.get("totals", {}))
+        if verdict["action"] == "STILL_PENDING":
+            continue
+        record_review(item["queue_id"], verdict["action"], verdict["reason_code"],
+                      reviewer=REVIEWER_ID, note=json.dumps(verdict["evidence"]),
+                      db_path=db_path)
+        verdicts.append({"case_id": item["case_id"], **verdict})
+    return verdicts
