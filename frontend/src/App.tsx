@@ -44,7 +44,7 @@ function App() {
   const [error, setError] = useState<string | null>(null)
   const [progress, setProgress] = useState<{ message: string; index: number; total: number } | null>(null)
 
-  const API_BASE = 'http://localhost:8000'
+  const API_BASE = import.meta.env.VITE_API_BASE_URL ?? 'http://localhost:8000'
 
   useEffect(() => {
     fetch(`${API_BASE}/api/cases?limit=5`)

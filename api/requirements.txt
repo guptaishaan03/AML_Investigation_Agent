@@ -2,3 +2,5 @@ fastapi
 uvicorn[standard]
 pydantic
 json-repair
+langgraph
+openai

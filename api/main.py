@@ -160,6 +160,16 @@ def _run_agent_stream(enriched_case: Dict[str, Any]):
 app = FastAPI(title="AML Investigation Agent API")
 
 
+@app.get("/health")
+def health() -> Dict[str, Any]:
+    """Liveness + readiness: process is up, policy + case data are loadable."""
+    return {
+        "status": "ok",
+        "policy_file_present": POLICY_PATH.exists(),
+        "cases_file_present": ENRICHED_CASES_PATH.exists(),
+    }
+
+
 @app.get("/")
 def root():
     return {
@@ -169,9 +179,13 @@ def root():
         "run": "POST /api/run",
         "frontend": "Open http://localhost:5173 for the UI",
     }
+import os as _os
+
+_CORS_ORIGINS = _os.environ.get(
+    "CORS_ORIGINS", "http://localhost:5173,http://127.0.0.1:5173").split(",")
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["http://localhost:5173", "http://127.0.0.1:5173"],
+    allow_origins=[o.strip() for o in _CORS_ORIGINS if o.strip()],
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
