@@ -39,6 +39,8 @@ CREATE TABLE IF NOT EXISTS investigation_runs (
     validation_ok     INTEGER,
     validation_errors_json TEXT
 );
+CREATE INDEX IF NOT EXISTS idx_runs_case ON investigation_runs(case_id);
+CREATE INDEX IF NOT EXISTS idx_runs_time ON investigation_runs(recorded_at);
 """
 
 
@@ -53,7 +55,11 @@ def _connect(db_path: Optional[Path] = None) -> sqlite3.Connection:
     path = _db_path(db_path)
     path.parent.mkdir(parents=True, exist_ok=True)
     conn = sqlite3.connect(path)
-    conn.execute(_SCHEMA)
+    conn.execute("PRAGMA journal_mode=WAL")
+    conn.execute("PRAGMA busy_timeout=5000")
+    conn.execute("PRAGMA synchronous=NORMAL")
+    conn.execute("PRAGMA foreign_keys=ON")
+    conn.executescript(_SCHEMA)
     return conn
 
 

@@ -48,7 +48,10 @@ ACTIONS = {
     "DOWNGRADED_TO_L1": "L1_REVIEW",
     "CLOSED_WITH_EXPLANATION": "CLOSE_NO_ACTION",
 }
-ESCALATE_SIDE = {"ESCALATE_L2", "SAR_REVIEW_L2"}
+# Decisions that create a review-queue work item. L1_REVIEW belongs here:
+# it is work for a reviewer (human or AUTO_L2_V1) exactly like an escalation,
+# and the API has always treated it as queueable - the set now matches.
+ESCALATE_SIDE = {"L1_REVIEW", "ESCALATE_L2", "SAR_REVIEW_L2"}
 
 _SCHEMA = """
 CREATE TABLE IF NOT EXISTS review_events (
@@ -75,6 +78,10 @@ def _connect(db_path: Optional[Path] = None) -> sqlite3.Connection:
     path = _db_path(db_path)
     path.parent.mkdir(parents=True, exist_ok=True)
     conn = sqlite3.connect(path)
+    conn.execute("PRAGMA journal_mode=WAL")
+    conn.execute("PRAGMA busy_timeout=5000")
+    conn.execute("PRAGMA synchronous=NORMAL")
+    conn.execute("PRAGMA foreign_keys=ON")
     conn.executescript(_SCHEMA)
     return conn
 
