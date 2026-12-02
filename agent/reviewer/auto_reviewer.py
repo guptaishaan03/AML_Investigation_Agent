@@ -87,6 +87,7 @@ def evidence(case: Dict[str, Any], records: List[Dict[str, Any]],
     All arithmetic runs on the de-duplicated ledger (the findings
     substrate's semantics): a txn_id is one transaction, however many
     times the raw feed repeats it."""
+    from agent.data_quality import flag_codes
     from agent.findings.build_findings import dedup
 
     raw_ledger = case.get("ledger", [])
@@ -132,6 +133,7 @@ def evidence(case: Dict[str, Any], records: List[Dict[str, Any]],
         "figures_delta": delta,
         "cross_check": cross_check,
         "duplicate_txn_ids": duplicate_ids,
+        "data_quality_flags": flag_codes(case),
         "circular_counterparties": circular,
         "loop_volume": loop_volume,
     }

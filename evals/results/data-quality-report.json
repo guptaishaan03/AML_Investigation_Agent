@@ -1,0 +1,19 @@
+{
+  "cases": 91,
+  "counts": {
+    "DUPLICATE_TXN_ID": 24,
+    "CONFLICTING_TXN_ID": 0,
+    "MISSING_FIELD": 0,
+    "NONPOSITIVE_AMOUNT": 0,
+    "AMOUNT_PRECISION": 0,
+    "INVALID_DIRECTION": 0,
+    "BAD_DATE": 0,
+    "COUNTERPARTY_NAME_VARIANT": 1,
+    "DANGLING_ALERT_REFERENCE": 0,
+    "EMPTY_ALERT": 0
+  },
+  "examples": {
+    "COUNTERPARTY_NAME_VARIANT": "CASE-FUN03: M Chen vs M. Chen",
+    "DUPLICATE_TXN_ID": "CASE-GEN005: B03 x2"
+  }
+}
