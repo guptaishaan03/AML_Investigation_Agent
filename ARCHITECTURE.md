@@ -85,8 +85,8 @@ enriched case
   across the full eval set and grade every narrative with Evaluator-lite at
   scale — groundedness/completeness/trajectory rates become scorecard v6.
   Until then, all scored results are decision-and-record only.
-- **Dataset v2:** 10+ counterparty cases (where Bretton's pass-rate cliff
-  lives), multi-alert cluster cases (the regime GT_V1 was calibrated for),
-  and the adversarial cover-story slice that stress-tests the explanation layer.
+- **Dataset v2 (done, DS_V2):** 10+ counterparty cases, multi-alert clusters,
+  and the adversarial cover-story slice — all at 100% right-call/record-pass in
+  scorecard v6; the only remaining errors are the 8 known SAR-boundary cases.
 - **Checklist gate (Chunk 2 of the original plan):** required-work checklist
   (done / N-A / visibly-failed + totals reconciliation) inside the graph.

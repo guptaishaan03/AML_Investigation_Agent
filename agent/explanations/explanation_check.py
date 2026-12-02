@@ -13,14 +13,16 @@ input. It is deterministic and conservative by design:
   - Every application is recorded with its basis, so the audit log can show
     the raw engine decision and the layer's decision side by side.
 
-Layer version: EXPL_V1 (versioned separately from the policy, per Chunk 6 —
+Layer version: EXPL_V2 (versioned separately from the policy, per Chunk 6 —
 doctrine and policy are layered, frozen, and independently versioned).
+EXPL_V2 change: adds platform_payout_statement to the verified types (dataset
+v2's marketplace cases carry documented platform payouts). Nothing else changed.
 """
 from __future__ import annotations
 
 from typing import Any, Dict, List, Tuple
 
-LAYER_VERSION = "EXPL_V1"
+LAYER_VERSION = "EXPL_V2"
 
 VERIFIED_TYPES = {
     "business_profile",    # licensed cash-intensive business, pattern documented
@@ -28,6 +30,7 @@ VERIFIED_TYPES = {
     "sale_contract",       # executed contract on file (e.g. home sale, CTR filed)
     "contract",            # executed commercial contract on file
     "remittance_history",  # long-standing documented remittance pattern
+    "platform_payout_statement",  # EXPL_V2: marketplace/platform seller statement on file
 }
 ASSERTED_TYPES = {"customer_note", "account_note"}  # never sufficient, by design
 

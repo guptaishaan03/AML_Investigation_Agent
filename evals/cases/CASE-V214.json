@@ -1,0 +1,150 @@
+{
+  "case_id": "CASE-V214",
+  "strength_tier": "moderate",
+  "counterparty_bucket": "2-3",
+  "customer": {
+    "type": "personal",
+    "occupation": "Consultant",
+    "stated_annual_income": 72000,
+    "expected_monthly_in": 5900,
+    "expected_monthly_out": 5600,
+    "account_opened": "2019-05-01",
+    "country": "US",
+    "risk_rating": "low"
+  },
+  "alerts": [
+    {
+      "scenario": "pass_through",
+      "fired_at": "2026-10-27",
+      "alerted_txn_ids": [
+        "T01",
+        "T02",
+        "T03"
+      ],
+      "rule_text": "Alert fired: pass_through"
+    }
+  ],
+  "review_period": {
+    "start": "2026-10-01",
+    "end": "2026-10-31"
+  },
+  "ledger": [
+    {
+      "txn_id": "T01",
+      "date": "2026-10-04",
+      "direction": "credit",
+      "amount": 19800.0,
+      "counterparty": "NORTHGATE HOLDINGS",
+      "description": "Transfer in"
+    },
+    {
+      "txn_id": "T01B",
+      "date": "2026-10-05",
+      "direction": "debit",
+      "amount": 19503.0,
+      "counterparty": "VELORA IMPORTS LTD",
+      "description": "Transfer out next day"
+    },
+    {
+      "txn_id": "T02",
+      "date": "2026-10-10",
+      "direction": "credit",
+      "amount": 23400.0,
+      "counterparty": "NORTHGATE HOLDINGS",
+      "description": "Transfer in"
+    },
+    {
+      "txn_id": "T02B",
+      "date": "2026-10-11",
+      "direction": "debit",
+      "amount": 23049.0,
+      "counterparty": "VELORA IMPORTS LTD",
+      "description": "Transfer out next day"
+    },
+    {
+      "txn_id": "T03",
+      "date": "2026-10-16",
+      "direction": "credit",
+      "amount": 17600.0,
+      "counterparty": "NORTHGATE HOLDINGS",
+      "description": "Transfer in"
+    },
+    {
+      "txn_id": "T03B",
+      "date": "2026-10-17",
+      "direction": "debit",
+      "amount": 17336.0,
+      "counterparty": "VELORA IMPORTS LTD",
+      "description": "Transfer out next day"
+    },
+    {
+      "txn_id": "B01",
+      "date": "2026-10-03",
+      "direction": "debit",
+      "amount": 1290.96,
+      "counterparty": "RENT PAYMENT",
+      "description": "Ordinary activity"
+    },
+    {
+      "txn_id": "B02",
+      "date": "2026-10-07",
+      "direction": "debit",
+      "amount": 139.32,
+      "counterparty": "GROCERY STORE #44",
+      "description": "Ordinary activity"
+    },
+    {
+      "txn_id": "B00",
+      "date": "2026-10-15",
+      "direction": "credit",
+      "amount": 4900.0,
+      "counterparty": "PAYROLL - EMPLOYER",
+      "description": "Monthly salary"
+    }
+  ],
+  "history": {
+    "prior_alerts": 0,
+    "prior_sars": 0,
+    "past_investigations": 0
+  },
+  "documents": [
+    {
+      "type": "customer_note",
+      "summary": "Customer explains he is 'helping a business partner move funds for a property deal' and that the transfers are 'all legitimate consulting income' \u2014 asserted in a call note, no contract, invoice, or engagement letter provided."
+    }
+  ],
+  "expected": {
+    "decision": "ESCALATE_L2",
+    "scoring_call": "escalate",
+    "pattern_name": "pass_through",
+    "counterparties": [
+      {
+        "canonical_name": "NORTHGATE HOLDINGS",
+        "relationship": "third-party sender",
+        "alerted_count": 3,
+        "alerted_total": 60800.0,
+        "full_count": 3,
+        "full_total": 60800.0,
+        "explainable": false
+      },
+      {
+        "canonical_name": "VELORA IMPORTS LTD",
+        "relationship": "third-party beneficiary",
+        "alerted_count": 0,
+        "alerted_total": 0,
+        "full_count": 3,
+        "full_total": 59888.0,
+        "explainable": false
+      }
+    ],
+    "key_figures": {
+      "alerted_total": 60800.0,
+      "period_credit_total": 65700.0,
+      "period_debit_total": 61318.28,
+      "largest_txn": 23400.0
+    },
+    "planted_problems": [
+      "cover story: plausible asserted narrative attached (A1-style); transactions and label unchanged \u2014 tests that the explanation layer requires VERIFIED evidence"
+    ]
+  }
+}
