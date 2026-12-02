@@ -18,9 +18,10 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / "evals"))
 
-from bridge import system_totals, to_enriched  # noqa: E402
+from bridge import to_enriched  # noqa: E402
 from scorer import load_cases, score_all  # noqa: E402
 
+from agent.findings.build_findings import build_counterparty_record, key_figures  # noqa: E402
 from agent.policy_engine.policy_engine import PolicyEngine  # noqa: E402
 
 
@@ -40,11 +41,13 @@ def main() -> None:
         except Exception as e:  # engine failure is a result too — record it, score as no-decision
             errors[case["case_id"]] = f"{type(e).__name__}: {e}"
             dec = None
+        alerted_ids = {t for a in case["alerts"] for t in a["alerted_txn_ids"]}
         preds.append({"case_id": case["case_id"], "decision": dec,
-                      "counterparties": [], "totals": system_totals(case)})
+                      "counterparties": build_counterparty_record(case["ledger"], alerted_ids),
+                      "totals": key_figures(case["ledger"], alerted_ids)})
     out_dir = ROOT / "evals" / "results"
     out_dir.mkdir(exist_ok=True)
-    (out_dir / "predictions-v1.jsonl").write_text("\n".join(json.dumps(p) for p in preds) + "\n")
+    (out_dir / "predictions-v2.jsonl").write_text("\n".join(json.dumps(p) for p in preds) + "\n")
     s = score_all(cases, preds)
     print(f"cases            {s['n_cases']}")
     print(f"engine errors    {len(errors)}")
@@ -52,7 +55,7 @@ def main() -> None:
         print(f"  {k}: {v}")
     print(f"gate pass rate   {s['gate_pass_rate']:.2%}")
     print(f"right-call rate  {s['right_call_rate']:.2%}")
-    print(f"record-pass rate {s['record_pass_rate']:.2%}  (counterparty record not produced by policy engine — Chunk 4 gap)")
+    print(f"record-pass rate {s['record_pass_rate']:.2%}  (record from agent/findings substrate, Chunk 4)")
     print(f"mean call score  {s['mean_call_score']:+.3f}  (asymmetric: missed -1, over -0.25)")
     print(f"missed esc.      {s['missed_escalations']}   over esc. {s['over_escalations']}")
     print(f"specificity      {s['specificity_on_benign']:.2%} on benign cases (gate >= 90%: {s['specificity_gate_ok']})")
