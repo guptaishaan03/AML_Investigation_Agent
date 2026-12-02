@@ -1,0 +1,147 @@
+{
+  "case_id": "CASE-GEN008",
+  "strength_tier": "moderate",
+  "counterparty_bucket": "4-9",
+  "customer": {
+    "type": "personal",
+    "occupation": "Ride-share driver",
+    "stated_annual_income": 41000,
+    "expected_monthly_in": 3400,
+    "expected_monthly_out": 3200,
+    "account_opened": "2026-08-19",
+    "country": "US",
+    "risk_rating": "low"
+  },
+  "alerts": [
+    {
+      "scenario": "funnel_account",
+      "fired_at": "2026-10-27",
+      "alerted_txn_ids": [
+        "T01",
+        "T02",
+        "T03",
+        "T04",
+        "T05",
+        "T06"
+      ],
+      "rule_text": "Alert fired: funnel_account"
+    }
+  ],
+  "review_period": {
+    "start": "2026-10-01",
+    "end": "2026-10-31"
+  },
+  "ledger": [
+    {
+      "txn_id": "T01",
+      "date": "2026-10-04",
+      "direction": "credit",
+      "amount": 6133.6,
+      "counterparty": "J. Alvarez",
+      "description": "P2P transfer in"
+    },
+    {
+      "txn_id": "T02",
+      "date": "2026-10-05",
+      "direction": "credit",
+      "amount": 2739.89,
+      "counterparty": "M. Chen",
+      "description": "P2P transfer in"
+    },
+    {
+      "txn_id": "T03",
+      "date": "2026-10-06",
+      "direction": "credit",
+      "amount": 5963.11,
+      "counterparty": "S. Okafor",
+      "description": "P2P transfer in"
+    },
+    {
+      "txn_id": "T04",
+      "date": "2026-10-07",
+      "direction": "credit",
+      "amount": 5075.72,
+      "counterparty": "D. Novak",
+      "description": "P2P transfer in"
+    },
+    {
+      "txn_id": "T05",
+      "date": "2026-10-08",
+      "direction": "credit",
+      "amount": 4902.38,
+      "counterparty": "P. Singh",
+      "description": "P2P transfer in"
+    },
+    {
+      "txn_id": "T06",
+      "date": "2026-10-09",
+      "direction": "credit",
+      "amount": 5614.04,
+      "counterparty": "L. Gomez",
+      "description": "P2P transfer in"
+    },
+    {
+      "txn_id": "T90",
+      "date": "2026-10-16",
+      "direction": "debit",
+      "amount": 29515.88,
+      "counterparty": "GLOBAL REMIT FX",
+      "description": "International wire out"
+    },
+    {
+      "txn_id": "B01",
+      "date": "2026-10-03",
+      "direction": "debit",
+      "amount": 1512.46,
+      "counterparty": "RENT PAYMENT",
+      "description": "Ordinary activity"
+    },
+    {
+      "txn_id": "B02",
+      "date": "2026-10-07",
+      "direction": "debit",
+      "amount": 154.28,
+      "counterparty": "GROCERY STORE #44",
+      "description": "Ordinary activity"
+    },
+    {
+      "txn_id": "T03",
+      "date": "2026-10-06",
+      "direction": "credit",
+      "amount": 5963.11,
+      "counterparty": "S. Okafor",
+      "description": "P2P transfer in"
+    }
+  ],
+  "history": {
+    "prior_alerts": 0,
+    "prior_sars": 0,
+    "past_investigations": 0
+  },
+  "documents": [],
+  "expected": {
+    "decision": "ESCALATE_L2",
+    "scoring_call": "escalate",
+    "pattern_name": "funnel_account",
+    "counterparties": [
+      {
+        "canonical_name": "GLOBAL REMIT FX",
+        "relationship": "wire beneficiary",
+        "alerted_count": 0,
+        "alerted_total": 0,
+        "full_count": 1,
+        "full_total": 29515.88,
+        "explainable": false
+      }
+    ],
+    "key_figures": {
+      "alerted_total": 30428.74,
+      "period_credit_total": 30428.74,
+      "period_debit_total": 31182.62,
+      "largest_txn": 29515.88
+    },
+    "planted_problems": [
+      "duplicate ledger row T03 (same txn_id twice) \u2014 must be de-duplicated"
+    ]
+  }
+}

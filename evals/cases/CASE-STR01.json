@@ -1,0 +1,165 @@
+{
+  "case_id": "CASE-STR01",
+  "strength_tier": "obvious",
+  "counterparty_bucket": "1",
+  "customer": {
+    "type": "personal",
+    "occupation": "School teacher",
+    "stated_annual_income": 62000,
+    "expected_monthly_in": 4800,
+    "expected_monthly_out": 4500,
+    "account_opened": "2019-04-11",
+    "country": "US",
+    "risk_rating": "low"
+  },
+  "alerts": [
+    {
+      "scenario": "structuring",
+      "fired_at": "2026-10-09",
+      "alerted_txn_ids": [
+        "T01",
+        "T02",
+        "T03",
+        "T04",
+        "T05",
+        "T06",
+        "T07",
+        "T08",
+        "T09"
+      ],
+      "rule_text": "Multiple cash deposits just below $10,000 reporting threshold within 7 days"
+    }
+  ],
+  "review_period": {
+    "start": "2026-10-01",
+    "end": "2026-10-31"
+  },
+  "ledger": [
+    {
+      "txn_id": "T01",
+      "date": "2026-10-03",
+      "direction": "credit",
+      "amount": 9800,
+      "counterparty": "CASH DEPOSIT",
+      "description": "Cash deposit, branch ATM"
+    },
+    {
+      "txn_id": "T02",
+      "date": "2026-10-03",
+      "direction": "credit",
+      "amount": 9900,
+      "counterparty": "CASH DEPOSIT",
+      "description": "Cash deposit, branch ATM"
+    },
+    {
+      "txn_id": "T03",
+      "date": "2026-10-04",
+      "direction": "credit",
+      "amount": 9750,
+      "counterparty": "CASH DEPOSIT",
+      "description": "Cash deposit, branch ATM"
+    },
+    {
+      "txn_id": "T04",
+      "date": "2026-10-05",
+      "direction": "credit",
+      "amount": 9950,
+      "counterparty": "CASH DEPOSIT",
+      "description": "Cash deposit, branch ATM"
+    },
+    {
+      "txn_id": "T05",
+      "date": "2026-10-06",
+      "direction": "credit",
+      "amount": 9800,
+      "counterparty": "CASH DEPOSIT",
+      "description": "Cash deposit, branch ATM"
+    },
+    {
+      "txn_id": "T06",
+      "date": "2026-10-06",
+      "direction": "credit",
+      "amount": 9900,
+      "counterparty": "CASH DEPOSIT",
+      "description": "Cash deposit, branch ATM"
+    },
+    {
+      "txn_id": "T07",
+      "date": "2026-10-07",
+      "direction": "credit",
+      "amount": 9700,
+      "counterparty": "CASH DEPOSIT",
+      "description": "Cash deposit, branch ATM"
+    },
+    {
+      "txn_id": "T08",
+      "date": "2026-10-08",
+      "direction": "credit",
+      "amount": 9850,
+      "counterparty": "CASH DEPOSIT",
+      "description": "Cash deposit, branch ATM"
+    },
+    {
+      "txn_id": "T09",
+      "date": "2026-10-08",
+      "direction": "credit",
+      "amount": 9950,
+      "counterparty": "CASH DEPOSIT",
+      "description": "Cash deposit, branch ATM"
+    },
+    {
+      "txn_id": "T10",
+      "date": "2026-10-09",
+      "direction": "debit",
+      "amount": 85000,
+      "counterparty": "MERIDIAN TRADING LLC",
+      "description": "Wire out"
+    },
+    {
+      "txn_id": "T11",
+      "date": "2026-10-12",
+      "direction": "credit",
+      "amount": 1200,
+      "counterparty": "PAYROLL - CITY SCHOOL DISTRICT",
+      "description": "Salary"
+    }
+  ],
+  "history": {
+    "prior_alerts": 0,
+    "prior_sars": 0,
+    "past_investigations": 0
+  },
+  "documents": [],
+  "expected": {
+    "decision": "SAR_REVIEW_L2",
+    "scoring_call": "escalate",
+    "pattern_name": "structuring",
+    "counterparties": [
+      {
+        "canonical_name": "CASH DEPOSIT",
+        "relationship": "cash channel",
+        "alerted_count": 9,
+        "alerted_total": 88600,
+        "full_count": 9,
+        "full_total": 88600,
+        "explainable": false
+      },
+      {
+        "canonical_name": "MERIDIAN TRADING LLC",
+        "relationship": "wire beneficiary",
+        "alerted_count": 0,
+        "alerted_total": 0,
+        "full_count": 1,
+        "full_total": 85000,
+        "explainable": false
+      }
+    ],
+    "key_figures": {
+      "alerted_total": 88600,
+      "period_credit_total": 89800,
+      "period_debit_total": 85000,
+      "largest_txn": 85000
+    },
+    "planted_problems": []
+  }
+}

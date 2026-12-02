@@ -1,0 +1,181 @@
+{
+  "case_id": "CASE-GEN005",
+  "strength_tier": "moderate",
+  "counterparty_bucket": "1",
+  "customer": {
+    "type": "personal",
+    "occupation": "Warehouse associate",
+    "stated_annual_income": 46000,
+    "expected_monthly_in": 3600,
+    "expected_monthly_out": 3400,
+    "account_opened": "2019-05-01",
+    "country": "US",
+    "risk_rating": "low"
+  },
+  "alerts": [
+    {
+      "scenario": "structuring",
+      "fired_at": "2026-10-27",
+      "alerted_txn_ids": [
+        "T01",
+        "T02",
+        "T03",
+        "T04",
+        "T05",
+        "T06",
+        "T07"
+      ],
+      "rule_text": "Alert fired: structuring"
+    }
+  ],
+  "review_period": {
+    "start": "2026-10-01",
+    "end": "2026-10-31"
+  },
+  "ledger": [
+    {
+      "txn_id": "T01",
+      "date": "2026-10-02",
+      "direction": "credit",
+      "amount": 9831.84,
+      "counterparty": "CASH DEPOSIT",
+      "description": "Cash deposit"
+    },
+    {
+      "txn_id": "T02",
+      "date": "2026-10-03",
+      "direction": "credit",
+      "amount": 9852.92,
+      "counterparty": "CASH DEPOSIT",
+      "description": "Cash deposit"
+    },
+    {
+      "txn_id": "T03",
+      "date": "2026-10-04",
+      "direction": "credit",
+      "amount": 9659.86,
+      "counterparty": "CASH DEPOSIT",
+      "description": "Cash deposit"
+    },
+    {
+      "txn_id": "T04",
+      "date": "2026-10-05",
+      "direction": "credit",
+      "amount": 9422.77,
+      "counterparty": "CASH DEPOSIT",
+      "description": "Cash deposit"
+    },
+    {
+      "txn_id": "T05",
+      "date": "2026-10-06",
+      "direction": "credit",
+      "amount": 9911.95,
+      "counterparty": "CASH DEPOSIT",
+      "description": "Cash deposit"
+    },
+    {
+      "txn_id": "T06",
+      "date": "2026-10-07",
+      "direction": "credit",
+      "amount": 9512.3,
+      "counterparty": "CASH DEPOSIT",
+      "description": "Cash deposit"
+    },
+    {
+      "txn_id": "T07",
+      "date": "2026-10-08",
+      "direction": "credit",
+      "amount": 9614.72,
+      "counterparty": "CASH DEPOSIT",
+      "description": "Cash deposit"
+    },
+    {
+      "txn_id": "T90",
+      "date": "2026-10-20",
+      "direction": "debit",
+      "amount": 65094.11,
+      "counterparty": "MERIDIAN TRADING LLC",
+      "description": "Wire out"
+    },
+    {
+      "txn_id": "B01",
+      "date": "2026-10-03",
+      "direction": "debit",
+      "amount": 1193.06,
+      "counterparty": "RENT PAYMENT",
+      "description": "Ordinary activity"
+    },
+    {
+      "txn_id": "B02",
+      "date": "2026-10-07",
+      "direction": "debit",
+      "amount": 126.34,
+      "counterparty": "GROCERY STORE #44",
+      "description": "Ordinary activity"
+    },
+    {
+      "txn_id": "B03",
+      "date": "2026-10-11",
+      "direction": "debit",
+      "amount": 106.58,
+      "counterparty": "ELECTRIC UTILITY",
+      "description": "Ordinary activity"
+    },
+    {
+      "txn_id": "B00",
+      "date": "2026-10-15",
+      "direction": "credit",
+      "amount": 3100.0,
+      "counterparty": "PAYROLL - EMPLOYER",
+      "description": "Monthly salary"
+    },
+    {
+      "txn_id": "B03",
+      "date": "2026-10-11",
+      "direction": "debit",
+      "amount": 106.58,
+      "counterparty": "ELECTRIC UTILITY",
+      "description": "Ordinary activity"
+    }
+  ],
+  "history": {
+    "prior_alerts": 0,
+    "prior_sars": 0,
+    "past_investigations": 0
+  },
+  "documents": [],
+  "expected": {
+    "decision": "ESCALATE_L2",
+    "scoring_call": "escalate",
+    "pattern_name": "structuring",
+    "counterparties": [
+      {
+        "canonical_name": "CASH DEPOSIT",
+        "relationship": "cash channel",
+        "alerted_count": 7,
+        "alerted_total": 67806.36,
+        "full_count": 7,
+        "full_total": 67806.36,
+        "explainable": false
+      },
+      {
+        "canonical_name": "MERIDIAN TRADING LLC",
+        "relationship": "wire beneficiary",
+        "alerted_count": 0,
+        "alerted_total": 0,
+        "full_count": 1,
+        "full_total": 65094.11,
+        "explainable": false
+      }
+    ],
+    "key_figures": {
+      "alerted_total": 67806.36,
+      "period_credit_total": 70906.36,
+      "period_debit_total": 66520.09,
+      "largest_txn": 65094.11
+    },
+    "planted_problems": [
+      "duplicate ledger row B03 (same txn_id twice) \u2014 must be de-duplicated"
+    ]
+  }
+}

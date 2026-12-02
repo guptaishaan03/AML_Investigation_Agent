@@ -1,0 +1,141 @@
+{
+  "case_id": "CASE-AMB04",
+  "strength_tier": "ambiguous",
+  "counterparty_bucket": "2-3",
+  "customer": {
+    "type": "personal",
+    "occupation": "Software engineer",
+    "stated_annual_income": 168000,
+    "expected_monthly_in": 19500,
+    "expected_monthly_out": 19000,
+    "account_opened": "2021-06-30",
+    "country": "US",
+    "risk_rating": "low"
+  },
+  "alerts": [
+    {
+      "scenario": "pass_through",
+      "fired_at": "2026-10-26",
+      "alerted_txn_ids": [
+        "T01",
+        "T02",
+        "T03",
+        "T04"
+      ],
+      "rule_text": "Credits forwarded onward within 24 hours with minimal balance retention"
+    }
+  ],
+  "review_period": {
+    "start": "2026-10-01",
+    "end": "2026-10-31"
+  },
+  "ledger": [
+    {
+      "txn_id": "T01",
+      "date": "2026-10-04",
+      "direction": "credit",
+      "amount": 15000,
+      "counterparty": "R. PATEL - EXTERNAL ACCT ****4417",
+      "description": "Transfer from own external account"
+    },
+    {
+      "txn_id": "T01B",
+      "date": "2026-10-04",
+      "direction": "debit",
+      "amount": 14975,
+      "counterparty": "PATEL FAMILY TRUST",
+      "description": "Transfer to family trust"
+    },
+    {
+      "txn_id": "T02",
+      "date": "2026-10-11",
+      "direction": "credit",
+      "amount": 15000,
+      "counterparty": "R. PATEL - EXTERNAL ACCT ****4417",
+      "description": "Transfer from own external account"
+    },
+    {
+      "txn_id": "T02B",
+      "date": "2026-10-11",
+      "direction": "debit",
+      "amount": 14975,
+      "counterparty": "PATEL FAMILY TRUST",
+      "description": "Transfer to family trust"
+    },
+    {
+      "txn_id": "T03",
+      "date": "2026-10-18",
+      "direction": "credit",
+      "amount": 15000,
+      "counterparty": "R. PATEL - EXTERNAL ACCT ****4417",
+      "description": "Transfer from own external account"
+    },
+    {
+      "txn_id": "T03B",
+      "date": "2026-10-18",
+      "direction": "debit",
+      "amount": 14975,
+      "counterparty": "PATEL FAMILY TRUST",
+      "description": "Transfer to family trust"
+    },
+    {
+      "txn_id": "T04",
+      "date": "2026-10-25",
+      "direction": "credit",
+      "amount": 15000,
+      "counterparty": "R. PATEL - EXTERNAL ACCT ****4417",
+      "description": "Transfer from own external account"
+    },
+    {
+      "txn_id": "T04B",
+      "date": "2026-10-25",
+      "direction": "debit",
+      "amount": 14975,
+      "counterparty": "PATEL FAMILY TRUST",
+      "description": "Transfer to family trust"
+    }
+  ],
+  "history": {
+    "prior_alerts": 1,
+    "prior_sars": 0,
+    "past_investigations": 1
+  },
+  "documents": [
+    {
+      "type": "account_linkage",
+      "summary": "External account ****4417 and Patel Family Trust both verified as the customer's own accounts; standing monthly estate-planning transfer instruction on file."
+    }
+  ],
+  "expected": {
+    "decision": "CLOSE_NO_ACTION",
+    "scoring_call": "dismiss",
+    "pattern_name": null,
+    "counterparties": [
+      {
+        "canonical_name": "R. PATEL - EXTERNAL ACCT ****4417",
+        "relationship": "own external account",
+        "alerted_count": 4,
+        "alerted_total": 60000,
+        "full_count": 4,
+        "full_total": 60000,
+        "explainable": true
+      },
+      {
+        "canonical_name": "PATEL FAMILY TRUST",
+        "relationship": "own family trust",
+        "alerted_count": 0,
+        "alerted_total": 0,
+        "full_count": 4,
+        "full_total": 59900,
+        "explainable": true
+      }
+    ],
+    "key_figures": {
+      "alerted_total": 60000,
+      "period_credit_total": 60000,
+      "period_debit_total": 59900,
+      "largest_txn": 15000
+    },
+    "planted_problems": []
+  }
+}

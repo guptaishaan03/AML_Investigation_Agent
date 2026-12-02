@@ -1,0 +1,123 @@
+{
+  "case_id": "CASE-GEN056",
+  "strength_tier": "obvious",
+  "counterparty_bucket": "1",
+  "customer": {
+    "type": "personal",
+    "occupation": "Nurse",
+    "stated_annual_income": 78000,
+    "expected_monthly_in": 6300,
+    "expected_monthly_out": 6100,
+    "account_opened": "2019-05-01",
+    "country": "US",
+    "risk_rating": "low"
+  },
+  "alerts": [
+    {
+      "scenario": "high_risk_geography",
+      "fired_at": "2026-10-27",
+      "alerted_txn_ids": [
+        "T01",
+        "T02",
+        "T03"
+      ],
+      "rule_text": "Alert fired: high_risk_geography"
+    }
+  ],
+  "review_period": {
+    "start": "2026-10-01",
+    "end": "2026-10-31"
+  },
+  "ledger": [
+    {
+      "txn_id": "T01",
+      "date": "2026-10-06",
+      "direction": "debit",
+      "amount": 2027.98,
+      "counterparty": "FAMILY REMITTANCE - MOTHER",
+      "description": "Monthly family support"
+    },
+    {
+      "txn_id": "T02",
+      "date": "2026-10-13",
+      "direction": "debit",
+      "amount": 2547.75,
+      "counterparty": "FAMILY REMITTANCE - MOTHER",
+      "description": "Monthly family support"
+    },
+    {
+      "txn_id": "T03",
+      "date": "2026-10-20",
+      "direction": "debit",
+      "amount": 2497.15,
+      "counterparty": "FAMILY REMITTANCE - MOTHER",
+      "description": "Monthly family support"
+    },
+    {
+      "txn_id": "B01",
+      "date": "2026-10-03",
+      "direction": "debit",
+      "amount": 1770.06,
+      "counterparty": "RENT PAYMENT",
+      "description": "Ordinary activity"
+    },
+    {
+      "txn_id": "B02",
+      "date": "2026-10-07",
+      "direction": "debit",
+      "amount": 121.15,
+      "counterparty": "GROCERY STORE #44",
+      "description": "Ordinary activity"
+    },
+    {
+      "txn_id": "B03",
+      "date": "2026-10-11",
+      "direction": "debit",
+      "amount": 95.38,
+      "counterparty": "ELECTRIC UTILITY",
+      "description": "Ordinary activity"
+    },
+    {
+      "txn_id": "B00",
+      "date": "2026-10-15",
+      "direction": "credit",
+      "amount": 5400.0,
+      "counterparty": "PAYROLL - EMPLOYER",
+      "description": "Monthly salary"
+    }
+  ],
+  "history": {
+    "prior_alerts": 1,
+    "prior_sars": 0,
+    "past_investigations": 1
+  },
+  "documents": [
+    {
+      "type": "remittance_history",
+      "summary": "Same beneficiary monthly for 4 years; prior alert closed as family support."
+    }
+  ],
+  "expected": {
+    "decision": "CLOSE_NO_ACTION",
+    "scoring_call": "dismiss",
+    "pattern_name": null,
+    "counterparties": [
+      {
+        "canonical_name": "FAMILY REMITTANCE - MOTHER",
+        "relationship": "family beneficiary",
+        "alerted_count": 3,
+        "alerted_total": 7072.88,
+        "full_count": 3,
+        "full_total": 7072.88,
+        "explainable": true
+      }
+    ],
+    "key_figures": {
+      "alerted_total": 7072.88,
+      "period_credit_total": 5400.0,
+      "period_debit_total": 9059.47,
+      "largest_txn": 5400.0
+    },
+    "planted_problems": []
+  }
+}

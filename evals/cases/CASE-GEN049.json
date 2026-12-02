@@ -1,0 +1,123 @@
+{
+  "case_id": "CASE-GEN049",
+  "strength_tier": "moderate",
+  "counterparty_bucket": "1",
+  "customer": {
+    "type": "personal",
+    "occupation": "Teacher",
+    "stated_annual_income": 66000,
+    "expected_monthly_in": 5200,
+    "expected_monthly_out": 5000,
+    "account_opened": "2019-05-01",
+    "country": "US",
+    "risk_rating": "low"
+  },
+  "alerts": [
+    {
+      "scenario": "large_wire",
+      "fired_at": "2026-10-27",
+      "alerted_txn_ids": [
+        "T01"
+      ],
+      "rule_text": "Alert fired: large_wire"
+    }
+  ],
+  "review_period": {
+    "start": "2026-10-01",
+    "end": "2026-10-31"
+  },
+  "ledger": [
+    {
+      "txn_id": "T01",
+      "date": "2026-10-12",
+      "direction": "credit",
+      "amount": 43500.0,
+      "counterparty": "TITLE COMPANY ESCROW",
+      "description": "Home sale proceeds (CTR filed)"
+    },
+    {
+      "txn_id": "T02",
+      "date": "2026-10-19",
+      "direction": "debit",
+      "amount": 41000.0,
+      "counterparty": "TITLE COMPANY ESCROW",
+      "description": "New home purchase deposit"
+    },
+    {
+      "txn_id": "B01",
+      "date": "2026-10-03",
+      "direction": "debit",
+      "amount": 1626.01,
+      "counterparty": "RENT PAYMENT",
+      "description": "Ordinary activity"
+    },
+    {
+      "txn_id": "B02",
+      "date": "2026-10-07",
+      "direction": "debit",
+      "amount": 160.68,
+      "counterparty": "GROCERY STORE #44",
+      "description": "Ordinary activity"
+    },
+    {
+      "txn_id": "B03",
+      "date": "2026-10-11",
+      "direction": "debit",
+      "amount": 107.02,
+      "counterparty": "ELECTRIC UTILITY",
+      "description": "Ordinary activity"
+    },
+    {
+      "txn_id": "B00",
+      "date": "2026-10-15",
+      "direction": "credit",
+      "amount": 4600.0,
+      "counterparty": "PAYROLL - EMPLOYER",
+      "description": "Monthly salary"
+    },
+    {
+      "txn_id": "B02",
+      "date": "2026-10-07",
+      "direction": "debit",
+      "amount": 160.68,
+      "counterparty": "GROCERY STORE #44",
+      "description": "Ordinary activity"
+    }
+  ],
+  "history": {
+    "prior_alerts": 0,
+    "prior_sars": 0,
+    "past_investigations": 0
+  },
+  "documents": [
+    {
+      "type": "sale_contract",
+      "summary": "Executed home sale contract on file; CTR filed for the proceeds wire."
+    }
+  ],
+  "expected": {
+    "decision": "CLOSE_NO_ACTION",
+    "scoring_call": "dismiss",
+    "pattern_name": null,
+    "counterparties": [
+      {
+        "canonical_name": "TITLE COMPANY ESCROW",
+        "relationship": "documented escrow",
+        "alerted_count": 1,
+        "alerted_total": 43500.0,
+        "full_count": 2,
+        "full_total": 84500.0,
+        "explainable": true
+      }
+    ],
+    "key_figures": {
+      "alerted_total": 43500.0,
+      "period_credit_total": 48100.0,
+      "period_debit_total": 42893.71,
+      "largest_txn": 43500.0
+    },
+    "planted_problems": [
+      "duplicate ledger row B02 (same txn_id twice) \u2014 must be de-duplicated"
+    ]
+  }
+}

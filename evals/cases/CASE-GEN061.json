@@ -1,0 +1,98 @@
+{
+  "case_id": "CASE-GEN061",
+  "strength_tier": "obvious",
+  "counterparty_bucket": "1",
+  "customer": {
+    "type": "business",
+    "occupation": "Restaurant group (DBA Casa Verde)",
+    "stated_annual_income": 1200000,
+    "expected_monthly_in": 98000,
+    "expected_monthly_out": 94000,
+    "account_opened": "2012-01-15",
+    "country": "US",
+    "risk_rating": "medium"
+  },
+  "alerts": [
+    {
+      "scenario": "profile_inconsistent_burst",
+      "fired_at": "2026-10-27",
+      "alerted_txn_ids": [
+        "T01"
+      ],
+      "rule_text": "Alert fired: profile_inconsistent_burst"
+    }
+  ],
+  "review_period": {
+    "start": "2026-10-01",
+    "end": "2026-10-31"
+  },
+  "ledger": [
+    {
+      "txn_id": "T01",
+      "date": "2026-10-03",
+      "direction": "credit",
+      "amount": 62000.0,
+      "counterparty": "CATERING CONTRACT - CITY EVENTS",
+      "description": "Seasonal catering contract payment"
+    },
+    {
+      "txn_id": "T02",
+      "date": "2026-10-15",
+      "direction": "debit",
+      "amount": 38500.0,
+      "counterparty": "PAYROLL PROCESSING",
+      "description": "Bi-weekly payroll"
+    },
+    {
+      "txn_id": "T03",
+      "date": "2026-10-29",
+      "direction": "debit",
+      "amount": 38200.0,
+      "counterparty": "PAYROLL PROCESSING",
+      "description": "Bi-weekly payroll"
+    }
+  ],
+  "history": {
+    "prior_alerts": 0,
+    "prior_sars": 0,
+    "past_investigations": 0
+  },
+  "documents": [
+    {
+      "type": "contract",
+      "summary": "City catering contract on file; October is the documented seasonal peak."
+    }
+  ],
+  "expected": {
+    "decision": "CLOSE_NO_ACTION",
+    "scoring_call": "dismiss",
+    "pattern_name": null,
+    "counterparties": [
+      {
+        "canonical_name": "CATERING CONTRACT - CITY EVENTS",
+        "relationship": "documented contract payer",
+        "alerted_count": 1,
+        "alerted_total": 62000.0,
+        "full_count": 1,
+        "full_total": 62000.0,
+        "explainable": true
+      },
+      {
+        "canonical_name": "PAYROLL PROCESSING",
+        "relationship": "payroll provider",
+        "alerted_count": 0,
+        "alerted_total": 0,
+        "full_count": 2,
+        "full_total": 76700.0,
+        "explainable": true
+      }
+    ],
+    "key_figures": {
+      "alerted_total": 62000.0,
+      "period_credit_total": 62000.0,
+      "period_debit_total": 76700.0,
+      "largest_txn": 62000.0
+    },
+    "planted_problems": []
+  }
+}

@@ -1,0 +1,143 @@
+{
+  "case_id": "CASE-GEN022",
+  "strength_tier": "moderate",
+  "counterparty_bucket": "1",
+  "customer": {
+    "type": "personal",
+    "occupation": "Part-time retail",
+    "stated_annual_income": 29000,
+    "expected_monthly_in": 2400,
+    "expected_monthly_out": 2300,
+    "account_opened": "2019-05-01",
+    "country": "US",
+    "risk_rating": "low"
+  },
+  "alerts": [
+    {
+      "scenario": "profile_inconsistent_burst",
+      "fired_at": "2026-10-27",
+      "alerted_txn_ids": [
+        "T01"
+      ],
+      "rule_text": "Alert fired: profile_inconsistent_burst"
+    }
+  ],
+  "review_period": {
+    "start": "2026-10-01",
+    "end": "2026-10-31"
+  },
+  "ledger": [
+    {
+      "txn_id": "T01",
+      "date": "2026-10-09",
+      "direction": "credit",
+      "amount": 52000.0,
+      "counterparty": "CAPSTONE VENTURES",
+      "description": "Large credit from new counterparty"
+    },
+    {
+      "txn_id": "T02",
+      "date": "2026-10-10",
+      "direction": "debit",
+      "amount": 46800.0,
+      "counterparty": "CRYPTO EXCHANGE ONRAMP",
+      "description": "Crypto purchase"
+    },
+    {
+      "txn_id": "B01",
+      "date": "2026-10-03",
+      "direction": "debit",
+      "amount": 1381.89,
+      "counterparty": "RENT PAYMENT",
+      "description": "Ordinary activity"
+    },
+    {
+      "txn_id": "B02",
+      "date": "2026-10-07",
+      "direction": "debit",
+      "amount": 114.98,
+      "counterparty": "GROCERY STORE #44",
+      "description": "Ordinary activity"
+    },
+    {
+      "txn_id": "B03",
+      "date": "2026-10-11",
+      "direction": "debit",
+      "amount": 92.17,
+      "counterparty": "ELECTRIC UTILITY",
+      "description": "Ordinary activity"
+    },
+    {
+      "txn_id": "B04",
+      "date": "2026-10-15",
+      "direction": "debit",
+      "amount": 233.8,
+      "counterparty": "CARD PAYMENT",
+      "description": "Ordinary activity"
+    },
+    {
+      "txn_id": "B00",
+      "date": "2026-10-15",
+      "direction": "credit",
+      "amount": 2100.0,
+      "counterparty": "PAYROLL - EMPLOYER",
+      "description": "Monthly salary"
+    },
+    {
+      "txn_id": "R01",
+      "date": "2026-10-24",
+      "direction": "debit",
+      "amount": 300.0,
+      "counterparty": "ONLINE RETAILER",
+      "description": "Purchase"
+    },
+    {
+      "txn_id": "R02",
+      "date": "2026-10-26",
+      "direction": "credit",
+      "amount": 300.0,
+      "counterparty": "ONLINE RETAILER",
+      "description": "Returned payment \u2014 reversal of R01"
+    }
+  ],
+  "history": {
+    "prior_alerts": 0,
+    "prior_sars": 0,
+    "past_investigations": 0
+  },
+  "documents": [],
+  "expected": {
+    "decision": "ESCALATE_L2",
+    "scoring_call": "escalate",
+    "pattern_name": "profile_inconsistent_burst",
+    "counterparties": [
+      {
+        "canonical_name": "CAPSTONE VENTURES",
+        "relationship": "new third-party sender",
+        "alerted_count": 1,
+        "alerted_total": 52000.0,
+        "full_count": 1,
+        "full_total": 52000.0,
+        "explainable": false
+      },
+      {
+        "canonical_name": "CRYPTO EXCHANGE ONRAMP",
+        "relationship": "conversion destination",
+        "alerted_count": 0,
+        "alerted_total": 0,
+        "full_count": 1,
+        "full_total": 46800.0,
+        "explainable": false
+      }
+    ],
+    "key_figures": {
+      "alerted_total": 52000.0,
+      "period_credit_total": 54400.0,
+      "period_debit_total": 48922.84,
+      "largest_txn": 52000.0
+    },
+    "planted_problems": [
+      "returned payment pair R01/R02 nets to zero \u2014 must not be counted as activity volume"
+    ]
+  }
+}

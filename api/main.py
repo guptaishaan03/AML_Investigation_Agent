@@ -106,6 +106,15 @@ def run_agent_on_case(enriched_case: Dict[str, Any]) -> Dict[str, Any]:
 
     state: Dict[str, Any] = {"enriched_case": enriched_case}
     final_state = graph.invoke(state)
+
+    # Chunk 1: append-only audit record of every run (never blocks the response).
+    try:
+        from agent.audit.audit_log import record_run
+
+        record_run(dict(final_state))
+    except Exception:
+        pass
+
     return dict(final_state)
 
 

@@ -1,0 +1,135 @@
+{
+  "case_id": "CASE-GEN036",
+  "strength_tier": "obvious",
+  "counterparty_bucket": "1",
+  "customer": {
+    "type": "business",
+    "occupation": "Laundromat owner (DBA FreshWash)",
+    "stated_annual_income": 640000,
+    "expected_monthly_in": 53000,
+    "expected_monthly_out": 49000,
+    "account_opened": "2015-07-01",
+    "country": "US",
+    "risk_rating": "medium"
+  },
+  "alerts": [
+    {
+      "scenario": "structuring",
+      "fired_at": "2026-10-27",
+      "alerted_txn_ids": [
+        "T01",
+        "T02",
+        "T03",
+        "T04",
+        "T05",
+        "T06",
+        "T07"
+      ],
+      "rule_text": "Alert fired: structuring"
+    }
+  ],
+  "review_period": {
+    "start": "2026-10-01",
+    "end": "2026-10-31"
+  },
+  "ledger": [
+    {
+      "txn_id": "T01",
+      "date": "2026-10-02",
+      "direction": "credit",
+      "amount": 9071.46,
+      "counterparty": "CASH DEPOSIT",
+      "description": "Daily takings"
+    },
+    {
+      "txn_id": "T02",
+      "date": "2026-10-04",
+      "direction": "credit",
+      "amount": 9657.0,
+      "counterparty": "CASH DEPOSIT",
+      "description": "Daily takings"
+    },
+    {
+      "txn_id": "T03",
+      "date": "2026-10-06",
+      "direction": "credit",
+      "amount": 9788.13,
+      "counterparty": "CASH DEPOSIT",
+      "description": "Daily takings"
+    },
+    {
+      "txn_id": "T04",
+      "date": "2026-10-08",
+      "direction": "credit",
+      "amount": 9172.23,
+      "counterparty": "CASH DEPOSIT",
+      "description": "Daily takings"
+    },
+    {
+      "txn_id": "T05",
+      "date": "2026-10-10",
+      "direction": "credit",
+      "amount": 9638.43,
+      "counterparty": "CASH DEPOSIT",
+      "description": "Daily takings"
+    },
+    {
+      "txn_id": "T06",
+      "date": "2026-10-12",
+      "direction": "credit",
+      "amount": 9284.37,
+      "counterparty": "CASH DEPOSIT",
+      "description": "Daily takings"
+    },
+    {
+      "txn_id": "T07",
+      "date": "2026-10-14",
+      "direction": "credit",
+      "amount": 9577.76,
+      "counterparty": "CASH DEPOSIT",
+      "description": "Daily takings"
+    },
+    {
+      "txn_id": "T90",
+      "date": "2026-10-21",
+      "direction": "debit",
+      "amount": 19500.0,
+      "counterparty": "EQUIPMENT LEASING CO",
+      "description": "Washer lease"
+    }
+  ],
+  "history": {
+    "prior_alerts": 3,
+    "prior_sars": 0,
+    "past_investigations": 3
+  },
+  "documents": [
+    {
+      "type": "business_profile",
+      "summary": "Licensed cash-intensive business; daily takings pattern documented; 3 prior identical alerts closed on this explanation."
+    }
+  ],
+  "expected": {
+    "decision": "CLOSE_NO_ACTION",
+    "scoring_call": "dismiss",
+    "pattern_name": null,
+    "counterparties": [
+      {
+        "canonical_name": "CASH DEPOSIT",
+        "relationship": "own business takings",
+        "alerted_count": 7,
+        "alerted_total": 66189.38,
+        "full_count": 7,
+        "full_total": 66189.38,
+        "explainable": true
+      }
+    ],
+    "key_figures": {
+      "alerted_total": 66189.38,
+      "period_credit_total": 66189.38,
+      "period_debit_total": 19500.0,
+      "largest_txn": 19500.0
+    },
+    "planted_problems": []
+  }
+}

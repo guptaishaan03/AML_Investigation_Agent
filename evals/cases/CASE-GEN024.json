@@ -1,0 +1,128 @@
+{
+  "case_id": "CASE-GEN024",
+  "strength_tier": "moderate",
+  "counterparty_bucket": "1",
+  "customer": {
+    "type": "personal",
+    "occupation": "Import broker",
+    "stated_annual_income": 84000,
+    "expected_monthly_in": 6900,
+    "expected_monthly_out": 6600,
+    "account_opened": "2019-05-01",
+    "country": "US",
+    "risk_rating": "medium"
+  },
+  "alerts": [
+    {
+      "scenario": "high_risk_geography",
+      "fired_at": "2026-10-27",
+      "alerted_txn_ids": [
+        "T01",
+        "T02",
+        "T03",
+        "T04"
+      ],
+      "rule_text": "Alert fired: high_risk_geography"
+    }
+  ],
+  "review_period": {
+    "start": "2026-10-01",
+    "end": "2026-10-31"
+  },
+  "ledger": [
+    {
+      "txn_id": "T01",
+      "date": "2026-10-03",
+      "direction": "credit",
+      "amount": 9788.34,
+      "counterparty": "CASH DEPOSIT",
+      "description": "Cash deposit"
+    },
+    {
+      "txn_id": "T02",
+      "date": "2026-10-06",
+      "direction": "credit",
+      "amount": 9688.78,
+      "counterparty": "CASH DEPOSIT",
+      "description": "Cash deposit"
+    },
+    {
+      "txn_id": "T03",
+      "date": "2026-10-09",
+      "direction": "credit",
+      "amount": 8955.3,
+      "counterparty": "CASH DEPOSIT",
+      "description": "Cash deposit"
+    },
+    {
+      "txn_id": "T04",
+      "date": "2026-10-12",
+      "direction": "credit",
+      "amount": 9034.46,
+      "counterparty": "CASH DEPOSIT",
+      "description": "Cash deposit"
+    },
+    {
+      "txn_id": "T90",
+      "date": "2026-10-18",
+      "direction": "debit",
+      "amount": 36717.54,
+      "counterparty": "DANUBE GATE FZE",
+      "description": "Wire to high-risk jurisdiction"
+    },
+    {
+      "txn_id": "B01",
+      "date": "2026-10-03",
+      "direction": "debit",
+      "amount": 1709.34,
+      "counterparty": "RENT PAYMENT",
+      "description": "Ordinary activity"
+    },
+    {
+      "txn_id": "B02",
+      "date": "2026-10-07",
+      "direction": "debit",
+      "amount": 121.85,
+      "counterparty": "GROCERY STORE #44",
+      "description": "Ordinary activity"
+    }
+  ],
+  "history": {
+    "prior_alerts": 0,
+    "prior_sars": 0,
+    "past_investigations": 0
+  },
+  "documents": [],
+  "expected": {
+    "decision": "SAR_REVIEW_L2",
+    "scoring_call": "escalate",
+    "pattern_name": "high_risk_geography",
+    "counterparties": [
+      {
+        "canonical_name": "CASH DEPOSIT",
+        "relationship": "cash channel",
+        "alerted_count": 4,
+        "alerted_total": 37466.88,
+        "full_count": 4,
+        "full_total": 37466.88,
+        "explainable": false
+      },
+      {
+        "canonical_name": "DANUBE GATE FZE",
+        "relationship": "high-risk-jurisdiction beneficiary",
+        "alerted_count": 0,
+        "alerted_total": 0,
+        "full_count": 1,
+        "full_total": 36717.54,
+        "explainable": false
+      }
+    ],
+    "key_figures": {
+      "alerted_total": 37466.88,
+      "period_credit_total": 37466.88,
+      "period_debit_total": 38548.73,
+      "largest_txn": 36717.54
+    },
+    "planted_problems": []
+  }
+}

@@ -1,0 +1,131 @@
+{
+  "case_id": "CASE-FUN03",
+  "strength_tier": "moderate",
+  "counterparty_bucket": "4-9",
+  "customer": {
+    "type": "personal",
+    "occupation": "Ride-share driver",
+    "stated_annual_income": 41000,
+    "expected_monthly_in": 3400,
+    "expected_monthly_out": 3200,
+    "account_opened": "2026-08-19",
+    "country": "US",
+    "risk_rating": "low"
+  },
+  "alerts": [
+    {
+      "scenario": "funnel_account",
+      "fired_at": "2026-10-12",
+      "alerted_txn_ids": [
+        "T01",
+        "T02",
+        "T03",
+        "T04",
+        "T05",
+        "T06"
+      ],
+      "rule_text": "Multiple third-party credits consolidated and wired out within 48 hours"
+    }
+  ],
+  "review_period": {
+    "start": "2026-10-01",
+    "end": "2026-10-31"
+  },
+  "ledger": [
+    {
+      "txn_id": "T01",
+      "date": "2026-10-05",
+      "direction": "credit",
+      "amount": 4200,
+      "counterparty": "J. Alvarez",
+      "description": "P2P transfer in"
+    },
+    {
+      "txn_id": "T02",
+      "date": "2026-10-06",
+      "direction": "credit",
+      "amount": 3800,
+      "counterparty": "M. Chen",
+      "description": "P2P transfer in"
+    },
+    {
+      "txn_id": "T03",
+      "date": "2026-10-07",
+      "direction": "credit",
+      "amount": 5100,
+      "counterparty": "Alvarez J",
+      "description": "P2P transfer in"
+    },
+    {
+      "txn_id": "T04",
+      "date": "2026-10-08",
+      "direction": "credit",
+      "amount": 4600,
+      "counterparty": "S. Okafor",
+      "description": "P2P transfer in"
+    },
+    {
+      "txn_id": "T05",
+      "date": "2026-10-09",
+      "direction": "credit",
+      "amount": 3950,
+      "counterparty": "M Chen",
+      "description": "P2P transfer in"
+    },
+    {
+      "txn_id": "T06",
+      "date": "2026-10-10",
+      "direction": "credit",
+      "amount": 4400,
+      "counterparty": "D. Novak",
+      "description": "P2P transfer in"
+    },
+    {
+      "txn_id": "T07",
+      "date": "2026-10-11",
+      "direction": "debit",
+      "amount": 25900,
+      "counterparty": "GLOBAL REMIT FX",
+      "description": "International wire out"
+    },
+    {
+      "txn_id": "T08",
+      "date": "2026-10-15",
+      "direction": "debit",
+      "amount": 210,
+      "counterparty": "GROCERY STORE #44",
+      "description": "Card purchase"
+    }
+  ],
+  "history": {
+    "prior_alerts": 0,
+    "prior_sars": 0,
+    "past_investigations": 0
+  },
+  "documents": [],
+  "expected": {
+    "decision": "ESCALATE_L2",
+    "scoring_call": "escalate",
+    "pattern_name": "funnel_account",
+    "counterparties": [
+      {
+        "canonical_name": "GLOBAL REMIT FX",
+        "relationship": "wire beneficiary",
+        "alerted_count": 0,
+        "alerted_total": 0,
+        "full_count": 1,
+        "full_total": 25900,
+        "explainable": false
+      }
+    ],
+    "key_figures": {
+      "alerted_total": 26050,
+      "period_credit_total": 26050,
+      "period_debit_total": 26110,
+      "largest_txn": 25900
+    },
+    "planted_problems": [
+      "counterparty name variants: 'J. Alvarez'/'Alvarez J' and 'M. Chen'/'M Chen' are the same parties \u2014 resolution required, naive per-string counting overstates counterparty count"
+    ]
+  }
+}
