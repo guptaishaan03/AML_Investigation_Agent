@@ -29,7 +29,8 @@ def test_engine_accepts_bridged_seed_cases(tmp_path=None):
     engine = PolicyEngine(policy_path=ROOT / "policies" / "policy_v1.json",
                           audit_log_path=tmp / "a.jsonl", decision_output_path=tmp / "d.jsonl",
                           append_outputs=False)
-    seeds = [c for c in load_cases(ROOT / "evals" / "cases") if not c["case_id"].startswith("CASE-GEN")]
+    seed_ids = {"CASE-STR01", "CASE-BEN02", "CASE-FUN03", "CASE-AMB04", "CASE-HRD05"}
+    seeds = [c for c in load_cases(ROOT / "evals" / "cases") if c["case_id"] in seed_ids]
     assert len(seeds) == 5
     for case in seeds:
         decision = engine.evaluate_enriched_case(to_enriched(case))

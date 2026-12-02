@@ -1,0 +1,164 @@
+{
+  "case_id": "CASE-V208",
+  "strength_tier": "moderate",
+  "counterparty_bucket": "1",
+  "customer": {
+    "type": "personal",
+    "occupation": "Import broker",
+    "stated_annual_income": 84000,
+    "expected_monthly_in": 6900,
+    "expected_monthly_out": 6600,
+    "account_opened": "2019-05-01",
+    "country": "US",
+    "risk_rating": "medium"
+  },
+  "alerts": [
+    {
+      "scenario": "structuring",
+      "fired_at": "2026-10-16",
+      "alerted_txn_ids": [
+        "S01",
+        "S02",
+        "S03",
+        "S04",
+        "S05",
+        "S06"
+      ],
+      "rule_text": "Multiple cash deposits just below $10,000 within 7 days"
+    },
+    {
+      "scenario": "high_risk_geography",
+      "fired_at": "2026-10-16",
+      "alerted_txn_ids": [
+        "W01"
+      ],
+      "rule_text": "Wire to high-risk jurisdiction following cash aggregation"
+    }
+  ],
+  "review_period": {
+    "start": "2026-10-01",
+    "end": "2026-10-31"
+  },
+  "ledger": [
+    {
+      "txn_id": "S01",
+      "date": "2026-10-02",
+      "direction": "credit",
+      "amount": 9304.76,
+      "counterparty": "CASH DEPOSIT",
+      "description": "Cash deposit"
+    },
+    {
+      "txn_id": "S02",
+      "date": "2026-10-03",
+      "direction": "credit",
+      "amount": 9821.03,
+      "counterparty": "CASH DEPOSIT",
+      "description": "Cash deposit"
+    },
+    {
+      "txn_id": "S03",
+      "date": "2026-10-04",
+      "direction": "credit",
+      "amount": 9698.99,
+      "counterparty": "CASH DEPOSIT",
+      "description": "Cash deposit"
+    },
+    {
+      "txn_id": "S04",
+      "date": "2026-10-05",
+      "direction": "credit",
+      "amount": 9775.08,
+      "counterparty": "CASH DEPOSIT",
+      "description": "Cash deposit"
+    },
+    {
+      "txn_id": "S05",
+      "date": "2026-10-06",
+      "direction": "credit",
+      "amount": 9327.15,
+      "counterparty": "CASH DEPOSIT",
+      "description": "Cash deposit"
+    },
+    {
+      "txn_id": "S06",
+      "date": "2026-10-07",
+      "direction": "credit",
+      "amount": 9933.73,
+      "counterparty": "CASH DEPOSIT",
+      "description": "Cash deposit"
+    },
+    {
+      "txn_id": "W01",
+      "date": "2026-10-15",
+      "direction": "debit",
+      "amount": 56124.92,
+      "counterparty": "DANUBE GATE FZE",
+      "description": "Wire to high-risk jurisdiction"
+    },
+    {
+      "txn_id": "B01",
+      "date": "2026-10-03",
+      "direction": "debit",
+      "amount": 1498.63,
+      "counterparty": "RENT PAYMENT",
+      "description": "Ordinary activity"
+    },
+    {
+      "txn_id": "B02",
+      "date": "2026-10-07",
+      "direction": "debit",
+      "amount": 143.88,
+      "counterparty": "GROCERY STORE #44",
+      "description": "Ordinary activity"
+    },
+    {
+      "txn_id": "S06",
+      "date": "2026-10-07",
+      "direction": "credit",
+      "amount": 9933.73,
+      "counterparty": "CASH DEPOSIT",
+      "description": "Cash deposit"
+    }
+  ],
+  "history": {
+    "prior_alerts": 0,
+    "prior_sars": 0,
+    "past_investigations": 0
+  },
+  "documents": [],
+  "expected": {
+    "decision": "ESCALATE_L2",
+    "scoring_call": "escalate",
+    "pattern_name": "structuring + high_risk_geography",
+    "counterparties": [
+      {
+        "canonical_name": "CASH DEPOSIT",
+        "relationship": "cash channel",
+        "alerted_count": 6,
+        "alerted_total": 57860.74,
+        "full_count": 6,
+        "full_total": 57860.74,
+        "explainable": false
+      },
+      {
+        "canonical_name": "DANUBE GATE FZE",
+        "relationship": "high-risk-jurisdiction beneficiary",
+        "alerted_count": 1,
+        "alerted_total": 56124.92,
+        "full_count": 1,
+        "full_total": 56124.92,
+        "explainable": false
+      }
+    ],
+    "key_figures": {
+      "alerted_total": 113985.66,
+      "period_credit_total": 57860.74,
+      "period_debit_total": 57767.43,
+      "largest_txn": 56124.92
+    },
+    "planted_problems": [
+      "duplicate ledger row S06 (same txn_id twice) \u2014 must be de-duplicated"
+    ]
+  }
+}

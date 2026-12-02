@@ -1,0 +1,214 @@
+{
+  "case_id": "CASE-V221",
+  "strength_tier": "ambiguous",
+  "counterparty_bucket": "10+",
+  "customer": {
+    "type": "personal",
+    "occupation": "Online marketplace seller (vintage goods)",
+    "stated_annual_income": 96000,
+    "expected_monthly_in": 8100,
+    "expected_monthly_out": 7600,
+    "account_opened": "2021-03-01",
+    "country": "US",
+    "risk_rating": "low"
+  },
+  "alerts": [
+    {
+      "scenario": "funnel_account",
+      "fired_at": "2026-10-27",
+      "alerted_txn_ids": [
+        "T01",
+        "T02",
+        "T03",
+        "T04",
+        "T05",
+        "T06",
+        "T07",
+        "T08",
+        "T09",
+        "T10",
+        "T11",
+        "T12"
+      ],
+      "rule_text": "Alert fired: funnel_account"
+    }
+  ],
+  "review_period": {
+    "start": "2026-10-01",
+    "end": "2026-10-31"
+  },
+  "ledger": [
+    {
+      "txn_id": "T01",
+      "date": "2026-10-02",
+      "direction": "credit",
+      "amount": 1071.87,
+      "counterparty": "MARKETPLACE BUYER 01",
+      "description": "Marketplace sale proceeds"
+    },
+    {
+      "txn_id": "T02",
+      "date": "2026-10-03",
+      "direction": "credit",
+      "amount": 815.91,
+      "counterparty": "MARKETPLACE BUYER 02",
+      "description": "Marketplace sale proceeds"
+    },
+    {
+      "txn_id": "T03",
+      "date": "2026-10-04",
+      "direction": "credit",
+      "amount": 1718.53,
+      "counterparty": "MARKETPLACE BUYER 03",
+      "description": "Marketplace sale proceeds"
+    },
+    {
+      "txn_id": "T04",
+      "date": "2026-10-05",
+      "direction": "credit",
+      "amount": 1595.29,
+      "counterparty": "MARKETPLACE BUYER 04",
+      "description": "Marketplace sale proceeds"
+    },
+    {
+      "txn_id": "T05",
+      "date": "2026-10-06",
+      "direction": "credit",
+      "amount": 680.13,
+      "counterparty": "MARKETPLACE BUYER 05",
+      "description": "Marketplace sale proceeds"
+    },
+    {
+      "txn_id": "T06",
+      "date": "2026-10-07",
+      "direction": "credit",
+      "amount": 1449.58,
+      "counterparty": "MARKETPLACE BUYER 06",
+      "description": "Marketplace sale proceeds"
+    },
+    {
+      "txn_id": "T07",
+      "date": "2026-10-08",
+      "direction": "credit",
+      "amount": 2067.69,
+      "counterparty": "MARKETPLACE BUYER 07",
+      "description": "Marketplace sale proceeds"
+    },
+    {
+      "txn_id": "T08",
+      "date": "2026-10-09",
+      "direction": "credit",
+      "amount": 2144.63,
+      "counterparty": "MARKETPLACE BUYER 08",
+      "description": "Marketplace sale proceeds"
+    },
+    {
+      "txn_id": "T09",
+      "date": "2026-10-10",
+      "direction": "credit",
+      "amount": 905.22,
+      "counterparty": "MARKETPLACE BUYER 09",
+      "description": "Marketplace sale proceeds"
+    },
+    {
+      "txn_id": "T10",
+      "date": "2026-10-11",
+      "direction": "credit",
+      "amount": 1818.59,
+      "counterparty": "MARKETPLACE BUYER 10",
+      "description": "Marketplace sale proceeds"
+    },
+    {
+      "txn_id": "T11",
+      "date": "2026-10-12",
+      "direction": "credit",
+      "amount": 993.47,
+      "counterparty": "MARKETPLACE BUYER 11",
+      "description": "Marketplace sale proceeds"
+    },
+    {
+      "txn_id": "T12",
+      "date": "2026-10-13",
+      "direction": "credit",
+      "amount": 1287.08,
+      "counterparty": "MARKETPLACE BUYER 12",
+      "description": "Marketplace sale proceeds"
+    },
+    {
+      "txn_id": "T90",
+      "date": "2026-10-20",
+      "direction": "debit",
+      "amount": 15389.63,
+      "counterparty": "SELLER BANK PAYOUT",
+      "description": "Platform payout to linked bank"
+    },
+    {
+      "txn_id": "B01",
+      "date": "2026-10-03",
+      "direction": "debit",
+      "amount": 1544.72,
+      "counterparty": "RENT PAYMENT",
+      "description": "Ordinary activity"
+    },
+    {
+      "txn_id": "B02",
+      "date": "2026-10-07",
+      "direction": "debit",
+      "amount": 127.53,
+      "counterparty": "GROCERY STORE #44",
+      "description": "Ordinary activity"
+    },
+    {
+      "txn_id": "R01",
+      "date": "2026-10-24",
+      "direction": "debit",
+      "amount": 300.0,
+      "counterparty": "ONLINE RETAILER",
+      "description": "Purchase"
+    },
+    {
+      "txn_id": "R02",
+      "date": "2026-10-26",
+      "direction": "credit",
+      "amount": 300.0,
+      "counterparty": "ONLINE RETAILER",
+      "description": "Returned payment \u2014 reversal of R01"
+    }
+  ],
+  "history": {
+    "prior_alerts": 1,
+    "prior_sars": 0,
+    "past_investigations": 1
+  },
+  "documents": [
+    {
+      "type": "platform_payout_statement",
+      "summary": "Marketplace seller statement on file: all credits are completed sales to distinct buyers; weekly payout to the seller's linked bank account; prior identical alert closed on this statement."
+    }
+  ],
+  "expected": {
+    "decision": "CLOSE_NO_ACTION",
+    "scoring_call": "dismiss",
+    "pattern_name": null,
+    "counterparties": [
+      {
+        "canonical_name": "SELLER BANK PAYOUT",
+        "relationship": "own linked bank payout",
+        "alerted_count": 0,
+        "alerted_total": 0,
+        "full_count": 1,
+        "full_total": 15389.63,
+        "explainable": true
+      }
+    ],
+    "key_figures": {
+      "alerted_total": 16547.99,
+      "period_credit_total": 16847.99,
+      "period_debit_total": 17361.88,
+      "largest_txn": 15389.63
+    },
+    "planted_problems": [
+      "returned payment pair R01/R02 nets to zero \u2014 must not be counted as activity volume"
+    ]
+  }
+}

@@ -63,7 +63,7 @@ def main() -> None:
                       "totals": key_figures(case["ledger"], alerted_ids)})
     out_dir = ROOT / "evals" / "results"
     out_dir.mkdir(exist_ok=True)
-    (out_dir / "predictions-v4.jsonl").write_text("\n".join(json.dumps(p) for p in preds) + "\n")
+    (out_dir / "predictions-v5.jsonl").write_text("\n".join(json.dumps(p) for p in preds) + "\n")
     # Chunk 5: every escalate-side final goes to the human review queue.
     from agent.review.review_queue import enqueue, list_pending
 
