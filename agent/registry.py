@@ -1,0 +1,74 @@
+"""Layer registry (improvement Chunk 6): one manifest, drift-checked.
+
+Doctrine, policy, calibration, explanation, scorer and dataset are layered,
+independently versioned, and frozen once scored against (docs/VERSIONING.md).
+`config/layers.json` is the single source of truth for what the pipeline IS;
+verify_drift() fails loudly if code constants, the policy file, or the dataset
+no longer match the manifest — a silent change to any layer invalidates every
+scorecard that cites the pipeline version.
+"""
+from __future__ import annotations
+
+import hashlib
+import json
+from pathlib import Path
+from typing import Any, Dict, List
+
+ROOT = Path(__file__).resolve().parents[1]
+MANIFEST_PATH = ROOT / "config" / "layers.json"
+
+
+def load_manifest() -> Dict[str, Any]:
+    return json.loads(MANIFEST_PATH.read_text())
+
+
+def pipeline_version() -> str:
+    return load_manifest()["pipeline"]
+
+
+def dataset_fingerprint(cases_dir: Path | None = None) -> str:
+    cases_dir = cases_dir or (ROOT / "evals" / "cases")
+    h = hashlib.sha256()
+    for p in sorted(Path(cases_dir).glob("*.json")):
+        h.update(p.name.encode())
+        h.update(p.read_bytes())
+    return h.hexdigest()
+
+
+def verify_drift() -> List[str]:
+    """Returns a list of drift problems; empty means the pipeline is exactly
+    what the manifest says it is."""
+    m = load_manifest()
+    problems: List[str] = []
+    layers = m["layers"]
+
+    pol = layers["policy"]
+    actual = hashlib.sha256((ROOT / pol["file"]).read_bytes()).hexdigest()
+    if actual != pol["sha256"]:
+        problems.append(f"policy file {pol['file']} changed (sha256 mismatch) — bump version, never edit a frozen policy")
+
+    from agent.calibration import movement_floor
+    cal = layers["calibration_floor"]["parameters"]
+    for key, expected in cal.items():
+        got = getattr(movement_floor, key, None)
+        if got != expected:
+            problems.append(f"calibration constant {key}: manifest {expected!r} != code {got!r}")
+    if movement_floor.LAYER_VERSION != layers["calibration_floor"]["version"]:
+        problems.append("calibration LAYER_VERSION does not match manifest")
+
+    from agent.explanations import explanation_check
+    exp = layers["explanation"]["parameters"]
+    if sorted(explanation_check.VERIFIED_TYPES) != exp["VERIFIED_TYPES"]:
+        problems.append("explanation VERIFIED_TYPES differ from manifest")
+    if sorted(explanation_check.DOWNGRADABLE) != exp["DOWNGRADABLE"]:
+        problems.append("explanation DOWNGRADABLE differs from manifest")
+    if explanation_check.LAYER_VERSION != layers["explanation"]["version"]:
+        problems.append("explanation LAYER_VERSION does not match manifest")
+
+    ds = layers["dataset"]
+    if dataset_fingerprint() != ds["fingerprint_sha256"]:
+        problems.append("dataset changed since DS_V1 freeze (fingerprint mismatch) — bump dataset version and re-baseline scorecards")
+    count = len(list((ROOT / ds["cases_dir"]).glob("*.json")))
+    if count != ds["case_count"]:
+        problems.append(f"dataset case count: manifest {ds['case_count']} != actual {count}")
+    return problems

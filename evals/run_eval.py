@@ -28,6 +28,14 @@ from agent.policy_engine.policy_engine import PolicyEngine  # noqa: E402
 
 
 def main() -> None:
+    from agent.registry import pipeline_version, verify_drift
+
+    drift = verify_drift()
+    if drift:
+        print("PIPELINE DRIFT — scores are not comparable to the manifest:")
+        for d in drift:
+            print(f"  ! {d}")
+    print(f"pipeline         {pipeline_version()}")
     cases = load_cases(ROOT / "evals" / "cases")
     tmp = Path(tempfile.mkdtemp())
     engine = PolicyEngine(policy_path=ROOT / "policies" / "policy_v1.json",
