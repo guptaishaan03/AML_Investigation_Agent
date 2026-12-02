@@ -141,21 +141,62 @@ def _run_agent_stream(enriched_case: Dict[str, Any]):
             time.sleep(PROGRESS_STEP_DELAY_SECONDS)
 
         final = dict(state_snapshot)
-        result = {
-            "case_id": enriched_case.get("case_id"),
-            "customer_id": enriched_case.get("customer_id"),
-            "validation_ok": final.get("validation_ok", False),
-            "validation_errors": final.get("validation_errors", []),
-            "policy_decision": final.get("policy_decision"),
-            "llm_justification": final.get("llm_justification"),
-            "llm_justification_meta": final.get("llm_justification_meta"),
-            "risk_signals": final.get("risk_signals"),
-            "behavior_signals": final.get("behavior_signals"),
-        }
+        result = _result_payload(enriched_case, final)
         yield f"data: {json.dumps({'type': 'done', 'result': result})}\n\n"
     except Exception as e:
         yield f"data: {json.dumps({'type': 'error', 'detail': str(e)})}\n\n"
 
+
+def _case_record(enriched_case: Dict[str, Any]) -> Dict[str, Any]:
+    """The case record for the demo surface: deterministic aggregates over the
+    flagged transactions (computed, never narrated). Groups by counterparty
+    country and crypto flag - the counterparty dimensions these cases carry.
+    """
+    txns = enriched_case.get("flagged_transactions") or []
+    groups: Dict[str, Dict[str, Any]] = {}
+    total = 0.0
+    largest = 0.0
+    for t in txns:
+        amt = float(t.get("amount") or 0)
+        total += amt
+        largest = max(largest, amt)
+        key = f"{t.get('counterparty_country') or 'Unknown'}{' · crypto' if t.get('is_crypto') else ''}"
+        g = groups.setdefault(key, {"group": key, "count": 0, "total": 0.0})
+        g["count"] += 1
+        g["total"] = round(g["total"] + amt, 2)
+    return {
+        "flagged_count": len(txns),
+        "flagged_total": round(total, 2),
+        "largest_flagged": round(largest, 2),
+        "groups": sorted(groups.values(), key=lambda g: -g["total"]),
+    }
+
+
+def _result_payload(enriched_case: Dict[str, Any], final: Dict[str, Any]) -> Dict[str, Any]:
+    """The single run-response shape both /api/run and /api/run-stream return."""
+    payload = {
+        "case_id": enriched_case.get("case_id"),
+        "customer_id": enriched_case.get("customer_id"),
+        "validation_ok": final.get("validation_ok", False),
+        "validation_errors": final.get("validation_errors", []),
+        "policy_decision": final.get("policy_decision"),
+        "llm_justification": final.get("llm_justification"),
+        "llm_justification_meta": final.get("llm_justification_meta"),
+        "risk_signals": final.get("risk_signals"),
+        "behavior_signals": final.get("behavior_signals"),
+        "case_record": _case_record(enriched_case),
+    }
+    # Escalate-side finals join the human review queue (never blocks the response).
+    try:
+        decision = (final.get("policy_decision") or {}).get("decision")
+        if decision in ("L1_REVIEW", "ESCALATE_L2", "SAR_REVIEW_L2"):
+            from agent.review.review_queue import enqueue
+
+            enqueue(enriched_case.get("case_id"), decision,
+                    {"source": "api", "via": "run"})
+    except Exception:
+        pass
+    return payload
 
 app = FastAPI(title="AML Investigation Agent API")
 
@@ -196,6 +237,15 @@ class RunRequest(BaseModel):
     enriched_case: Dict[str, Any]
 
 
+@app.get("/api/scorecard")
+def get_scorecard() -> Dict[str, Any]:
+    """The measured bench results (committed summary of the frozen DS_V2 run)."""
+    path = BASE_DIR / "evals" / "results" / "scorecard-summary.json"
+    if not path.exists():
+        raise HTTPException(status_code=500, detail="scorecard summary not found")
+    return json.loads(path.read_text())
+
+
 @app.get("/api/cases")
 def get_cases(limit: int = 5) -> Dict[str, Any]:
     """Return up to 5 case options for the frontend dropdown."""
@@ -211,17 +261,7 @@ def run_case(req: RunRequest) -> Dict[str, Any]:
     """Run the LangGraph agent on the selected case. Returns the final output."""
     try:
         final_state = run_agent_on_case(req.enriched_case)
-        return {
-            "case_id": req.enriched_case.get("case_id"),
-            "customer_id": req.enriched_case.get("customer_id"),
-            "validation_ok": final_state.get("validation_ok", False),
-            "validation_errors": final_state.get("validation_errors", []),
-            "policy_decision": final_state.get("policy_decision"),
-            "llm_justification": final_state.get("llm_justification"),
-            "llm_justification_meta": final_state.get("llm_justification_meta"),
-            "risk_signals": final_state.get("risk_signals"),
-            "behavior_signals": final_state.get("behavior_signals"),
-        }
+        return _result_payload(req.enriched_case, final_state)
     except Exception as e:
         raise HTTPException(status_code=500, detail=str(e))
 

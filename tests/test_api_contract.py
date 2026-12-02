@@ -52,6 +52,8 @@ def test_run_shape_matches_ui_consumption():
     for field in ("case_id", "validation_ok", "validation_errors", "policy_decision",
                   "llm_justification", "llm_justification_meta", "risk_signals", "behavior_signals"):
         assert field in body, f"run response missing {field}"
+    assert "case_record" in body and body["case_record"]["flagged_count"] >= 0
+    assert "flagged_total" in body["case_record"] and "groups" in body["case_record"]
     decision = body["policy_decision"]
     assert decision["decision"] in ("CLOSE_NO_ACTION", "L1_REVIEW", "ESCALATE_L2", "SAR_REVIEW_L2")
     assert "reasons" in decision or "policy_reasons" in decision or "debug_signals" in decision
@@ -67,3 +69,12 @@ def test_first_enriched_case_file_is_valid_jsonl():
     path = ROOT / "Generate_Data" / "enriched_cases" / "enriched_cases.jsonl"
     first = json.loads(path.read_text().splitlines()[0])
     assert "case_id" in first and "alerts_in_case" in first
+
+
+def test_scorecard_shape():
+    r = client.get("/api/scorecard")
+    assert r.status_code == 200
+    body = r.json()
+    for field in ("pipeline", "cases", "right_call_pct", "record_pass_pct",
+                  "missed_escalations", "over_escalations", "specificity_pct", "note"):
+        assert field in body, f"scorecard missing {field}"

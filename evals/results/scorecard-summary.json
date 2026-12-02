@@ -1,0 +1,12 @@
+{
+  "pipeline": "GT_V1+CAL_V1.1+EXPL_V2+DS_V2",
+  "cases": 91,
+  "gate_pass_pct": 100.0,
+  "right_call_pct": 91.2,
+  "record_pass_pct": 91.2,
+  "missed_escalations": 0,
+  "over_escalations": 0,
+  "specificity_pct": 100.0,
+  "checklist": "91/91 runs pass (justification item N-A until the LLM phase)",
+  "note": "Measured on the frozen DS_V2 bench (evals/run_eval.py). The only wrong calls are 8 SAR-tier boundary cases, routed to the human review queue by design. Narrative quality is not yet scored - the LLM justification phase runs against a local model (evals/run_llm_eval.py)."
+}
