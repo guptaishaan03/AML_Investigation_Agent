@@ -1,0 +1,128 @@
+{
+  "case_id": "CASE-GEN031",
+  "strength_tier": "obvious",
+  "counterparty_bucket": "2-3",
+  "customer": {
+    "type": "personal",
+    "occupation": "Consultant",
+    "stated_annual_income": 96000,
+    "expected_monthly_in": 7900,
+    "expected_monthly_out": 7500,
+    "account_opened": "2019-05-01",
+    "country": "US",
+    "risk_rating": "low"
+  },
+  "alerts": [
+    {
+      "scenario": "round_tripping",
+      "fired_at": "2026-10-27",
+      "alerted_txn_ids": [
+        "T01",
+        "T02",
+        "T03",
+        "T04"
+      ],
+      "rule_text": "Alert fired: round_tripping"
+    }
+  ],
+  "review_period": {
+    "start": "2026-10-01",
+    "end": "2026-10-31"
+  },
+  "ledger": [
+    {
+      "txn_id": "T01",
+      "date": "2026-10-05",
+      "direction": "credit",
+      "amount": 40000.0,
+      "counterparty": "ORBITAL PARTNERS",
+      "description": "In"
+    },
+    {
+      "txn_id": "T02",
+      "date": "2026-10-06",
+      "direction": "debit",
+      "amount": 39600.0,
+      "counterparty": "HELIX TRADE CO",
+      "description": "Out"
+    },
+    {
+      "txn_id": "T03",
+      "date": "2026-10-09",
+      "direction": "credit",
+      "amount": 38800.0,
+      "counterparty": "HELIX TRADE CO",
+      "description": "Back in, less fees"
+    },
+    {
+      "txn_id": "T04",
+      "date": "2026-10-10",
+      "direction": "debit",
+      "amount": 38400.0,
+      "counterparty": "ORBITAL PARTNERS",
+      "description": "Back out"
+    },
+    {
+      "txn_id": "B01",
+      "date": "2026-10-03",
+      "direction": "debit",
+      "amount": 1301.2,
+      "counterparty": "RENT PAYMENT",
+      "description": "Ordinary activity"
+    },
+    {
+      "txn_id": "B02",
+      "date": "2026-10-07",
+      "direction": "debit",
+      "amount": 150.63,
+      "counterparty": "GROCERY STORE #44",
+      "description": "Ordinary activity"
+    },
+    {
+      "txn_id": "B00",
+      "date": "2026-10-15",
+      "direction": "credit",
+      "amount": 6600.0,
+      "counterparty": "PAYROLL - EMPLOYER",
+      "description": "Monthly salary"
+    }
+  ],
+  "history": {
+    "prior_alerts": 0,
+    "prior_sars": 0,
+    "past_investigations": 0
+  },
+  "documents": [],
+  "expected": {
+    "decision": "ESCALATE_L2",
+    "scoring_call": "escalate",
+    "pattern_name": "round_tripping",
+    "counterparties": [
+      {
+        "canonical_name": "ORBITAL PARTNERS",
+        "relationship": "round-trip originator",
+        "alerted_count": 2,
+        "alerted_total": 78400.0,
+        "full_count": 2,
+        "full_total": 78400.0,
+        "explainable": false
+      },
+      {
+        "canonical_name": "HELIX TRADE CO",
+        "relationship": "round-trip intermediary",
+        "alerted_count": 2,
+        "alerted_total": 78400.0,
+        "full_count": 2,
+        "full_total": 78400.0,
+        "explainable": false
+      }
+    ],
+    "key_figures": {
+      "alerted_total": 156800.0,
+      "period_credit_total": 85400.0,
+      "period_debit_total": 79451.83,
+      "largest_txn": 40000.0
+    },
+    "planted_problems": []
+  }
+}

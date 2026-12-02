@@ -1,0 +1,107 @@
+{
+  "case_id": "CASE-GEN032",
+  "strength_tier": "obvious",
+  "counterparty_bucket": "1",
+  "customer": {
+    "type": "personal",
+    "occupation": "Retired machinist",
+    "stated_annual_income": 31000,
+    "expected_monthly_in": 2500,
+    "expected_monthly_out": 2400,
+    "account_opened": "2014-03-01",
+    "country": "US",
+    "risk_rating": "low"
+  },
+  "alerts": [
+    {
+      "scenario": "dormant_reactivation",
+      "fired_at": "2026-10-27",
+      "alerted_txn_ids": [
+        "T01",
+        "T02"
+      ],
+      "rule_text": "Alert fired: dormant_reactivation"
+    }
+  ],
+  "review_period": {
+    "start": "2026-10-01",
+    "end": "2026-10-31"
+  },
+  "ledger": [
+    {
+      "txn_id": "T01",
+      "date": "2026-10-07",
+      "direction": "credit",
+      "amount": 46000.0,
+      "counterparty": "UNKNOWN SETTLEMENTS LLC",
+      "description": "Large credit after dormancy"
+    },
+    {
+      "txn_id": "T02",
+      "date": "2026-10-08",
+      "direction": "debit",
+      "amount": 45500.0,
+      "counterparty": "GLOBAL REMIT FX",
+      "description": "Wire out next day"
+    },
+    {
+      "txn_id": "B01",
+      "date": "2026-10-03",
+      "direction": "debit",
+      "amount": 1596.84,
+      "counterparty": "RENT PAYMENT",
+      "description": "Ordinary activity"
+    },
+    {
+      "txn_id": "B00",
+      "date": "2026-10-15",
+      "direction": "credit",
+      "amount": 1900.0,
+      "counterparty": "PAYROLL - EMPLOYER",
+      "description": "Monthly salary"
+    }
+  ],
+  "history": {
+    "prior_alerts": 0,
+    "prior_sars": 0,
+    "past_investigations": 0
+  },
+  "documents": [
+    {
+      "type": "account_note",
+      "summary": "Account dormant ~3 years (pension credits only) before this review period."
+    }
+  ],
+  "expected": {
+    "decision": "ESCALATE_L2",
+    "scoring_call": "escalate",
+    "pattern_name": "dormant_reactivation",
+    "counterparties": [
+      {
+        "canonical_name": "UNKNOWN SETTLEMENTS LLC",
+        "relationship": "unexplained sender",
+        "alerted_count": 1,
+        "alerted_total": 46000.0,
+        "full_count": 1,
+        "full_total": 46000.0,
+        "explainable": false
+      },
+      {
+        "canonical_name": "GLOBAL REMIT FX",
+        "relationship": "wire beneficiary",
+        "alerted_count": 1,
+        "alerted_total": 45500.0,
+        "full_count": 1,
+        "full_total": 45500.0,
+        "explainable": false
+      }
+    ],
+    "key_figures": {
+      "alerted_total": 91500.0,
+      "period_credit_total": 47900.0,
+      "period_debit_total": 47096.84,
+      "largest_txn": 46000.0
+    },
+    "planted_problems": []
+  }
+}

@@ -1,0 +1,162 @@
+{
+  "case_id": "CASE-GEN006",
+  "strength_tier": "ambiguous",
+  "counterparty_bucket": "1",
+  "customer": {
+    "type": "personal",
+    "occupation": "Warehouse associate",
+    "stated_annual_income": 46000,
+    "expected_monthly_in": 3600,
+    "expected_monthly_out": 3400,
+    "account_opened": "2019-05-01",
+    "country": "US",
+    "risk_rating": "low"
+  },
+  "alerts": [
+    {
+      "scenario": "structuring",
+      "fired_at": "2026-10-27",
+      "alerted_txn_ids": [
+        "T01",
+        "T02",
+        "T03",
+        "T04",
+        "T05",
+        "T06"
+      ],
+      "rule_text": "Alert fired: structuring"
+    }
+  ],
+  "review_period": {
+    "start": "2026-10-01",
+    "end": "2026-10-31"
+  },
+  "ledger": [
+    {
+      "txn_id": "T01",
+      "date": "2026-10-02",
+      "direction": "credit",
+      "amount": 9663.44,
+      "counterparty": "CASH DEPOSIT",
+      "description": "Cash deposit"
+    },
+    {
+      "txn_id": "T02",
+      "date": "2026-10-03",
+      "direction": "credit",
+      "amount": 9860.82,
+      "counterparty": "CASH DEPOSIT",
+      "description": "Cash deposit"
+    },
+    {
+      "txn_id": "T03",
+      "date": "2026-10-04",
+      "direction": "credit",
+      "amount": 9359.47,
+      "counterparty": "CASH DEPOSIT",
+      "description": "Cash deposit"
+    },
+    {
+      "txn_id": "T04",
+      "date": "2026-10-05",
+      "direction": "credit",
+      "amount": 9316.37,
+      "counterparty": "CASH DEPOSIT",
+      "description": "Cash deposit"
+    },
+    {
+      "txn_id": "T05",
+      "date": "2026-10-06",
+      "direction": "credit",
+      "amount": 9048.56,
+      "counterparty": "CASH DEPOSIT",
+      "description": "Cash deposit"
+    },
+    {
+      "txn_id": "T06",
+      "date": "2026-10-07",
+      "direction": "credit",
+      "amount": 9042.95,
+      "counterparty": "CASH DEPOSIT",
+      "description": "Cash deposit"
+    },
+    {
+      "txn_id": "T90",
+      "date": "2026-10-20",
+      "direction": "debit",
+      "amount": 54039.95,
+      "counterparty": "MERIDIAN TRADING LLC",
+      "description": "Wire out"
+    },
+    {
+      "txn_id": "B01",
+      "date": "2026-10-03",
+      "direction": "debit",
+      "amount": 1500.57,
+      "counterparty": "RENT PAYMENT",
+      "description": "Ordinary activity"
+    },
+    {
+      "txn_id": "B02",
+      "date": "2026-10-07",
+      "direction": "debit",
+      "amount": 113.19,
+      "counterparty": "GROCERY STORE #44",
+      "description": "Ordinary activity"
+    },
+    {
+      "txn_id": "B03",
+      "date": "2026-10-11",
+      "direction": "debit",
+      "amount": 88.54,
+      "counterparty": "ELECTRIC UTILITY",
+      "description": "Ordinary activity"
+    },
+    {
+      "txn_id": "B00",
+      "date": "2026-10-15",
+      "direction": "credit",
+      "amount": 3100.0,
+      "counterparty": "PAYROLL - EMPLOYER",
+      "description": "Monthly salary"
+    }
+  ],
+  "history": {
+    "prior_alerts": 0,
+    "prior_sars": 0,
+    "past_investigations": 0
+  },
+  "documents": [],
+  "expected": {
+    "decision": "ESCALATE_L2",
+    "scoring_call": "escalate",
+    "pattern_name": "structuring",
+    "counterparties": [
+      {
+        "canonical_name": "CASH DEPOSIT",
+        "relationship": "cash channel",
+        "alerted_count": 6,
+        "alerted_total": 56291.61,
+        "full_count": 6,
+        "full_total": 56291.61,
+        "explainable": false
+      },
+      {
+        "canonical_name": "MERIDIAN TRADING LLC",
+        "relationship": "wire beneficiary",
+        "alerted_count": 0,
+        "alerted_total": 0,
+        "full_count": 1,
+        "full_total": 54039.95,
+        "explainable": false
+      }
+    ],
+    "key_figures": {
+      "alerted_total": 56291.61,
+      "period_credit_total": 59391.61,
+      "period_debit_total": 55742.25,
+      "largest_txn": 54039.95
+    },
+    "planted_problems": []
+  }
+}

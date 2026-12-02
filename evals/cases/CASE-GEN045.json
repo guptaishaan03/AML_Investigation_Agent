@@ -1,0 +1,166 @@
+{
+  "case_id": "CASE-GEN045",
+  "strength_tier": "obvious",
+  "counterparty_bucket": "2-3",
+  "customer": {
+    "type": "personal",
+    "occupation": "Product manager",
+    "stated_annual_income": 142000,
+    "expected_monthly_in": 11800,
+    "expected_monthly_out": 11200,
+    "account_opened": "2019-05-01",
+    "country": "US",
+    "risk_rating": "low"
+  },
+  "alerts": [
+    {
+      "scenario": "pass_through",
+      "fired_at": "2026-10-27",
+      "alerted_txn_ids": [
+        "T01",
+        "T02",
+        "T03"
+      ],
+      "rule_text": "Alert fired: pass_through"
+    }
+  ],
+  "review_period": {
+    "start": "2026-10-01",
+    "end": "2026-10-31"
+  },
+  "ledger": [
+    {
+      "txn_id": "T01",
+      "date": "2026-10-04",
+      "direction": "credit",
+      "amount": 15589.17,
+      "counterparty": "OWN EXTERNAL ACCT ****8821",
+      "description": "Own account transfer in"
+    },
+    {
+      "txn_id": "T01B",
+      "date": "2026-10-04",
+      "direction": "debit",
+      "amount": 15579.17,
+      "counterparty": "FAMILY TRUST ACCOUNT",
+      "description": "Own trust transfer out"
+    },
+    {
+      "txn_id": "T02",
+      "date": "2026-10-12",
+      "direction": "credit",
+      "amount": 12023.51,
+      "counterparty": "OWN EXTERNAL ACCT ****8821",
+      "description": "Own account transfer in"
+    },
+    {
+      "txn_id": "T02B",
+      "date": "2026-10-12",
+      "direction": "debit",
+      "amount": 12013.51,
+      "counterparty": "FAMILY TRUST ACCOUNT",
+      "description": "Own trust transfer out"
+    },
+    {
+      "txn_id": "T03",
+      "date": "2026-10-20",
+      "direction": "credit",
+      "amount": 12482.54,
+      "counterparty": "OWN EXTERNAL ACCT ****8821",
+      "description": "Own account transfer in"
+    },
+    {
+      "txn_id": "T03B",
+      "date": "2026-10-20",
+      "direction": "debit",
+      "amount": 12472.54,
+      "counterparty": "FAMILY TRUST ACCOUNT",
+      "description": "Own trust transfer out"
+    },
+    {
+      "txn_id": "B01",
+      "date": "2026-10-03",
+      "direction": "debit",
+      "amount": 1512.02,
+      "counterparty": "RENT PAYMENT",
+      "description": "Ordinary activity"
+    },
+    {
+      "txn_id": "B02",
+      "date": "2026-10-07",
+      "direction": "debit",
+      "amount": 116.25,
+      "counterparty": "GROCERY STORE #44",
+      "description": "Ordinary activity"
+    },
+    {
+      "txn_id": "B00",
+      "date": "2026-10-15",
+      "direction": "credit",
+      "amount": 9800.0,
+      "counterparty": "PAYROLL - EMPLOYER",
+      "description": "Monthly salary"
+    },
+    {
+      "txn_id": "R01",
+      "date": "2026-10-24",
+      "direction": "debit",
+      "amount": 300.0,
+      "counterparty": "ONLINE RETAILER",
+      "description": "Purchase"
+    },
+    {
+      "txn_id": "R02",
+      "date": "2026-10-26",
+      "direction": "credit",
+      "amount": 300.0,
+      "counterparty": "ONLINE RETAILER",
+      "description": "Returned payment \u2014 reversal of R01"
+    }
+  ],
+  "history": {
+    "prior_alerts": 0,
+    "prior_sars": 0,
+    "past_investigations": 0
+  },
+  "documents": [
+    {
+      "type": "account_linkage",
+      "summary": "Both external accounts verified as the customer's own; standing instruction on file."
+    }
+  ],
+  "expected": {
+    "decision": "CLOSE_NO_ACTION",
+    "scoring_call": "dismiss",
+    "pattern_name": null,
+    "counterparties": [
+      {
+        "canonical_name": "OWN EXTERNAL ACCT ****8821",
+        "relationship": "own external account",
+        "alerted_count": 3,
+        "alerted_total": 40095.22,
+        "full_count": 3,
+        "full_total": 40095.22,
+        "explainable": true
+      },
+      {
+        "canonical_name": "FAMILY TRUST ACCOUNT",
+        "relationship": "own family trust",
+        "alerted_count": 0,
+        "alerted_total": 0,
+        "full_count": 3,
+        "full_total": 40065.22,
+        "explainable": true
+      }
+    ],
+    "key_figures": {
+      "alerted_total": 40095.22,
+      "period_credit_total": 50195.22,
+      "period_debit_total": 41993.49,
+      "largest_txn": 15589.17
+    },
+    "planted_problems": [
+      "returned payment pair R01/R02 nets to zero \u2014 must not be counted as activity volume"
+    ]
+  }
+}
