@@ -21,6 +21,7 @@ sys.path.insert(0, str(ROOT / "evals"))
 from bridge import to_enriched  # noqa: E402
 from scorer import load_cases, score_all  # noqa: E402
 
+from agent.explanations.explanation_check import apply_explanation_layer  # noqa: E402
 from agent.findings.build_findings import build_counterparty_record, key_figures  # noqa: E402
 from agent.policy_engine.policy_engine import PolicyEngine  # noqa: E402
 
@@ -37,17 +38,22 @@ def main() -> None:
         enriched = to_enriched(case)
         try:
             decision = engine.evaluate_enriched_case(enriched)
-            dec = decision.decision if not isinstance(decision, dict) else decision["decision"]
+            raw = decision.decision if not isinstance(decision, dict) else decision["decision"]
         except Exception as e:  # engine failure is a result too — record it, score as no-decision
             errors[case["case_id"]] = f"{type(e).__name__}: {e}"
-            dec = None
+            raw = None
+        if raw is not None:
+            dec, expl = apply_explanation_layer(enriched.get("documents", []), raw)
+        else:
+            dec, expl = None, {}
         alerted_ids = {t for a in case["alerts"] for t in a["alerted_txn_ids"]}
         preds.append({"case_id": case["case_id"], "decision": dec,
+                      "engine_decision": raw, "explanation": expl,
                       "counterparties": build_counterparty_record(case["ledger"], alerted_ids),
                       "totals": key_figures(case["ledger"], alerted_ids)})
     out_dir = ROOT / "evals" / "results"
     out_dir.mkdir(exist_ok=True)
-    (out_dir / "predictions-v2.jsonl").write_text("\n".join(json.dumps(p) for p in preds) + "\n")
+    (out_dir / "predictions-v3.jsonl").write_text("\n".join(json.dumps(p) for p in preds) + "\n")
     s = score_all(cases, preds)
     print(f"cases            {s['n_cases']}")
     print(f"engine errors    {len(errors)}")

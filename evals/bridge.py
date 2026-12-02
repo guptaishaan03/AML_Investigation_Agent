@@ -88,6 +88,9 @@ def to_enriched(case: Dict[str, Any]) -> Dict[str, Any]:
         },
         "alerts_in_case": alerts,
         "flagged_transactions": flagged,
+        # Explanation-layer inputs (fix #2): evidence the original format dropped.
+        "documents": case.get("documents", []),
+        "history": case.get("history", {}),
         "behavior_snapshot": {
             "total_tx_in_window": len(led),
             "total_volume_in_window": volume,
