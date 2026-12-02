@@ -57,10 +57,29 @@ def main() -> None:
         else:
             dec, expl, floor_rec = None, {}, {}
         alerted_ids = {t for a in case["alerts"] for t in a["alerted_txn_ids"]}
+        records = build_counterparty_record(case["ledger"], alerted_ids)
+        figures = key_figures(case["ledger"], alerted_ids)
+        from agent.checklist.checklist_gate import run_checklist
+        from agent.tools.behavior_signals import extract_behavior_signals
+        from agent.tools.risk_signals import calculate_risk_signals
+        try:
+            risk_s = calculate_risk_signals(enriched)
+        except Exception:
+            risk_s = None
+        try:
+            beh_s = extract_behavior_signals(enriched)
+        except Exception:
+            beh_s = None
+        reasons = None
+        if raw is not None:
+            reasons = (decision.get("reasons") if isinstance(decision, dict)
+                       else getattr(decision, "reasons", None)) or ["policy decision recorded"]
+        checklist = run_checklist(case, risk_signals=risk_s, behavior_signals=beh_s,
+                                  decision=dec, decision_reasons=reasons,
+                                  records=records, figures=figures)
         preds.append({"case_id": case["case_id"], "decision": dec,
                       "engine_decision": raw, "floor": floor_rec, "explanation": expl,
-                      "counterparties": build_counterparty_record(case["ledger"], alerted_ids),
-                      "totals": key_figures(case["ledger"], alerted_ids)})
+                      "counterparties": records, "totals": figures, "checklist": checklist})
     out_dir = ROOT / "evals" / "results"
     out_dir.mkdir(exist_ok=True)
     (out_dir / "predictions-v5.jsonl").write_text("\n".join(json.dumps(p) for p in preds) + "\n")
@@ -78,6 +97,8 @@ def main() -> None:
     sar_q = sum(1 for s in pending if s["decision"] == "SAR_REVIEW_L2")
     print(f"review queue     {len(pending)} cases routed to humans ({sar_q} already SAR-tier, "
           f"{len(pending) - sar_q} ESCALATE_L2 awaiting a human SAR call)")
+    cl_pass = sum(1 for p in preds if p["checklist"]["pass"])
+    print(f"checklist gate   {cl_pass}/{len(preds)} runs pass (justification item N-A until the LLM phase)")
     s = score_all(cases, preds)
     print(f"cases            {s['n_cases']}")
     print(f"engine errors    {len(errors)}")
