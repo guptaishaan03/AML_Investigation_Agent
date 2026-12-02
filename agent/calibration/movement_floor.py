@@ -27,16 +27,20 @@ from __future__ import annotations
 from datetime import date
 from typing import Any, Dict, List, Set, Tuple
 
-LAYER_VERSION = "CAL_V1.1"
+LAYER_VERSION = "CAL_V1.2"
 MIN_ALERTED_CREDITS = 10_000.0
 OUTFLOW_RATIO = 0.80
 WINDOW_DAYS = 10  # after the LAST alerted credit; window starts at the FIRST
 FLOOR_DECISION = "ESCALATE_L2"
+REFUND_MIN_CREDITS = 10_000.0  # CAL_V1.2: third-party refund floor threshold
 # PATTERN-type scenarios, kept in sync with evals/bridge.py RULES (is_pattern=True).
 PATTERN_SCENARIOS = {"structuring", "funnel_account", "senior_exploitation", "pass_through",
                      "profile_inconsistent_burst", "round_tripping", "dormant_reactivation",
                      "mirror_trading", "shell_layering", "money_mule",
-                     "trade_invoice_manipulation", "casino_redemption", "real_estate_placement"}
+                     "trade_invoice_manipulation", "casino_redemption", "real_estate_placement",
+                     "cuckoo_smurfing", "crypto_mixer", "instrument_structuring", "loan_back",
+                     "hawala_settlement", "overpayment_refund", "check_kiting",
+                     "loan_proceeds_dissipation", "transshipment_intermediary"}
 ORDER = {"CLOSE_NO_ACTION": 0, "L1_REVIEW": 1, "ESCALATE_L2": 2, "SAR_REVIEW_L2": 3}
 
 
@@ -72,14 +76,32 @@ def apply_movement_floor(case: Dict[str, Any], engine_decision: str) -> Tuple[st
     fires = bool(pattern_fired
                  and feats["alerted_credits_total"] >= MIN_ALERTED_CREDITS
                  and feats["outflow_ratio"] >= OUTFLOW_RATIO)
+    # CAL_V1.2 third-party refund floor: the overpayment pattern can never
+    # reach the 80% outflow ratio - the seller legitimately keeps the price,
+    # only the excess leaves. Its signature is WHERE the excess goes: an
+    # alerted debit to a party who never paid in. (DS_V4 diagnosis.)
+    refund_fires = False
+    if not fires and any(a["scenario"] == "overpayment_refund" for a in case["alerts"]):
+        seen, led = set(), []
+        for t in case["ledger"]:
+            if t["txn_id"] not in seen:
+                seen.add(t["txn_id"]); led.append(t)
+        payers = {t["counterparty"] for t in led if t["txn_id"] in ids and t["direction"] == "credit"}
+        third_party_out = any(t["txn_id"] in ids and t["direction"] == "debit"
+                              and t["counterparty"] not in payers for t in led)
+        refund_fires = bool(third_party_out
+                            and feats["alerted_credits_total"] >= REFUND_MIN_CREDITS)
     record = {"layer_version": LAYER_VERSION, "engine_decision": engine_decision,
-              "final_decision": engine_decision, "raised": False, "fires": fires,
-              "pattern_fired": pattern_fired, **feats}
-    if fires and ORDER[engine_decision] < ORDER[FLOOR_DECISION]:
+              "final_decision": engine_decision, "raised": False, "fires": fires or refund_fires,
+              "pattern_fired": pattern_fired, "refund_fires": refund_fires, **feats}
+    if record["fires"] and ORDER[engine_decision] < ORDER[FLOOR_DECISION]:
         record["final_decision"] = FLOOR_DECISION
         record["raised"] = True
-        record["basis"] = (f"pattern alert + ${feats['alerted_credits_total']:,.0f} alerted credits + "
-                           f"{feats['outflow_ratio']:.0%} out within the movement window — may not close")
+        record["basis"] = ((f"pattern alert + ${feats['alerted_credits_total']:,.0f} alerted credits + "
+                            f"{feats['outflow_ratio']:.0%} out within the movement window — may not close")
+                           if fires else
+                           (f"overpayment alert + ${feats['alerted_credits_total']:,.0f} alerted credits + "
+                            f"excess refunded to a third party who never paid in — may not close"))
         return FLOOR_DECISION, record
-    record["basis"] = "floor conditions not met" if not fires else "engine decision already at or above floor"
+    record["basis"] = "floor conditions not met" if not record["fires"] else "engine decision already at or above floor"
     return engine_decision, record

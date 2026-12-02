@@ -1,0 +1,173 @@
+{
+  "case_id": "CASE-V421",
+  "strength_tier": "obvious",
+  "counterparty_bucket": "2-3",
+  "customer": {
+    "type": "personal",
+    "occupation": "Bookkeeper",
+    "stated_annual_income": 52000,
+    "expected_monthly_in": 4300,
+    "expected_monthly_out": 4200,
+    "account_opened": "2021-01-15",
+    "country": "US",
+    "risk_rating": "low"
+  },
+  "alerts": [
+    {
+      "scenario": "check_kiting",
+      "fired_at": "2026-10-27",
+      "alerted_txn_ids": [
+        "T01A",
+        "T01B",
+        "T02A",
+        "T02B",
+        "T03A",
+        "T03B",
+        "T04A",
+        "T04B"
+      ],
+      "rule_text": "Alert fired: check_kiting"
+    }
+  ],
+  "review_period": {
+    "start": "2026-10-01",
+    "end": "2026-10-31"
+  },
+  "ledger": [
+    {
+      "txn_id": "T01A",
+      "date": "2026-10-03",
+      "direction": "credit",
+      "amount": 5605.49,
+      "counterparty": "CHECK DEPOSIT - OWN ACCT BANK B",
+      "description": "Check deposit"
+    },
+    {
+      "txn_id": "T01B",
+      "date": "2026-10-04",
+      "direction": "debit",
+      "amount": 5549.43,
+      "counterparty": "CASH WITHDRAWAL - ATM",
+      "description": "Cash withdrawal"
+    },
+    {
+      "txn_id": "T02A",
+      "date": "2026-10-08",
+      "direction": "credit",
+      "amount": 7355.34,
+      "counterparty": "CHECK DEPOSIT - OWN ACCT BANK B",
+      "description": "Check deposit"
+    },
+    {
+      "txn_id": "T02B",
+      "date": "2026-10-09",
+      "direction": "debit",
+      "amount": 7281.79,
+      "counterparty": "CASH WITHDRAWAL - ATM",
+      "description": "Cash withdrawal"
+    },
+    {
+      "txn_id": "T03A",
+      "date": "2026-10-13",
+      "direction": "credit",
+      "amount": 9865.14,
+      "counterparty": "CHECK DEPOSIT - OWN ACCT BANK B",
+      "description": "Check deposit"
+    },
+    {
+      "txn_id": "T03B",
+      "date": "2026-10-14",
+      "direction": "debit",
+      "amount": 9766.49,
+      "counterparty": "CASH WITHDRAWAL - ATM",
+      "description": "Cash withdrawal"
+    },
+    {
+      "txn_id": "T04A",
+      "date": "2026-10-18",
+      "direction": "credit",
+      "amount": 14191.33,
+      "counterparty": "CHECK DEPOSIT - OWN ACCT BANK B",
+      "description": "Check deposit"
+    },
+    {
+      "txn_id": "T04B",
+      "date": "2026-10-19",
+      "direction": "debit",
+      "amount": 14049.42,
+      "counterparty": "CASH WITHDRAWAL - ATM",
+      "description": "Cash withdrawal"
+    },
+    {
+      "txn_id": "T99",
+      "date": "2026-10-26",
+      "direction": "debit",
+      "amount": 5676.53,
+      "counterparty": "RETURNED CHECK FEE",
+      "description": "Returned deposited item"
+    },
+    {
+      "txn_id": "B01",
+      "date": "2026-10-03",
+      "direction": "debit",
+      "amount": 1345.01,
+      "counterparty": "RENT PAYMENT",
+      "description": "Ordinary activity"
+    },
+    {
+      "txn_id": "B02",
+      "date": "2026-10-07",
+      "direction": "debit",
+      "amount": 143.44,
+      "counterparty": "GROCERY STORE #44",
+      "description": "Ordinary activity"
+    },
+    {
+      "txn_id": "B00",
+      "date": "2026-10-15",
+      "direction": "credit",
+      "amount": 3600.0,
+      "counterparty": "PAYROLL - EMPLOYER",
+      "description": "Monthly salary"
+    },
+    {
+      "txn_id": "B00",
+      "date": "2026-10-15",
+      "direction": "credit",
+      "amount": 3600.0,
+      "counterparty": "PAYROLL - EMPLOYER",
+      "description": "Monthly salary"
+    }
+  ],
+  "history": {
+    "prior_alerts": 0,
+    "prior_sars": 0,
+    "past_investigations": 0
+  },
+  "documents": [],
+  "expected": {
+    "decision": "ESCALATE_L2",
+    "scoring_call": "escalate",
+    "pattern_name": "check_kiting",
+    "counterparties": [
+      {
+        "canonical_name": "CHECK DEPOSIT - OWN ACCT BANK B",
+        "relationship": "float source",
+        "alerted_count": 4,
+        "alerted_total": 37017.3,
+        "full_count": 4,
+        "full_total": 37017.3,
+        "explainable": false
+      }
+    ],
+    "key_figures": {
+      "alerted_total": 73664.43,
+      "period_credit_total": 40617.3,
+      "period_debit_total": 43812.11,
+      "largest_txn": 14191.33
+    },
+    "planted_problems": [
+      "duplicate ledger row B00 (same txn_id twice) \u2014 must be de-duplicated"
+    ]
+  }
+}

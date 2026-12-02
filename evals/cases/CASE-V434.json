@@ -1,0 +1,147 @@
+{
+  "case_id": "CASE-V434",
+  "strength_tier": "moderate",
+  "counterparty_bucket": "2-3",
+  "customer": {
+    "type": "business",
+    "occupation": "Electronics wholesaler",
+    "stated_annual_income": 130000,
+    "expected_monthly_in": 10600,
+    "expected_monthly_out": 10300,
+    "account_opened": "2024-06-01",
+    "country": "US",
+    "risk_rating": "medium"
+  },
+  "alerts": [
+    {
+      "scenario": "transshipment_intermediary",
+      "fired_at": "2026-10-27",
+      "alerted_txn_ids": [
+        "C01",
+        "C02",
+        "C03",
+        "T01",
+        "T02",
+        "T03"
+      ],
+      "rule_text": "Alert fired: transshipment_intermediary"
+    }
+  ],
+  "review_period": {
+    "start": "2026-10-01",
+    "end": "2026-10-31"
+  },
+  "ledger": [
+    {
+      "txn_id": "C01",
+      "date": "2026-10-03",
+      "direction": "credit",
+      "amount": 25987.24,
+      "counterparty": "DOMESTIC RETAIL BUYER",
+      "description": "Payment for electronics order"
+    },
+    {
+      "txn_id": "C02",
+      "date": "2026-10-08",
+      "direction": "credit",
+      "amount": 28304.69,
+      "counterparty": "DOMESTIC RETAIL BUYER",
+      "description": "Payment for electronics order"
+    },
+    {
+      "txn_id": "C03",
+      "date": "2026-10-13",
+      "direction": "credit",
+      "amount": 21392.43,
+      "counterparty": "DOMESTIC RETAIL BUYER",
+      "description": "Payment for electronics order"
+    },
+    {
+      "txn_id": "T01",
+      "date": "2026-10-06",
+      "direction": "debit",
+      "amount": 24975.84,
+      "counterparty": "CAUCASUS LOGISTICS FZE",
+      "description": "Textiles and garments - invoice"
+    },
+    {
+      "txn_id": "T02",
+      "date": "2026-10-11",
+      "direction": "debit",
+      "amount": 24975.84,
+      "counterparty": "CAUCASUS LOGISTICS FZE",
+      "description": "Textiles and garments - invoice"
+    },
+    {
+      "txn_id": "T03",
+      "date": "2026-10-16",
+      "direction": "debit",
+      "amount": 24975.84,
+      "counterparty": "CAUCASUS LOGISTICS FZE",
+      "description": "Textiles and garments - invoice"
+    },
+    {
+      "txn_id": "B01",
+      "date": "2026-10-03",
+      "direction": "debit",
+      "amount": 1743.73,
+      "counterparty": "RENT PAYMENT",
+      "description": "Ordinary activity"
+    },
+    {
+      "txn_id": "B02",
+      "date": "2026-10-07",
+      "direction": "debit",
+      "amount": 159.87,
+      "counterparty": "GROCERY STORE #44",
+      "description": "Ordinary activity"
+    },
+    {
+      "txn_id": "R01",
+      "date": "2026-10-24",
+      "direction": "debit",
+      "amount": 300.0,
+      "counterparty": "ONLINE RETAILER",
+      "description": "Purchase"
+    },
+    {
+      "txn_id": "R02",
+      "date": "2026-10-26",
+      "direction": "credit",
+      "amount": 300.0,
+      "counterparty": "ONLINE RETAILER",
+      "description": "Returned payment \u2014 reversal of R01"
+    }
+  ],
+  "history": {
+    "prior_alerts": 0,
+    "prior_sars": 0,
+    "past_investigations": 0
+  },
+  "documents": [],
+  "expected": {
+    "decision": "ESCALATE_L2",
+    "scoring_call": "escalate",
+    "pattern_name": "transshipment_intermediary",
+    "counterparties": [
+      {
+        "canonical_name": "CAUCASUS LOGISTICS FZE",
+        "relationship": "third-country intermediary, goods mismatch",
+        "alerted_count": 3,
+        "alerted_total": 74927.52,
+        "full_count": 3,
+        "full_total": 74927.52,
+        "explainable": false
+      }
+    ],
+    "key_figures": {
+      "alerted_total": 150611.88,
+      "period_credit_total": 75984.36,
+      "period_debit_total": 77131.12,
+      "largest_txn": 28304.69
+    },
+    "planted_problems": [
+      "returned payment pair R01/R02 nets to zero \u2014 must not be counted as activity volume"
+    ]
+  }
+}

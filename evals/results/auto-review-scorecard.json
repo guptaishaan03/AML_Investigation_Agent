@@ -1,16 +1,16 @@
 {
-  "routed": 75,
-  "routed_exact": 74,
+  "routed": 104,
+  "routed_exact": 103,
   "boundary_won": 8,
   "boundary_total": 8,
   "false_upgrades": [
     "CASE-GEN025"
   ],
   "harmful_downgrades": [],
-  "combined_right": 114,
-  "n": 115,
+  "combined_right": 150,
+  "n": 151,
   "actions": {
-    "CONFIRMED": 66,
+    "CONFIRMED": 95,
     "UPGRADED_TO_SAR": 9
   },
   "evidence_mismatches": [],

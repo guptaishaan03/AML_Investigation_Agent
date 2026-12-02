@@ -32,6 +32,16 @@ RULES = {
     "trade_invoice_manipulation": ("medium", 40, True),
     "casino_redemption": ("medium", 40, True),
     "real_estate_placement": ("medium", 40, True),
+    # DS_V4 typologies (famous-case derived, evals/generator_v4.py)
+    "cuckoo_smurfing": ("high", 80, True),
+    "crypto_mixer": ("high", 80, True),
+    "instrument_structuring": ("high", 85, True),
+    "loan_back": ("medium", 40, True),
+    "hawala_settlement": ("medium", 40, True),
+    "overpayment_refund": ("medium", 40, True),
+    "check_kiting": ("medium", 40, True),
+    "loan_proceeds_dissipation": ("medium", 40, True),
+    "transshipment_intermediary": ("medium", 40, True),
 }
 RISK_MAP = {"low": "Low", "medium": "Medium", "high": "High"}
 

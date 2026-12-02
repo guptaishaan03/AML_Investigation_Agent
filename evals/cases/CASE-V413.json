@@ -1,0 +1,182 @@
+{
+  "case_id": "CASE-V413",
+  "strength_tier": "obvious",
+  "counterparty_bucket": "2-3",
+  "customer": {
+    "type": "personal",
+    "occupation": "Software contractor",
+    "stated_annual_income": 83000,
+    "expected_monthly_in": 6800,
+    "expected_monthly_out": 6600,
+    "account_opened": "2022-03-01",
+    "country": "US",
+    "risk_rating": "low"
+  },
+  "alerts": [
+    {
+      "scenario": "crypto_mixer",
+      "fired_at": "2026-10-27",
+      "alerted_txn_ids": [
+        "T01A",
+        "T01B",
+        "T02A",
+        "T02B",
+        "T03A",
+        "T03B",
+        "T04A",
+        "T04B",
+        "T05A",
+        "T05B"
+      ],
+      "rule_text": "Alert fired: crypto_mixer"
+    }
+  ],
+  "review_period": {
+    "start": "2026-10-01",
+    "end": "2026-10-31"
+  },
+  "ledger": [
+    {
+      "txn_id": "T01A",
+      "date": "2026-10-04",
+      "direction": "debit",
+      "amount": 10000.0,
+      "counterparty": "CRYPTO MIXER SERVICE",
+      "description": "Crypto transfer out - fixed denomination"
+    },
+    {
+      "txn_id": "T01B",
+      "date": "2026-10-06",
+      "direction": "credit",
+      "amount": 10000.0,
+      "counterparty": "CRYPTO EXCHANGE ONRAMP",
+      "description": "Crypto transfer in - fixed denomination"
+    },
+    {
+      "txn_id": "T02A",
+      "date": "2026-10-09",
+      "direction": "debit",
+      "amount": 10000.0,
+      "counterparty": "CRYPTO MIXER SERVICE",
+      "description": "Crypto transfer out - fixed denomination"
+    },
+    {
+      "txn_id": "T02B",
+      "date": "2026-10-11",
+      "direction": "credit",
+      "amount": 10000.0,
+      "counterparty": "CRYPTO EXCHANGE ONRAMP",
+      "description": "Crypto transfer in - fixed denomination"
+    },
+    {
+      "txn_id": "T03A",
+      "date": "2026-10-14",
+      "direction": "debit",
+      "amount": 10000.0,
+      "counterparty": "CRYPTO MIXER SERVICE",
+      "description": "Crypto transfer out - fixed denomination"
+    },
+    {
+      "txn_id": "T03B",
+      "date": "2026-10-16",
+      "direction": "credit",
+      "amount": 10000.0,
+      "counterparty": "CRYPTO EXCHANGE ONRAMP",
+      "description": "Crypto transfer in - fixed denomination"
+    },
+    {
+      "txn_id": "T04A",
+      "date": "2026-10-19",
+      "direction": "debit",
+      "amount": 1000.0,
+      "counterparty": "CRYPTO MIXER SERVICE",
+      "description": "Crypto transfer out - fixed denomination"
+    },
+    {
+      "txn_id": "T04B",
+      "date": "2026-10-21",
+      "direction": "credit",
+      "amount": 1000.0,
+      "counterparty": "CRYPTO EXCHANGE ONRAMP",
+      "description": "Crypto transfer in - fixed denomination"
+    },
+    {
+      "txn_id": "T05A",
+      "date": "2026-10-24",
+      "direction": "debit",
+      "amount": 1000.0,
+      "counterparty": "CRYPTO MIXER SERVICE",
+      "description": "Crypto transfer out - fixed denomination"
+    },
+    {
+      "txn_id": "T05B",
+      "date": "2026-10-26",
+      "direction": "credit",
+      "amount": 1000.0,
+      "counterparty": "CRYPTO EXCHANGE ONRAMP",
+      "description": "Crypto transfer in - fixed denomination"
+    },
+    {
+      "txn_id": "B01",
+      "date": "2026-10-03",
+      "direction": "debit",
+      "amount": 1312.3,
+      "counterparty": "RENT PAYMENT",
+      "description": "Ordinary activity"
+    },
+    {
+      "txn_id": "B02",
+      "date": "2026-10-07",
+      "direction": "debit",
+      "amount": 116.95,
+      "counterparty": "GROCERY STORE #44",
+      "description": "Ordinary activity"
+    },
+    {
+      "txn_id": "B00",
+      "date": "2026-10-15",
+      "direction": "credit",
+      "amount": 5600.0,
+      "counterparty": "PAYROLL - EMPLOYER",
+      "description": "Monthly salary"
+    }
+  ],
+  "history": {
+    "prior_alerts": 0,
+    "prior_sars": 0,
+    "past_investigations": 0
+  },
+  "documents": [],
+  "expected": {
+    "decision": "ESCALATE_L2",
+    "scoring_call": "escalate",
+    "pattern_name": "crypto_mixer",
+    "counterparties": [
+      {
+        "canonical_name": "CRYPTO MIXER SERVICE",
+        "relationship": "anonymising mixer",
+        "alerted_count": 5,
+        "alerted_total": 32000.0,
+        "full_count": 5,
+        "full_total": 32000.0,
+        "explainable": false
+      },
+      {
+        "canonical_name": "CRYPTO EXCHANGE ONRAMP",
+        "relationship": "exchange",
+        "alerted_count": 5,
+        "alerted_total": 32000.0,
+        "full_count": 5,
+        "full_total": 32000.0,
+        "explainable": false
+      }
+    ],
+    "key_figures": {
+      "alerted_total": 64000.0,
+      "period_credit_total": 37600.0,
+      "period_debit_total": 33429.25,
+      "largest_txn": 10000.0
+    },
+    "planted_problems": []
+  }
+}

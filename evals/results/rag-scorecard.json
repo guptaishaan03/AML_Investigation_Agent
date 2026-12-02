@@ -1,11 +1,11 @@
 {
-  "n": 115,
-  "typology_hit3_attempt1": 89,
-  "typology_hit3_all": 107,
-  "precedent_class_agreement": 108,
+  "n": 151,
+  "typology_hit3_attempt1": 91,
+  "typology_hit3_all": 124,
+  "precedent_class_agreement": 136,
   "attempts_used": {
-    "3": 21,
-    "1": 94
+    "3": 37,
+    "1": 114
   },
   "embedder": "hashing-768"
 }

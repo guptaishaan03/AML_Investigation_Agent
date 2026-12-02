@@ -1,0 +1,143 @@
+{
+  "case_id": "CASE-V404",
+  "strength_tier": "moderate",
+  "counterparty_bucket": "4-9",
+  "customer": {
+    "type": "business",
+    "occupation": "Registered charity (relief fund)",
+    "stated_annual_income": 380000,
+    "expected_monthly_in": 31000,
+    "expected_monthly_out": 30000,
+    "account_opened": "2017-01-10",
+    "country": "US",
+    "risk_rating": "medium"
+  },
+  "alerts": [
+    {
+      "scenario": "cuckoo_smurfing",
+      "fired_at": "2026-10-27",
+      "alerted_txn_ids": [
+        "T01",
+        "T02",
+        "T03",
+        "T04",
+        "T05",
+        "T06",
+        "T07"
+      ],
+      "rule_text": "Alert fired: cuckoo_smurfing"
+    }
+  ],
+  "review_period": {
+    "start": "2026-10-01",
+    "end": "2026-10-31"
+  },
+  "ledger": [
+    {
+      "txn_id": "T01",
+      "date": "2026-10-03",
+      "direction": "credit",
+      "amount": 8303.44,
+      "counterparty": "DONOR 01",
+      "description": "Cash donation - fundraiser"
+    },
+    {
+      "txn_id": "T02",
+      "date": "2026-10-06",
+      "direction": "credit",
+      "amount": 7937.73,
+      "counterparty": "DONOR 02",
+      "description": "Cash donation - fundraiser"
+    },
+    {
+      "txn_id": "T03",
+      "date": "2026-10-09",
+      "direction": "credit",
+      "amount": 8108.05,
+      "counterparty": "DONOR 03",
+      "description": "Cash donation - fundraiser"
+    },
+    {
+      "txn_id": "T04",
+      "date": "2026-10-12",
+      "direction": "credit",
+      "amount": 3314.63,
+      "counterparty": "DONOR 04",
+      "description": "Cash donation - fundraiser"
+    },
+    {
+      "txn_id": "T05",
+      "date": "2026-10-15",
+      "direction": "credit",
+      "amount": 5568.49,
+      "counterparty": "DONOR 05",
+      "description": "Cash donation - fundraiser"
+    },
+    {
+      "txn_id": "T06",
+      "date": "2026-10-18",
+      "direction": "credit",
+      "amount": 4170.47,
+      "counterparty": "DONOR 06",
+      "description": "Cash donation - fundraiser"
+    },
+    {
+      "txn_id": "T07",
+      "date": "2026-10-21",
+      "direction": "credit",
+      "amount": 5689.44,
+      "counterparty": "DONOR 07",
+      "description": "Cash donation - fundraiser"
+    },
+    {
+      "txn_id": "B01",
+      "date": "2026-10-03",
+      "direction": "debit",
+      "amount": 1187.72,
+      "counterparty": "RENT PAYMENT",
+      "description": "Ordinary activity"
+    },
+    {
+      "txn_id": "B02",
+      "date": "2026-10-07",
+      "direction": "debit",
+      "amount": 135.57,
+      "counterparty": "GROCERY STORE #44",
+      "description": "Ordinary activity"
+    },
+    {
+      "txn_id": "T02",
+      "date": "2026-10-06",
+      "direction": "credit",
+      "amount": 7937.73,
+      "counterparty": "DONOR 02",
+      "description": "Cash donation - fundraiser"
+    }
+  ],
+  "history": {
+    "prior_alerts": 0,
+    "prior_sars": 0,
+    "past_investigations": 0
+  },
+  "documents": [
+    {
+      "type": "business_profile",
+      "summary": "Registered charity; October is the annual public fundraiser, cash donations from many individuals are the documented norm and are receipted."
+    }
+  ],
+  "expected": {
+    "decision": "CLOSE_NO_ACTION",
+    "scoring_call": "dismiss",
+    "pattern_name": null,
+    "counterparties": [],
+    "key_figures": {
+      "alerted_total": 43092.25,
+      "period_credit_total": 43092.25,
+      "period_debit_total": 1323.29,
+      "largest_txn": 8303.44
+    },
+    "planted_problems": [
+      "duplicate ledger row T02 (same txn_id twice) \u2014 must be de-duplicated"
+    ]
+  }
+}

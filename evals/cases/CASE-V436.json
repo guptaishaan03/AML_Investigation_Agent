@@ -1,0 +1,115 @@
+{
+  "case_id": "CASE-V436",
+  "strength_tier": "moderate",
+  "counterparty_bucket": "1",
+  "customer": {
+    "type": "business",
+    "occupation": "Electronics wholesaler (established)",
+    "stated_annual_income": 980000,
+    "expected_monthly_in": 80000,
+    "expected_monthly_out": 77500,
+    "account_opened": "2014-02-01",
+    "country": "US",
+    "risk_rating": "medium"
+  },
+  "alerts": [
+    {
+      "scenario": "transshipment_intermediary",
+      "fired_at": "2026-10-27",
+      "alerted_txn_ids": [
+        "T01",
+        "T02"
+      ],
+      "rule_text": "Alert fired: transshipment_intermediary"
+    }
+  ],
+  "review_period": {
+    "start": "2026-10-01",
+    "end": "2026-10-31"
+  },
+  "ledger": [
+    {
+      "txn_id": "T01",
+      "date": "2026-10-08",
+      "direction": "debit",
+      "amount": 25836.02,
+      "counterparty": "REGIONAL DISTRIBUTION HUB",
+      "description": "Electronics consignment per distribution agreement"
+    },
+    {
+      "txn_id": "T02",
+      "date": "2026-10-15",
+      "direction": "debit",
+      "amount": 28473.42,
+      "counterparty": "REGIONAL DISTRIBUTION HUB",
+      "description": "Electronics consignment per distribution agreement"
+    },
+    {
+      "txn_id": "C01",
+      "date": "2026-10-05",
+      "direction": "credit",
+      "amount": 54000.0,
+      "counterparty": "DOMESTIC RETAIL BUYER",
+      "description": "Payment for electronics order"
+    },
+    {
+      "txn_id": "B01",
+      "date": "2026-10-03",
+      "direction": "debit",
+      "amount": 1734.0,
+      "counterparty": "RENT PAYMENT",
+      "description": "Ordinary activity"
+    },
+    {
+      "txn_id": "B02",
+      "date": "2026-10-07",
+      "direction": "debit",
+      "amount": 122.98,
+      "counterparty": "GROCERY STORE #44",
+      "description": "Ordinary activity"
+    }
+  ],
+  "history": {
+    "prior_alerts": 0,
+    "prior_sars": 0,
+    "past_investigations": 0
+  },
+  "documents": [
+    {
+      "type": "contract",
+      "summary": "Distribution agreement on file; the intermediary is the manufacturer's regional hub and goods descriptions match the trade."
+    }
+  ],
+  "expected": {
+    "decision": "CLOSE_NO_ACTION",
+    "scoring_call": "dismiss",
+    "pattern_name": null,
+    "counterparties": [
+      {
+        "canonical_name": "REGIONAL DISTRIBUTION HUB",
+        "relationship": "documented distributor",
+        "alerted_count": 2,
+        "alerted_total": 54309.44,
+        "full_count": 2,
+        "full_total": 54309.44,
+        "explainable": true
+      },
+      {
+        "canonical_name": "DOMESTIC RETAIL BUYER",
+        "relationship": "documented customer",
+        "alerted_count": 0,
+        "alerted_total": 0,
+        "full_count": 1,
+        "full_total": 54000.0,
+        "explainable": true
+      }
+    ],
+    "key_figures": {
+      "alerted_total": 54309.44,
+      "period_credit_total": 54000.0,
+      "period_debit_total": 56166.42,
+      "largest_txn": 54000.0
+    },
+    "planted_problems": []
+  }
+}

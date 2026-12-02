@@ -1,9 +1,9 @@
 {
-  "pipeline": "GT_V1+CAL_V1.1+EXPL_V2+DS_V3",
-  "cases": 115,
+  "pipeline": "GT_V1+CAL_V1.2+EXPL_V2+DS_V4",
+  "cases": 151,
   "gate_pass_pct": 100.0,
-  "right_call_pct": 93.04,
-  "record_pass_pct": 93.04,
+  "right_call_pct": 94.7,
+  "record_pass_pct": 94.7,
   "missed_escalations": 0,
   "over_escalations": 0,
   "specificity_pct": 100.0,
@@ -11,16 +11,16 @@
   "note": "Measured on the frozen DS_V2 bench (evals/run_eval.py). The only wrong calls are 8 SAR-tier boundary cases, routed to the human review queue by design. Narrative quality is not yet scored - the LLM justification phase runs against a local model (evals/run_llm_eval.py).",
   "auto_review": {
     "layer": "AUTO_REVIEW_V1",
-    "combined_right_call_pct": 99.1,
+    "combined_right_call_pct": 99.3,
     "sar_boundary_recovery": "8/8",
     "false_upgrades": 1,
-    "note": "On the 115-case DS_V3 bench: routed exact-tier 98.6%, SAR-boundary recovery 8/8, 0 harmful downgrades, 0 evidence mismatches; sole remaining error is CASE-GEN025, the priced false upgrade."
+    "note": "On the 151-case DS_V4 bench: SAR-boundary recovery 8/8, 0 harmful downgrades, 0 evidence mismatches; sole remaining error is CASE-GEN025, the priced false upgrade."
   },
   "rag": {
     "embedder": "hashing-768 (offline, deterministic; endpoint embedder pluggable via AML_EMBED_ENDPOINT)",
-    "documents": 148,
-    "typology_hit_at_3_pct": 93.0,
-    "precedent_class_agreement_pct": 93.9,
-    "note": "Leave-one-out on the 115-case DS_V3 bench (17 typology cards incl. the six famous-case typologies). Hit@3 eased from 96.7% on the smaller bench - a bigger, more confusable corpus; the multi-attempt track now earns +15.6 points over attempt 1 (was +8.8)."
+    "documents": 193,
+    "typology_hit_at_3_pct": 82.1,
+    "precedent_class_agreement_pct": 90.1,
+    "note": "Leave-one-out on the 151-case DS_V4 bench (26 typology cards: 15 famous-case-derived). Hit@3 and agreement ease as the corpus grows more confusable; the multi-attempt track keeps earning its keep."
   }
 }

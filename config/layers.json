@@ -20,16 +20,17 @@
         "FLOOR_DECISION": "ESCALATE_L2",
         "MIN_ALERTED_CREDITS": 10000.0,
         "OUTFLOW_RATIO": 0.8,
-        "WINDOW_DAYS": 10
+        "WINDOW_DAYS": 10,
+        "REFUND_MIN_CREDITS": 10000.0
       },
-      "version": "CAL_V1.1"
+      "version": "CAL_V1.2"
     },
     "dataset": {
-      "case_count": 115,
+      "case_count": 151,
       "cases_dir": "evals/cases",
-      "fingerprint_sha256": "2b2828022ae23841fb48bba76ba9ebe90e4cbdb39fd919094e904c62fcde8b12",
+      "fingerprint_sha256": "d47487ddb4025748ff8c937e05548d1e3d42abaf4108e245cc5bde854de3aaaf",
       "frozen": true,
-      "version": "DS_V3"
+      "version": "DS_V4"
     },
     "explanation": {
       "module": "agent/explanations/explanation_check.py",
@@ -68,5 +69,5 @@
     }
   },
   "manifest_version": 1,
-  "pipeline": "GT_V1+CAL_V1.1+EXPL_V2+DS_V3"
+  "pipeline": "GT_V1+CAL_V1.2+EXPL_V2+DS_V4"
 }
