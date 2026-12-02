@@ -1,0 +1,158 @@
+"""L1 -> L2 human review queue (improvement Chunk 5).
+
+Doctrine (Bretton): agents escalate with enriched cases; humans keep the risk
+decision. Everything the pipeline produces that needs a human lands here:
+  - every ESCALATE_L2 / SAR_REVIEW_L2 final decision (a human owns what happens next)
+  - SAR-tier assignment for escalated cases lives HERE, not in thresholds —
+    a reviewer upgrades ESCALATE_L2 -> SAR_REVIEW_L2 with a reason code.
+
+Event-sourced and append-only, like the audit log: a case enters the queue
+once per run (ENQUEUED event); reviewer actions are events (CONFIRMED,
+UPGRADED_TO_SAR, DOWNGRADED_TO_L1, CLOSED_WITH_EXPLANATION), each requiring a
+reason code from a fixed vocabulary. Current state is derived from events;
+nothing is ever edited or deleted.
+"""
+from __future__ import annotations
+
+import json
+import os
+import sqlite3
+from datetime import datetime, timezone
+from pathlib import Path
+from typing import Any, Dict, List, Optional
+
+BASE_DIR = Path(__file__).resolve().parents[2]
+DEFAULT_DB = BASE_DIR / "agent" / "eval_results" / "review_queue.db"
+
+REASON_CODES = {
+    "SAR_WARRANTED_PATTERN",      # typology is SAR-worthy on its face
+    "SAR_WARRANTED_AMOUNT",       # volume/velocity makes it SAR-worthy
+    "CONFIRMED_AS_ESCALATED",     # agree with the pipeline, no SAR
+    "INSUFFICIENT_EVIDENCE",      # needs more information before any SAR call
+    "DOCUMENTED_EXPLANATION",     # verified evidence closes it after all
+    "DUPLICATE_OR_SYSTEM_ALERT",  # alert artefact, not a case
+    "OTHER",                      # requires a note
+}
+ACTIONS = {
+    "CONFIRMED": None,                    # stays at its current decision
+    "UPGRADED_TO_SAR": "SAR_REVIEW_L2",
+    "DOWNGRADED_TO_L1": "L1_REVIEW",
+    "CLOSED_WITH_EXPLANATION": "CLOSE_NO_ACTION",
+}
+ESCALATE_SIDE = {"ESCALATE_L2", "SAR_REVIEW_L2"}
+
+_SCHEMA = """
+CREATE TABLE IF NOT EXISTS review_events (
+    event_id   INTEGER PRIMARY KEY AUTOINCREMENT,
+    queue_id   TEXT NOT NULL,
+    event_type TEXT NOT NULL,
+    recorded_at TEXT NOT NULL,
+    case_id    TEXT,
+    decision   TEXT,
+    payload_json TEXT
+);
+CREATE INDEX IF NOT EXISTS idx_review_queue ON review_events(queue_id, event_id);
+"""
+
+
+def _db_path(db_path: Optional[Path] = None) -> Path:
+    if db_path is not None:
+        return Path(db_path)
+    env = os.environ.get("AML_REVIEW_DB")
+    return Path(env) if env else DEFAULT_DB
+
+
+def _connect(db_path: Optional[Path] = None) -> sqlite3.Connection:
+    path = _db_path(db_path)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    conn = sqlite3.connect(path)
+    conn.executescript(_SCHEMA)
+    return conn
+
+
+def _now() -> str:
+    return datetime.now(timezone.utc).isoformat()
+
+
+def enqueue(case_id: str, final_decision: str, pipeline_record: Dict[str, Any],
+            db_path: Optional[Path] = None) -> Optional[str]:
+    """Add a case to the queue. Only escalate-side finals are queued.
+    Returns queue_id, or None if the decision does not need a human."""
+    if final_decision not in ESCALATE_SIDE:
+        return None
+    queue_id = f"Q-{case_id}"
+    conn = _connect(db_path)
+    try:
+        existing = conn.execute(
+            "SELECT 1 FROM review_events WHERE queue_id = ? AND event_type = 'ENQUEUED'",
+            (queue_id,)).fetchone()
+        if existing:
+            return queue_id  # already queued — enqueue is idempotent per case
+        conn.execute(
+            "INSERT INTO review_events (queue_id, event_type, recorded_at, case_id, decision, payload_json)"
+            " VALUES (?, 'ENQUEUED', ?, ?, ?, ?)",
+            (queue_id, _now(), case_id, final_decision, json.dumps(pipeline_record, default=str)))
+        conn.commit()
+        return queue_id
+    finally:
+        conn.close()
+
+
+def record_review(queue_id: str, action: str, reason_code: str, reviewer: str,
+                  note: str = "", db_path: Optional[Path] = None) -> Dict[str, Any]:
+    """Append a reviewer action. Raises ValueError on bad action/reason or a
+    review of a case that is not pending."""
+    if action not in ACTIONS:
+        raise ValueError(f"unknown action {action!r}; expected one of {sorted(ACTIONS)}")
+    if reason_code not in REASON_CODES:
+        raise ValueError(f"unknown reason_code {reason_code!r}; expected one of {sorted(REASON_CODES)}")
+    if reason_code == "OTHER" and not note.strip():
+        raise ValueError("reason_code OTHER requires a note")
+    state = get_state(queue_id, db_path=db_path)
+    if state is None:
+        raise ValueError(f"queue item {queue_id} not found")
+    if state["status"] != "PENDING":
+        raise ValueError(f"queue item {queue_id} is {state['status']}, not PENDING")
+    new_decision = ACTIONS[action] or state["decision"]
+    conn = _connect(db_path)
+    try:
+        conn.execute(
+            "INSERT INTO review_events (queue_id, event_type, recorded_at, case_id, decision, payload_json)"
+            " VALUES (?, ?, ?, ?, ?, ?)",
+            (queue_id, action, _now(), state["case_id"], new_decision,
+             json.dumps({"reason_code": reason_code, "reviewer": reviewer, "note": note})))
+        conn.commit()
+    finally:
+        conn.close()
+    return get_state(queue_id, db_path=db_path)
+
+
+def get_state(queue_id: str, db_path: Optional[Path] = None) -> Optional[Dict[str, Any]]:
+    conn = _connect(db_path)
+    try:
+        rows = conn.execute(
+            "SELECT event_type, recorded_at, case_id, decision, payload_json FROM review_events"
+            " WHERE queue_id = ? ORDER BY event_id", (queue_id,)).fetchall()
+    finally:
+        conn.close()
+    if not rows:
+        return None
+    state: Dict[str, Any] = {"queue_id": queue_id, "status": "PENDING", "history": []}
+    for event_type, ts, case_id, decision, payload in rows:
+        state["case_id"] = case_id
+        state["decision"] = decision
+        state["history"].append({"event": event_type, "at": ts, "decision": decision,
+                                 **(json.loads(payload) if payload and event_type != "ENQUEUED" else {})})
+        if event_type != "ENQUEUED":
+            state["status"] = "REVIEWED"
+    return state
+
+
+def list_pending(db_path: Optional[Path] = None) -> List[Dict[str, Any]]:
+    conn = _connect(db_path)
+    try:
+        ids = [r[0] for r in conn.execute(
+            "SELECT DISTINCT queue_id FROM review_events WHERE event_type = 'ENQUEUED'").fetchall()]
+    finally:
+        conn.close()
+    return [s for s in (get_state(q, db_path=db_path) for q in ids) if s and s["status"] == "PENDING"]
