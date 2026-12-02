@@ -13,21 +13,21 @@ probabilistic, correctness may not.*
 
 ## Measured results
 
-Frozen bench, 91 synthetic investigation cases (dataset v2), pipeline
-`GT_V1+CAL_V1.1+EXPL_V2+DS_V2`, scored with asymmetric costs (a missed escalation
+Frozen bench, 115 synthetic investigation cases (dataset v3 — including six typologies derived from famous real-world cases: Deutsche Bank mirror trading, the Russian Laundromat, FATF trade-based laundering, money mules, casino chip washing, 1MDB-style real-estate placement), pipeline
+`GT_V1+CAL_V1.1+EXPL_V2+DS_V3`, scored with asymmetric costs (a missed escalation
 costs 4× an over-escalation) and a separate record-quality gate:
 
 | Metric | Result |
 |---|---|
-| Right-call accuracy | **91.2%** |
-| Record-pass (complete, reconciled case record) | **91.2%** |
+| Right-call accuracy | **93.0%** |
+| Record-pass (complete, reconciled case record) | **93.0%** |
 | Missed escalations | **0** |
 | Over-escalations | **0** |
 | Specificity on benign cases | **100%** |
-| Checklist gate | **91/91** runs complete |
+| Checklist gate | **115/115** runs complete |
 | Shortcut audit | No trivial baseline (date / amount / single feature) recovers the labels |
 
-Honest caveats: the only wrong calls are 8 SAR-tier boundary cases, left to the human
+Honest caveats: the only wrong calls are 8 SAR-tier boundary cases, left to the automated reviewer
 queue by design rather than tuned away — thresholds were deliberately not fitted to
 chase 100%. Narrative quality is not yet scored; the LLM phase
 (`evals/run_llm_eval.py`) runs against a local model. Reproduce the bench with
@@ -43,7 +43,7 @@ Three systems-grade additions, each measured the same way as the core:
   pack (in-band credit volume, cash geography, senior-exploitation
   concentration), upgrades SAR-worthy tiers, confirms the rest, and
   records every verdict with a machine reason code in the same append-only
-  queue. On the bench it lifts right-call from 91.2% to **98.9%**,
+  queue. On the bench it lifts right-call from 93.0% to **99.1%**,
   recovering 8/8 SAR-boundary cases with zero harmful downgrades and one
   documented, priced false upgrade. Its first draft — generic shape rules
   — scored 71.4% and was thrown away; the shipped rules are
@@ -60,7 +60,7 @@ Three systems-grade additions, each measured the same way as the core:
   and decided case precedents. Embeddings are pluggable (deterministic
   offline hashing embedder by default; any OpenAI-compatible endpoint via
   `AML_EMBED_ENDPOINT`). Retrieval is two-track and multi-attempt:
-  typologies use an expanded query (measured hit@3 **96.7%** vs 87.9%
+  typologies use an expanded query (measured hit@3 **93.0%** vs 77.4%
   naive), precedents use confidence-gated reformulation with every
   attempt logged. Retrieval is evidence for the record — it is never an
   input to a decision.

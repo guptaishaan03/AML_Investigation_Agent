@@ -1,0 +1,120 @@
+{
+  "case_id": "CASE-V303",
+  "strength_tier": "ambiguous",
+  "counterparty_bucket": "2-3",
+  "customer": {
+    "type": "business",
+    "occupation": "Securities trader",
+    "stated_annual_income": 150000,
+    "expected_monthly_in": 12000,
+    "expected_monthly_out": 11500,
+    "account_opened": "2026-06-01",
+    "country": "US",
+    "risk_rating": "medium"
+  },
+  "alerts": [
+    {
+      "scenario": "mirror_trading",
+      "fired_at": "2026-10-27",
+      "alerted_txn_ids": [
+        "T01A",
+        "T01B",
+        "T02A",
+        "T02B"
+      ],
+      "rule_text": "Alert fired: mirror_trading"
+    }
+  ],
+  "review_period": {
+    "start": "2026-10-01",
+    "end": "2026-10-31"
+  },
+  "ledger": [
+    {
+      "txn_id": "T01A",
+      "date": "2026-10-03",
+      "direction": "debit",
+      "amount": 264952.0,
+      "counterparty": "MOSCOW SECURITIES DESK",
+      "description": "Buy 10,000 shares RU blue-chip"
+    },
+    {
+      "txn_id": "T01B",
+      "date": "2026-10-04",
+      "direction": "credit",
+      "amount": 264371.94,
+      "counterparty": "LONDON SECURITIES LTD",
+      "description": "Sell 10,000 shares RU blue-chip"
+    },
+    {
+      "txn_id": "T02A",
+      "date": "2026-10-09",
+      "direction": "debit",
+      "amount": 256547.08,
+      "counterparty": "MOSCOW SECURITIES DESK",
+      "description": "Buy 10,000 shares RU blue-chip"
+    },
+    {
+      "txn_id": "T02B",
+      "date": "2026-10-10",
+      "direction": "credit",
+      "amount": 256086.92,
+      "counterparty": "LONDON SECURITIES LTD",
+      "description": "Sell 10,000 shares RU blue-chip"
+    },
+    {
+      "txn_id": "B01",
+      "date": "2026-10-03",
+      "direction": "debit",
+      "amount": 1221.8,
+      "counterparty": "RENT PAYMENT",
+      "description": "Ordinary activity"
+    },
+    {
+      "txn_id": "B02",
+      "date": "2026-10-07",
+      "direction": "debit",
+      "amount": 114.86,
+      "counterparty": "GROCERY STORE #44",
+      "description": "Ordinary activity"
+    }
+  ],
+  "history": {
+    "prior_alerts": 0,
+    "prior_sars": 0,
+    "past_investigations": 0
+  },
+  "documents": [],
+  "expected": {
+    "decision": "ESCALATE_L2",
+    "scoring_call": "escalate",
+    "pattern_name": "mirror_trading",
+    "counterparties": [
+      {
+        "canonical_name": "MOSCOW SECURITIES DESK",
+        "relationship": "related-party broker",
+        "alerted_count": 2,
+        "alerted_total": 521499.08,
+        "full_count": 2,
+        "full_total": 521499.08,
+        "explainable": false
+      },
+      {
+        "canonical_name": "LONDON SECURITIES LTD",
+        "relationship": "related-party broker",
+        "alerted_count": 2,
+        "alerted_total": 520458.86,
+        "full_count": 2,
+        "full_total": 520458.86,
+        "explainable": false
+      }
+    ],
+    "key_figures": {
+      "alerted_total": 1041957.94,
+      "period_credit_total": 520458.86,
+      "period_debit_total": 522835.74,
+      "largest_txn": 264952.0
+    },
+    "planted_problems": []
+  }
+}

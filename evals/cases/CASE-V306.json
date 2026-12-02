@@ -1,0 +1,136 @@
+{
+  "case_id": "CASE-V306",
+  "strength_tier": "moderate",
+  "counterparty_bucket": "4-9",
+  "customer": {
+    "type": "business",
+    "occupation": "Consulting firm (no staff on record)",
+    "stated_annual_income": 60000,
+    "expected_monthly_in": 5000,
+    "expected_monthly_out": 4800,
+    "account_opened": "2026-05-15",
+    "country": "US",
+    "risk_rating": "medium"
+  },
+  "alerts": [
+    {
+      "scenario": "shell_layering",
+      "fired_at": "2026-10-27",
+      "alerted_txn_ids": [
+        "T01A",
+        "T02A",
+        "T03A"
+      ],
+      "rule_text": "Alert fired: shell_layering"
+    }
+  ],
+  "review_period": {
+    "start": "2026-10-01",
+    "end": "2026-10-31"
+  },
+  "ledger": [
+    {
+      "txn_id": "T01A",
+      "date": "2026-10-03",
+      "direction": "credit",
+      "amount": 99829.92,
+      "counterparty": "MERIDIAN HOLDINGS LLC",
+      "description": "Loan repayment per agreement"
+    },
+    {
+      "txn_id": "T01B",
+      "date": "2026-10-04",
+      "direction": "debit",
+      "amount": 97334.17,
+      "counterparty": "NORTHGATE VENTURES LTD",
+      "description": "Onward transfer per agreement"
+    },
+    {
+      "txn_id": "T02A",
+      "date": "2026-10-09",
+      "direction": "credit",
+      "amount": 122673.73,
+      "counterparty": "NORTHGATE VENTURES LTD",
+      "description": "Loan repayment per agreement"
+    },
+    {
+      "txn_id": "T02B",
+      "date": "2026-10-10",
+      "direction": "debit",
+      "amount": 119606.88,
+      "counterparty": "VELORA TRADING FZE",
+      "description": "Onward transfer per agreement"
+    },
+    {
+      "txn_id": "T03A",
+      "date": "2026-10-15",
+      "direction": "credit",
+      "amount": 122960.42,
+      "counterparty": "VELORA TRADING FZE",
+      "description": "Loan repayment per agreement"
+    },
+    {
+      "txn_id": "T03B",
+      "date": "2026-10-16",
+      "direction": "debit",
+      "amount": 119886.41,
+      "counterparty": "CASTELLAN GROUP INC",
+      "description": "Onward transfer per agreement"
+    },
+    {
+      "txn_id": "B01",
+      "date": "2026-10-03",
+      "direction": "debit",
+      "amount": 1783.75,
+      "counterparty": "RENT PAYMENT",
+      "description": "Ordinary activity"
+    }
+  ],
+  "history": {
+    "prior_alerts": 0,
+    "prior_sars": 0,
+    "past_investigations": 0
+  },
+  "documents": [],
+  "expected": {
+    "decision": "ESCALATE_L2",
+    "scoring_call": "escalate",
+    "pattern_name": "shell_layering",
+    "counterparties": [
+      {
+        "canonical_name": "MERIDIAN HOLDINGS LLC",
+        "relationship": "shell counterparty",
+        "alerted_count": 1,
+        "alerted_total": 99829.92,
+        "full_count": 1,
+        "full_total": 99829.92,
+        "explainable": false
+      },
+      {
+        "canonical_name": "NORTHGATE VENTURES LTD",
+        "relationship": "shell counterparty",
+        "alerted_count": 1,
+        "alerted_total": 122673.73,
+        "full_count": 2,
+        "full_total": 220007.9,
+        "explainable": false
+      },
+      {
+        "canonical_name": "VELORA TRADING FZE",
+        "relationship": "shell counterparty",
+        "alerted_count": 1,
+        "alerted_total": 122960.42,
+        "full_count": 2,
+        "full_total": 242567.3,
+        "explainable": false
+      }
+    ],
+    "key_figures": {
+      "alerted_total": 345464.07,
+      "period_credit_total": 345464.07,
+      "period_debit_total": 338611.21,
+      "largest_txn": 122960.42
+    },
+    "planted_problems": []
+  }
+}

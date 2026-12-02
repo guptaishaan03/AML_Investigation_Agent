@@ -1,0 +1,138 @@
+{
+  "case_id": "CASE-V308",
+  "strength_tier": "moderate",
+  "counterparty_bucket": "1",
+  "customer": {
+    "type": "business",
+    "occupation": "Holding company (group treasury)",
+    "stated_annual_income": 2600000,
+    "expected_monthly_in": 210000,
+    "expected_monthly_out": 205000,
+    "account_opened": "2013-04-01",
+    "country": "US",
+    "risk_rating": "medium"
+  },
+  "alerts": [
+    {
+      "scenario": "shell_layering",
+      "fired_at": "2026-10-27",
+      "alerted_txn_ids": [
+        "T01",
+        "T02"
+      ],
+      "rule_text": "Alert fired: shell_layering"
+    }
+  ],
+  "review_period": {
+    "start": "2026-10-01",
+    "end": "2026-10-31"
+  },
+  "ledger": [
+    {
+      "txn_id": "T01",
+      "date": "2026-10-08",
+      "direction": "credit",
+      "amount": 97596.9,
+      "counterparty": "SUBSIDIARY ALPHA LLC",
+      "description": "Subsidiary cash sweep"
+    },
+    {
+      "txn_id": "T02",
+      "date": "2026-10-15",
+      "direction": "credit",
+      "amount": 96935.62,
+      "counterparty": "SUBSIDIARY BETA LLC",
+      "description": "Subsidiary cash sweep"
+    },
+    {
+      "txn_id": "T90",
+      "date": "2026-10-24",
+      "direction": "debit",
+      "amount": 192587.19,
+      "counterparty": "GROUP TREASURY ACCOUNT",
+      "description": "Consolidation to group treasury"
+    },
+    {
+      "txn_id": "B01",
+      "date": "2026-10-03",
+      "direction": "debit",
+      "amount": 1560.84,
+      "counterparty": "RENT PAYMENT",
+      "description": "Ordinary activity"
+    },
+    {
+      "txn_id": "B02",
+      "date": "2026-10-07",
+      "direction": "debit",
+      "amount": 161.2,
+      "counterparty": "GROCERY STORE #44",
+      "description": "Ordinary activity"
+    },
+    {
+      "txn_id": "B01",
+      "date": "2026-10-03",
+      "direction": "debit",
+      "amount": 1560.84,
+      "counterparty": "RENT PAYMENT",
+      "description": "Ordinary activity"
+    }
+  ],
+  "history": {
+    "prior_alerts": 0,
+    "prior_sars": 0,
+    "past_investigations": 0
+  },
+  "documents": [
+    {
+      "type": "account_linkage",
+      "summary": "All subsidiaries wholly owned; treasury sweep agreements verified."
+    },
+    {
+      "type": "business_profile",
+      "summary": "Group structure chart and audited financials on file."
+    }
+  ],
+  "expected": {
+    "decision": "CLOSE_NO_ACTION",
+    "scoring_call": "dismiss",
+    "pattern_name": null,
+    "counterparties": [
+      {
+        "canonical_name": "SUBSIDIARY ALPHA LLC",
+        "relationship": "wholly-owned subsidiary",
+        "alerted_count": 1,
+        "alerted_total": 97596.9,
+        "full_count": 1,
+        "full_total": 97596.9,
+        "explainable": true
+      },
+      {
+        "canonical_name": "SUBSIDIARY BETA LLC",
+        "relationship": "wholly-owned subsidiary",
+        "alerted_count": 1,
+        "alerted_total": 96935.62,
+        "full_count": 1,
+        "full_total": 96935.62,
+        "explainable": true
+      },
+      {
+        "canonical_name": "GROUP TREASURY ACCOUNT",
+        "relationship": "own group treasury",
+        "alerted_count": 0,
+        "alerted_total": 0,
+        "full_count": 1,
+        "full_total": 192587.19,
+        "explainable": true
+      }
+    ],
+    "key_figures": {
+      "alerted_total": 194532.52,
+      "period_credit_total": 194532.52,
+      "period_debit_total": 194309.23,
+      "largest_txn": 192587.19
+    },
+    "planted_problems": [
+      "duplicate ledger row B01 (same txn_id twice) \u2014 must be de-duplicated"
+    ]
+  }
+}

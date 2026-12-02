@@ -25,11 +25,11 @@
       "version": "CAL_V1.1"
     },
     "dataset": {
-      "case_count": 91,
+      "case_count": 115,
       "cases_dir": "evals/cases",
-      "fingerprint_sha256": "bf1fa8946449c59a20e99a2e4746db4f55b337465f70c0b95f0533db2fb1ecb9",
+      "fingerprint_sha256": "2b2828022ae23841fb48bba76ba9ebe90e4cbdb39fd919094e904c62fcde8b12",
       "frozen": true,
-      "version": "DS_V2"
+      "version": "DS_V3"
     },
     "explanation": {
       "module": "agent/explanations/explanation_check.py",
@@ -68,5 +68,5 @@
     }
   },
   "manifest_version": 1,
-  "pipeline": "GT_V1+CAL_V1.1+EXPL_V2+DS_V2"
+  "pipeline": "GT_V1+CAL_V1.1+EXPL_V2+DS_V3"
 }

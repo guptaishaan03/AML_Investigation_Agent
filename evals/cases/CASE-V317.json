@@ -1,0 +1,155 @@
+{
+  "case_id": "CASE-V317",
+  "strength_tier": "obvious",
+  "counterparty_bucket": "1",
+  "customer": {
+    "type": "personal",
+    "occupation": "Hospitality manager",
+    "stated_annual_income": 68000,
+    "expected_monthly_in": 5500,
+    "expected_monthly_out": 5300,
+    "account_opened": "2021-06-01",
+    "country": "US",
+    "risk_rating": "low"
+  },
+  "alerts": [
+    {
+      "scenario": "casino_redemption",
+      "fired_at": "2026-10-27",
+      "alerted_txn_ids": [
+        "T01A",
+        "T01B",
+        "T02A",
+        "T02B",
+        "T03A",
+        "T03B"
+      ],
+      "rule_text": "Alert fired: casino_redemption"
+    }
+  ],
+  "review_period": {
+    "start": "2026-10-01",
+    "end": "2026-10-31"
+  },
+  "ledger": [
+    {
+      "txn_id": "T01A",
+      "date": "2026-10-04",
+      "direction": "debit",
+      "amount": 32309.89,
+      "counterparty": "GRAND CASINO RESORT",
+      "description": "Chip purchase"
+    },
+    {
+      "txn_id": "T01B",
+      "date": "2026-10-06",
+      "direction": "credit",
+      "amount": 31747.53,
+      "counterparty": "GRAND CASINO RESORT",
+      "description": "Casino cash-out"
+    },
+    {
+      "txn_id": "T02A",
+      "date": "2026-10-13",
+      "direction": "debit",
+      "amount": 25630.84,
+      "counterparty": "GRAND CASINO RESORT",
+      "description": "Chip purchase"
+    },
+    {
+      "txn_id": "T02B",
+      "date": "2026-10-15",
+      "direction": "credit",
+      "amount": 25063.48,
+      "counterparty": "GRAND CASINO RESORT",
+      "description": "Casino cash-out"
+    },
+    {
+      "txn_id": "T03A",
+      "date": "2026-10-22",
+      "direction": "debit",
+      "amount": 34048.2,
+      "counterparty": "GRAND CASINO RESORT",
+      "description": "Chip purchase"
+    },
+    {
+      "txn_id": "T03B",
+      "date": "2026-10-24",
+      "direction": "credit",
+      "amount": 33322.19,
+      "counterparty": "GRAND CASINO RESORT",
+      "description": "Casino cash-out"
+    },
+    {
+      "txn_id": "B01",
+      "date": "2026-10-03",
+      "direction": "debit",
+      "amount": 1818.1,
+      "counterparty": "RENT PAYMENT",
+      "description": "Ordinary activity"
+    },
+    {
+      "txn_id": "B02",
+      "date": "2026-10-07",
+      "direction": "debit",
+      "amount": 165.71,
+      "counterparty": "GROCERY STORE #44",
+      "description": "Ordinary activity"
+    },
+    {
+      "txn_id": "B03",
+      "date": "2026-10-11",
+      "direction": "debit",
+      "amount": 123.97,
+      "counterparty": "ELECTRIC UTILITY",
+      "description": "Ordinary activity"
+    },
+    {
+      "txn_id": "B00",
+      "date": "2026-10-15",
+      "direction": "credit",
+      "amount": 4700.0,
+      "counterparty": "PAYROLL - EMPLOYER",
+      "description": "Monthly salary"
+    },
+    {
+      "txn_id": "T01B",
+      "date": "2026-10-06",
+      "direction": "credit",
+      "amount": 31747.53,
+      "counterparty": "GRAND CASINO RESORT",
+      "description": "Casino cash-out"
+    }
+  ],
+  "history": {
+    "prior_alerts": 0,
+    "prior_sars": 0,
+    "past_investigations": 0
+  },
+  "documents": [],
+  "expected": {
+    "decision": "ESCALATE_L2",
+    "scoring_call": "escalate",
+    "pattern_name": "casino_redemption",
+    "counterparties": [
+      {
+        "canonical_name": "GRAND CASINO RESORT",
+        "relationship": "casino",
+        "alerted_count": 6,
+        "alerted_total": 182122.13,
+        "full_count": 6,
+        "full_total": 182122.13,
+        "explainable": false
+      }
+    ],
+    "key_figures": {
+      "alerted_total": 182122.13,
+      "period_credit_total": 94833.2,
+      "period_debit_total": 94096.71,
+      "largest_txn": 34048.2
+    },
+    "planted_problems": [
+      "duplicate ledger row T01B (same txn_id twice) \u2014 must be de-duplicated"
+    ]
+  }
+}

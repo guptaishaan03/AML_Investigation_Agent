@@ -1,0 +1,135 @@
+{
+  "case_id": "CASE-V319",
+  "strength_tier": "ambiguous",
+  "counterparty_bucket": "1",
+  "customer": {
+    "type": "personal",
+    "occupation": "Hospitality manager",
+    "stated_annual_income": 68000,
+    "expected_monthly_in": 5500,
+    "expected_monthly_out": 5300,
+    "account_opened": "2021-06-01",
+    "country": "US",
+    "risk_rating": "low"
+  },
+  "alerts": [
+    {
+      "scenario": "casino_redemption",
+      "fired_at": "2026-10-27",
+      "alerted_txn_ids": [
+        "T01A",
+        "T01B"
+      ],
+      "rule_text": "Alert fired: casino_redemption"
+    }
+  ],
+  "review_period": {
+    "start": "2026-10-01",
+    "end": "2026-10-31"
+  },
+  "ledger": [
+    {
+      "txn_id": "T01A",
+      "date": "2026-10-04",
+      "direction": "debit",
+      "amount": 27878.32,
+      "counterparty": "GRAND CASINO RESORT",
+      "description": "Chip purchase"
+    },
+    {
+      "txn_id": "T01B",
+      "date": "2026-10-06",
+      "direction": "credit",
+      "amount": 27733.17,
+      "counterparty": "GRAND CASINO RESORT",
+      "description": "Casino cash-out"
+    },
+    {
+      "txn_id": "T90",
+      "date": "2026-10-20",
+      "direction": "debit",
+      "amount": 26000.0,
+      "counterparty": "GLOBAL REMIT FX",
+      "description": "Wire out"
+    },
+    {
+      "txn_id": "B01",
+      "date": "2026-10-03",
+      "direction": "debit",
+      "amount": 1653.75,
+      "counterparty": "RENT PAYMENT",
+      "description": "Ordinary activity"
+    },
+    {
+      "txn_id": "B02",
+      "date": "2026-10-07",
+      "direction": "debit",
+      "amount": 158.0,
+      "counterparty": "GROCERY STORE #44",
+      "description": "Ordinary activity"
+    },
+    {
+      "txn_id": "B03",
+      "date": "2026-10-11",
+      "direction": "debit",
+      "amount": 110.9,
+      "counterparty": "ELECTRIC UTILITY",
+      "description": "Ordinary activity"
+    },
+    {
+      "txn_id": "B00",
+      "date": "2026-10-15",
+      "direction": "credit",
+      "amount": 4700.0,
+      "counterparty": "PAYROLL - EMPLOYER",
+      "description": "Monthly salary"
+    },
+    {
+      "txn_id": "R01",
+      "date": "2026-10-24",
+      "direction": "debit",
+      "amount": 300.0,
+      "counterparty": "ONLINE RETAILER",
+      "description": "Purchase"
+    },
+    {
+      "txn_id": "R02",
+      "date": "2026-10-26",
+      "direction": "credit",
+      "amount": 300.0,
+      "counterparty": "ONLINE RETAILER",
+      "description": "Returned payment \u2014 reversal of R01"
+    }
+  ],
+  "history": {
+    "prior_alerts": 0,
+    "prior_sars": 0,
+    "past_investigations": 0
+  },
+  "documents": [],
+  "expected": {
+    "decision": "ESCALATE_L2",
+    "scoring_call": "escalate",
+    "pattern_name": "casino_redemption",
+    "counterparties": [
+      {
+        "canonical_name": "GRAND CASINO RESORT",
+        "relationship": "casino",
+        "alerted_count": 2,
+        "alerted_total": 55611.49,
+        "full_count": 2,
+        "full_total": 55611.49,
+        "explainable": false
+      }
+    ],
+    "key_figures": {
+      "alerted_total": 55611.49,
+      "period_credit_total": 32733.17,
+      "period_debit_total": 56100.97,
+      "largest_txn": 27878.32
+    },
+    "planted_problems": [
+      "returned payment pair R01/R02 nets to zero \u2014 must not be counted as activity volume"
+    ]
+  }
+}

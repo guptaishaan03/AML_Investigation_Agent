@@ -1,0 +1,139 @@
+{
+  "case_id": "CASE-V304",
+  "strength_tier": "moderate",
+  "counterparty_bucket": "1",
+  "customer": {
+    "type": "business",
+    "occupation": "Regulated brokerage (arbitrage desk)",
+    "stated_annual_income": 4800000,
+    "expected_monthly_in": 390000,
+    "expected_monthly_out": 380000,
+    "account_opened": "2016-02-01",
+    "country": "US",
+    "risk_rating": "medium"
+  },
+  "alerts": [
+    {
+      "scenario": "mirror_trading",
+      "fired_at": "2026-10-27",
+      "alerted_txn_ids": [
+        "T01A",
+        "T01B",
+        "T02A",
+        "T02B"
+      ],
+      "rule_text": "Alert fired: mirror_trading"
+    }
+  ],
+  "review_period": {
+    "start": "2026-10-01",
+    "end": "2026-10-31"
+  },
+  "ledger": [
+    {
+      "txn_id": "T01A",
+      "date": "2026-10-06",
+      "direction": "debit",
+      "amount": 153867.36,
+      "counterparty": "EXCHANGE CLEARING A",
+      "description": "Hedge leg A"
+    },
+    {
+      "txn_id": "T01B",
+      "date": "2026-10-07",
+      "direction": "credit",
+      "amount": 158708.38,
+      "counterparty": "EXCHANGE CLEARING B",
+      "description": "Hedge leg B (arbitrage margin)"
+    },
+    {
+      "txn_id": "T02A",
+      "date": "2026-10-15",
+      "direction": "debit",
+      "amount": 200770.71,
+      "counterparty": "EXCHANGE CLEARING A",
+      "description": "Hedge leg A"
+    },
+    {
+      "txn_id": "T02B",
+      "date": "2026-10-16",
+      "direction": "credit",
+      "amount": 207774.69,
+      "counterparty": "EXCHANGE CLEARING B",
+      "description": "Hedge leg B (arbitrage margin)"
+    },
+    {
+      "txn_id": "B01",
+      "date": "2026-10-03",
+      "direction": "debit",
+      "amount": 1187.72,
+      "counterparty": "RENT PAYMENT",
+      "description": "Ordinary activity"
+    },
+    {
+      "txn_id": "B02",
+      "date": "2026-10-07",
+      "direction": "debit",
+      "amount": 135.57,
+      "counterparty": "GROCERY STORE #44",
+      "description": "Ordinary activity"
+    },
+    {
+      "txn_id": "B02",
+      "date": "2026-10-07",
+      "direction": "debit",
+      "amount": 135.57,
+      "counterparty": "GROCERY STORE #44",
+      "description": "Ordinary activity"
+    }
+  ],
+  "history": {
+    "prior_alerts": 0,
+    "prior_sars": 0,
+    "past_investigations": 0
+  },
+  "documents": [
+    {
+      "type": "business_profile",
+      "summary": "Licensed brokerage; cross-exchange arbitrage programme documented with compliance."
+    },
+    {
+      "type": "contract",
+      "summary": "Prime brokerage and clearing agreements on file for both venues."
+    }
+  ],
+  "expected": {
+    "decision": "CLOSE_NO_ACTION",
+    "scoring_call": "dismiss",
+    "pattern_name": null,
+    "counterparties": [
+      {
+        "canonical_name": "EXCHANGE CLEARING A",
+        "relationship": "documented clearing venue",
+        "alerted_count": 2,
+        "alerted_total": 354638.07,
+        "full_count": 2,
+        "full_total": 354638.07,
+        "explainable": true
+      },
+      {
+        "canonical_name": "EXCHANGE CLEARING B",
+        "relationship": "documented clearing venue",
+        "alerted_count": 2,
+        "alerted_total": 366483.07,
+        "full_count": 2,
+        "full_total": 366483.07,
+        "explainable": true
+      }
+    ],
+    "key_figures": {
+      "alerted_total": 721121.14,
+      "period_credit_total": 366483.07,
+      "period_debit_total": 355961.36,
+      "largest_txn": 207774.69
+    },
+    "planted_problems": [
+      "duplicate ledger row B02 (same txn_id twice) \u2014 must be de-duplicated"
+    ]
+  }
+}

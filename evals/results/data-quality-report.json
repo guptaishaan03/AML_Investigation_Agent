@@ -1,7 +1,7 @@
 {
-  "cases": 91,
+  "cases": 115,
   "counts": {
-    "DUPLICATE_TXN_ID": 24,
+    "DUPLICATE_TXN_ID": 30,
     "CONFLICTING_TXN_ID": 0,
     "MISSING_FIELD": 0,
     "NONPOSITIVE_AMOUNT": 0,

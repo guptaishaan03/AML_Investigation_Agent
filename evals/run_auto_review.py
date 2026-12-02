@@ -70,7 +70,9 @@ def main() -> None:
         print("        it is the AUTO_SAR_CASH_GEO rule's known, priced cost.")
     print(f"harmful downgrades    {len(harmful_down)} {harmful_down}")
     print(f"evidence mismatches   {len(mismatches)} {mismatches}")
-    print(f"combined right-call   {combined_right}/{n} = {combined_right / n:.1%}  (pipeline alone: 91.2%)")
+    pipe_right = sum(1 for cid, p in preds.items()
+                     if p["decision"] == cases[cid]["expected"]["decision"])
+    print(f"combined right-call   {combined_right}/{n} = {combined_right / n:.1%}  (pipeline alone: {pipe_right / n:.1%})")
     out = {"routed": routed, "routed_exact": exact, "boundary_won": boundary_won,
            "boundary_total": boundary_total, "false_upgrades": false_upgrades,
            "harmful_downgrades": harmful_down, "combined_right": combined_right, "n": n,

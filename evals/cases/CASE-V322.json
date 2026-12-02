@@ -1,0 +1,120 @@
+{
+  "case_id": "CASE-V322",
+  "strength_tier": "moderate",
+  "counterparty_bucket": "4-9",
+  "customer": {
+    "type": "business",
+    "occupation": "Property investor (new entity)",
+    "stated_annual_income": 90000,
+    "expected_monthly_in": 7300,
+    "expected_monthly_out": 7100,
+    "account_opened": "2026-04-10",
+    "country": "US",
+    "risk_rating": "medium"
+  },
+  "alerts": [
+    {
+      "scenario": "real_estate_placement",
+      "fired_at": "2026-10-27",
+      "alerted_txn_ids": [
+        "T01",
+        "T02",
+        "T03",
+        "T04"
+      ],
+      "rule_text": "Alert fired: real_estate_placement"
+    }
+  ],
+  "review_period": {
+    "start": "2026-10-01",
+    "end": "2026-10-31"
+  },
+  "ledger": [
+    {
+      "txn_id": "T01",
+      "date": "2026-10-04",
+      "direction": "credit",
+      "amount": 68069.36,
+      "counterparty": "HARBOUR VIEW LTD",
+      "description": "Investment transfer"
+    },
+    {
+      "txn_id": "T02",
+      "date": "2026-10-07",
+      "direction": "credit",
+      "amount": 61510.27,
+      "counterparty": "J. Castellano",
+      "description": "Investment transfer"
+    },
+    {
+      "txn_id": "T03",
+      "date": "2026-10-10",
+      "direction": "credit",
+      "amount": 55252.04,
+      "counterparty": "MERIDIAN HOLDINGS LLC",
+      "description": "Investment transfer"
+    },
+    {
+      "txn_id": "T04",
+      "date": "2026-10-13",
+      "direction": "credit",
+      "amount": 42967.08,
+      "counterparty": "NORTHGATE VENTURES LTD",
+      "description": "Investment transfer"
+    },
+    {
+      "txn_id": "T90",
+      "date": "2026-10-21",
+      "direction": "debit",
+      "amount": 223242.78,
+      "counterparty": "TITLE & ESCROW CO",
+      "description": "Property purchase - escrow"
+    },
+    {
+      "txn_id": "B01",
+      "date": "2026-10-03",
+      "direction": "debit",
+      "amount": 1345.01,
+      "counterparty": "RENT PAYMENT",
+      "description": "Ordinary activity"
+    }
+  ],
+  "history": {
+    "prior_alerts": 0,
+    "prior_sars": 0,
+    "past_investigations": 0
+  },
+  "documents": [],
+  "expected": {
+    "decision": "ESCALATE_L2",
+    "scoring_call": "escalate",
+    "pattern_name": "real_estate_placement",
+    "counterparties": [
+      {
+        "canonical_name": "TITLE & ESCROW CO",
+        "relationship": "escrow beneficiary",
+        "alerted_count": 0,
+        "alerted_total": 0,
+        "full_count": 1,
+        "full_total": 223242.78,
+        "explainable": false
+      },
+      {
+        "canonical_name": "MERIDIAN HOLDINGS LLC",
+        "relationship": "unexplained sender",
+        "alerted_count": 1,
+        "alerted_total": 55252.04,
+        "full_count": 1,
+        "full_total": 55252.04,
+        "explainable": false
+      }
+    ],
+    "key_figures": {
+      "alerted_total": 227798.75,
+      "period_credit_total": 227798.75,
+      "period_debit_total": 224587.79,
+      "largest_txn": 223242.78
+    },
+    "planted_problems": []
+  }
+}

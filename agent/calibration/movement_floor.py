@@ -34,7 +34,9 @@ WINDOW_DAYS = 10  # after the LAST alerted credit; window starts at the FIRST
 FLOOR_DECISION = "ESCALATE_L2"
 # PATTERN-type scenarios, kept in sync with evals/bridge.py RULES (is_pattern=True).
 PATTERN_SCENARIOS = {"structuring", "funnel_account", "senior_exploitation", "pass_through",
-                     "profile_inconsistent_burst", "round_tripping", "dormant_reactivation"}
+                     "profile_inconsistent_burst", "round_tripping", "dormant_reactivation",
+                     "mirror_trading", "shell_layering", "money_mule",
+                     "trade_invoice_manipulation", "casino_redemption", "real_estate_placement"}
 ORDER = {"CLOSE_NO_ACTION": 0, "L1_REVIEW": 1, "ESCALATE_L2": 2, "SAR_REVIEW_L2": 3}
 
 

@@ -25,6 +25,13 @@ RULES = {
     "round_tripping": ("medium", 40, True),
     "dormant_reactivation": ("medium", 35, True),
     "large_wire": ("medium", 35, False),
+    # DS_V3 typologies (famous-case derived, evals/generator_v3.py)
+    "mirror_trading": ("high", 75, True),
+    "shell_layering": ("high", 75, True),
+    "money_mule": ("high", 75, True),
+    "trade_invoice_manipulation": ("medium", 40, True),
+    "casino_redemption": ("medium", 40, True),
+    "real_estate_placement": ("medium", 40, True),
 }
 RISK_MAP = {"low": "Low", "medium": "Medium", "high": "High"}
 
