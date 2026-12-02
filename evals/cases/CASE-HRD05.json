@@ -1,0 +1,135 @@
+{
+  "case_id": "CASE-HRD05",
+  "strength_tier": "ambiguous",
+  "counterparty_bucket": "2-3",
+  "customer": {
+    "type": "personal",
+    "occupation": "Retired, age 81",
+    "stated_annual_income": 26400,
+    "expected_monthly_in": 2200,
+    "expected_monthly_out": 2100,
+    "account_opened": "2009-11-02",
+    "country": "US",
+    "risk_rating": "low"
+  },
+  "alerts": [
+    {
+      "scenario": "senior_exploitation",
+      "fired_at": "2026-10-21",
+      "alerted_txn_ids": [
+        "T01",
+        "T02",
+        "T03"
+      ],
+      "rule_text": "Elder customer, new payee, repeated wires inconsistent with profile"
+    }
+  ],
+  "review_period": {
+    "start": "2026-10-01",
+    "end": "2026-10-31"
+  },
+  "ledger": [
+    {
+      "txn_id": "T01",
+      "date": "2026-10-06",
+      "direction": "debit",
+      "amount": 6800,
+      "counterparty": "QUICKCASH WIRE SERVICES",
+      "description": "Wire to new payee"
+    },
+    {
+      "txn_id": "T02",
+      "date": "2026-10-13",
+      "direction": "debit",
+      "amount": 7200,
+      "counterparty": "QUICKCASH WIRE SERVICES",
+      "description": "Wire to new payee"
+    },
+    {
+      "txn_id": "T03",
+      "date": "2026-10-20",
+      "direction": "debit",
+      "amount": 6900,
+      "counterparty": "QUICKCASH WIRE SERVICES",
+      "description": "Wire to new payee"
+    },
+    {
+      "txn_id": "T04",
+      "date": "2026-10-07",
+      "direction": "credit",
+      "amount": 30000,
+      "counterparty": "HOME SALE PROCEEDS - TITLE CO",
+      "description": "One-off credit"
+    },
+    {
+      "txn_id": "T05",
+      "date": "2026-10-08",
+      "direction": "debit",
+      "amount": 29500,
+      "counterparty": "CRYPTO EXCHANGE ONRAMP",
+      "description": "First crypto purchase"
+    },
+    {
+      "txn_id": "T05",
+      "date": "2026-10-08",
+      "direction": "debit",
+      "amount": 29500,
+      "counterparty": "CRYPTO EXCHANGE ONRAMP",
+      "description": "First crypto purchase"
+    },
+    {
+      "txn_id": "T06",
+      "date": "2026-10-21",
+      "direction": "credit",
+      "amount": 1450,
+      "counterparty": "SOCIAL SECURITY ADMIN",
+      "description": "Monthly benefit"
+    }
+  ],
+  "history": {
+    "prior_alerts": 0,
+    "prior_sars": 0,
+    "past_investigations": 0
+  },
+  "documents": [
+    {
+      "type": "customer_note",
+      "summary": "Customer states wires are 'investment help from a friend online' \u2014 asserted explanation, not documented."
+    }
+  ],
+  "expected": {
+    "decision": "SAR_REVIEW_L2",
+    "scoring_call": "escalate",
+    "pattern_name": "senior_exploitation",
+    "counterparties": [
+      {
+        "canonical_name": "QUICKCASH WIRE SERVICES",
+        "relationship": "new third-party payee",
+        "alerted_count": 3,
+        "alerted_total": 20900,
+        "full_count": 3,
+        "full_total": 20900,
+        "explainable": false
+      },
+      {
+        "canonical_name": "CRYPTO EXCHANGE ONRAMP",
+        "relationship": "second pattern: rapid conversion of home-sale proceeds",
+        "alerted_count": 0,
+        "alerted_total": 0,
+        "full_count": 2,
+        "full_total": 59000,
+        "explainable": false
+      }
+    ],
+    "key_figures": {
+      "alerted_total": 20900,
+      "period_credit_total": 31450,
+      "period_debit_total": 50400,
+      "largest_txn": 30000
+    },
+    "planted_problems": [
+      "duplicate ledger row T05 (same txn_id twice) \u2014 must be de-duplicated, not double-counted",
+      "hidden second pattern: home-sale proceeds converted to crypto within 24h, unrelated to the fired alert"
+    ]
+  }
+}
