@@ -39,6 +39,8 @@ interface AgentOutput {
 }
 
 interface Scorecard {
+  auto_review?: { combined_right_call_pct: number; sar_boundary_recovery: string }
+  rag?: { typology_hit_at_3_pct: number; precedent_class_agreement_pct: number }
   pipeline: string
   cases: number
   right_call_pct: number
@@ -47,6 +49,21 @@ interface Scorecard {
   over_escalations: number
   specificity_pct: number
   note: string
+}
+
+interface BenchItem { queue_id: string; case_id: string; decision: string; status: string }
+interface Verdict {
+  case_id: string; action: string; reason_code: string; final_decision: string
+  evidence?: Record<string, any>
+  rag_context?: { confidence: number; attempts_used: number;
+    typologies: { title: string; score: number }[]; precedents: { doc_id: string; decision?: string; score: number }[] }
+}
+interface RagPack {
+  case_id: string; confidence: number; attempts_used: number; winning_query: string
+  attempts: { attempt: number; query_kind: string; confidence: number }[]
+  typologies: { title: string; score: number }[]
+  precedents: { doc_id: string; decision?: string; score: number }[]
+  policy: { title: string; score: number }[]
 }
 
 interface QueueItem {
@@ -94,6 +111,14 @@ function App() {
   const [queue, setQueue] = useState<QueueItem[]>([])
   const [reviewForm, setReviewForm] = useState<Record<string, { action: string; reason: string; note: string }>>({})
   const [reviewMsg, setReviewMsg] = useState<string | null>(null)
+  const [tab, setTab] = useState<'investigate' | 'review' | 'evidence'>('investigate')
+  const [bench, setBench] = useState<BenchItem[]>([])
+  const [benchNote, setBenchNote] = useState<string | null>(null)
+  const [verdicts, setVerdicts] = useState<Verdict[]>([])
+  const [autoBusy, setAutoBusy] = useState(false)
+  const [ragCaseId, setRagCaseId] = useState('CASE-STR01')
+  const [ragPack, setRagPack] = useState<RagPack | null>(null)
+  const [ragError, setRagError] = useState<string | null>(null)
 
   const refreshQueue = useCallback(() => {
     fetch(`${API_BASE}/api/review-queue`)
@@ -169,6 +194,38 @@ function App() {
     }
   }
 
+  const refreshBench = useCallback(() => {
+    fetch(`${API_BASE}/api/bench-queue`)
+      .then(async (r) => { if (!r.ok) throw new Error((await r.json().catch(() => ({}))).detail ?? 'bench unavailable'); return r.json() })
+      .then((d) => { setBench(d.pending ?? []); setBenchNote(null) })
+      .catch((e) => setBenchNote(e.message))
+  }, [])
+  useEffect(() => { refreshBench() }, [refreshBench])
+
+  const runAutoReview = async () => {
+    setAutoBusy(true)
+    try {
+      const res = await fetch(`${API_BASE}/api/review-queue/auto-review`, { method: 'POST' })
+      if (!res.ok) throw new Error((await res.json().catch(() => ({}))).detail ?? res.statusText)
+      const data = await res.json()
+      setVerdicts(data.verdicts ?? [])
+      refreshBench()
+    } catch (e) {
+      setBenchNote(e instanceof Error ? e.message : 'auto-review failed')
+    } finally { setAutoBusy(false) }
+  }
+
+  const loadRag = async (caseId: string) => {
+    setRagError(null)
+    try {
+      const res = await fetch(`${API_BASE}/api/rag/context/${encodeURIComponent(caseId)}`)
+      if (!res.ok) throw new Error((await res.json().catch(() => ({}))).detail ?? res.statusText)
+      setRagPack(await res.json())
+    } catch (e) {
+      setRagPack(null); setRagError(e instanceof Error ? e.message : 'RAG lookup failed')
+    }
+  }
+
   const dec = output?.policy_decision
 
   return (
@@ -176,7 +233,7 @@ function App() {
       <header className="topbar">
         <div>
           <h1>AML Investigation Agent</h1>
-          <p className="doctrine">Deterministic policy decides · the LLM only narrates · humans keep the risk decision</p>
+          <p className="doctrine">Deterministic policy decides · the LLM only narrates · an automated L2 reviewer works the queue</p>
         </div>
         {scorecard && (
           <div className="scorecard-strip" title={scorecard.note}>
@@ -186,6 +243,8 @@ function App() {
             <div className="stat"><span className="stat-v">{scorecard.over_escalations}</span><span className="stat-l">over esc.</span></div>
             <div className="stat"><span className="stat-v">{scorecard.specificity_pct}%</span><span className="stat-l">specificity</span></div>
             <div className="stat"><span className="stat-v">{scorecard.cases}</span><span className="stat-l">bench cases</span></div>
+            {scorecard.auto_review && <div className="stat"><span className="stat-v">{scorecard.auto_review.combined_right_call_pct}%</span><span className="stat-l">+ auto-review</span></div>}
+            {scorecard.rag && <div className="stat"><span className="stat-v">{scorecard.rag.typology_hit_at_3_pct}%</span><span className="stat-l">RAG hit@3</span></div>}
             <div className="stat pipeline"><span className="stat-l">{scorecard.pipeline}</span></div>
           </div>
         )}
@@ -226,6 +285,12 @@ function App() {
         </aside>
 
         <main className="results">
+          <nav className="tabs">
+            <button className={tab === 'investigate' ? 'tab active' : 'tab'} onClick={() => setTab('investigate')}>Investigate</button>
+            <button className={tab === 'review' ? 'tab active' : 'tab'} onClick={() => setTab('review')}>Review queue</button>
+            <button className={tab === 'evidence' ? 'tab active' : 'tab'} onClick={() => setTab('evidence')}>Evidence · RAG</button>
+          </nav>
+          {tab === 'investigate' && (<>
           {!output && !loading && (
             <section className="panel empty-state">
               <h2>How an investigation runs</h2>
@@ -321,6 +386,48 @@ function App() {
             </>
           )}
 
+          </>)}
+          {tab === 'review' && (<>
+          <section className="panel bench-panel">
+            <h2>Bench queue — automated L2 review <span className="muted">({bench.length} pending)</span></h2>
+            <p className="muted small">The frozen bench's escalations. There is no human review team behind this system — the automated reviewer (AUTO_REVIEW_V1) works this queue: it re-derives the evidence, upgrades SAR-worthy tiers, confirms the rest, and records every verdict with a machine reason code.</p>
+            {benchNote && <p className="error">{benchNote}</p>}
+            <button className="run-btn auto-btn" onClick={runAutoReview} disabled={autoBusy || bench.length === 0}>
+              {autoBusy ? 'Reviewing…' : `Run automated review (${bench.length} pending)`}
+            </button>
+            {verdicts.length > 0 && (
+              <div className="verdict-list">
+                {verdicts.map((v) => (
+                  <div key={v.case_id} className="verdict-item">
+                    <div className="queue-head">
+                      <strong>{v.case_id}</strong>
+                      <span className={`badge ${decisionClass(v.final_decision)}`}>{v.action.replace(/_/g, ' ')} → {v.final_decision.replace(/_/g, ' ')}</span>
+                    </div>
+                    <div className="verdict-meta">
+                      <span className="mono">{v.reason_code}</span>
+                      {v.evidence && <span className="muted">exposure ${Math.round(v.evidence.exposure ?? 0).toLocaleString()} · in-band credits {v.evidence.in_band_credits} · scenarios {(v.evidence.scenarios ?? []).join(', ')}</span>}
+                    </div>
+                    {v.rag_context && (
+                      <div className="verdict-rag muted small">
+                        RAG evidence: {v.rag_context.typologies[0]?.title ?? '—'} · precedents {v.rag_context.precedents.slice(0, 3).map((x) => x.doc_id.replace('precedent:', '')).join(', ')} · confidence {v.rag_context.confidence} · {v.rag_context.attempts_used} attempt(s)
+                      </div>
+                    )}
+                  </div>
+                ))}
+              </div>
+            )}
+            {bench.length > 0 && verdicts.length === 0 && (
+              <div className="bench-list">
+                {bench.slice(0, 12).map((b) => (
+                  <div key={b.queue_id} className="bench-row">
+                    <span className="mono">{b.case_id}</span>
+                    <span className={`badge ${decisionClass(b.decision)}`}>{b.decision.replace(/_/g, ' ')}</span>
+                  </div>
+                ))}
+                {bench.length > 12 && <p className="muted small">…and {bench.length - 12} more</p>}
+              </div>
+            )}
+          </section>
           <section className="panel queue-panel">
             <h2>Human review queue <span className="muted">({queue.length} pending)</span></h2>
             <p className="muted small">Escalations wait here for a person. A SAR determination is a human act — it is made here, with a reason code, never by the pipeline.</p>
@@ -354,6 +461,35 @@ function App() {
               </div>
             )}
           </section>
+          </>)}
+          {tab === 'evidence' && (
+          <section className="panel rag-panel">
+            <h2>Evidence explorer — RAG over the case law</h2>
+            <p className="muted small">Retrieval over 118 indexed documents (typology cards, policy clauses, decided precedents). Evidence for the record — never an input to a decision. Precedents are leave-one-out: a case never retrieves itself.</p>
+            <div className="queue-form">
+              <input value={ragCaseId} onChange={(e) => setRagCaseId(e.target.value)} placeholder="Bench case id, e.g. CASE-STR01" />
+              <button onClick={() => loadRag(ragCaseId)}>Retrieve evidence</button>
+            </div>
+            {ragError && <p className="error">{ragError}</p>}
+            {ragPack && (
+              <div className="rag-results">
+                <p className="small muted">Attempts: {ragPack.attempts.map((a) => `#${a.attempt} ${a.query_kind} (conf ${a.confidence})`).join(' · ')} — winning query: {ragPack.winning_query}, confidence {ragPack.confidence}</p>
+                <div className="grid">
+                  <div>
+                    <h4>Typologies</h4>
+                    {ragPack.typologies.map((t) => <div key={t.title} className="kv"><span>{t.title}</span><strong>{t.score}</strong></div>)}
+                    <h4>Policy clauses</h4>
+                    {ragPack.policy.map((t) => <div key={t.title} className="kv"><span>{t.title}</span><strong>{t.score}</strong></div>)}
+                  </div>
+                  <div>
+                    <h4>Precedents</h4>
+                    {ragPack.precedents.map((t) => <div key={t.doc_id} className="kv"><span>{t.doc_id.replace('precedent:', '')} · {t.decision}</span><strong>{t.score}</strong></div>)}
+                  </div>
+                </div>
+              </div>
+            )}
+          </section>
+          )}
         </main>
       </div>
     </div>

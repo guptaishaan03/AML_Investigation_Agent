@@ -66,6 +66,16 @@ CREATE TABLE IF NOT EXISTS review_events (
 CREATE INDEX IF NOT EXISTS idx_review_queue ON review_events(queue_id, event_id);
 """
 
+# One-time-per-process initialisation: racing connections on a fresh file
+# can fail at the journal_mode pragma / schema creation with "database is
+# locked" before busy_timeout ever applies (observed flake under an
+# 8-thread append test). WAL + schema are set once per path, under a lock;
+# every connection still gets busy_timeout for write waits.
+import threading as _threading
+_INIT_LOCK = _threading.Lock()
+_INITIALIZED: set = set()
+
+
 
 def _db_path(db_path: Optional[Path] = None) -> Path:
     if db_path is not None:
@@ -78,11 +88,16 @@ def _connect(db_path: Optional[Path] = None) -> sqlite3.Connection:
     path = _db_path(db_path)
     path.parent.mkdir(parents=True, exist_ok=True)
     conn = sqlite3.connect(path)
-    conn.execute("PRAGMA journal_mode=WAL")
     conn.execute("PRAGMA busy_timeout=5000")
-    conn.execute("PRAGMA synchronous=NORMAL")
     conn.execute("PRAGMA foreign_keys=ON")
-    conn.executescript(_SCHEMA)
+    key = str(path)
+    if key not in _INITIALIZED:
+        with _INIT_LOCK:
+            if key not in _INITIALIZED:
+                conn.execute("PRAGMA journal_mode=WAL")
+                conn.execute("PRAGMA synchronous=NORMAL")
+                conn.executescript(_SCHEMA)
+                _INITIALIZED.add(key)
     return conn
 
 

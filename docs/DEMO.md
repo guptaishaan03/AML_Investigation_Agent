@@ -30,3 +30,13 @@ if the API and UI ever drift apart, a versioned layer manifest so no threshold
 changes silently, and a bench with a shortcut audit so the dataset can't cheat.
 The architecture and the lessons are in the repo — ARCHITECTURE.md and
 SYSTEM_DESIGN_LESSONS.md."
+
+## The v2 tabs (2 minutes)
+
+4. **Review queue** — the bench's 56 escalations are pending. Click *Run
+   automated review* and watch the verdicts land: confirmations, SAR
+   upgrades with machine reason codes (e.g. AUTO_SAR_STRUCTURING_VOLUME),
+   each with its evidence figures and the RAG precedents behind it.
+5. **Evidence · RAG** — enter a bench case id (CASE-STR01) and retrieve:
+   the typology cards, policy clauses, and precedent cases the system
+   finds, with the multi-attempt retrieval log and confidence.

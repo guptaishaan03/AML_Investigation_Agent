@@ -141,3 +141,19 @@ h4 { font-size: 0.82rem; margin: 0.8rem 0 0.4rem; color: var(--muted); text-tran
 }
 .queue-form button:hover { background: #eff6ff; }
 .review-msg { font-size: 0.88rem; background: #f0fdf4; border: 1px solid #bbf7d0; padding: 0.55rem 0.75rem; border-radius: 8px; }
+
+/* --- product-v2: workstation tabs, bench queue, verdicts, RAG --- */
+.tabs { display: flex; gap: 0.4rem; margin-bottom: 1.1rem; border-bottom: 1px solid var(--line); padding-bottom: 0.6rem; }
+.tab { font: inherit; font-size: 0.9rem; font-weight: 600; padding: 0.45rem 0.85rem; border: 1px solid var(--line); background: #fff; border-radius: 999px; cursor: pointer; color: var(--muted); }
+.tab.active { background: var(--ink); color: #fff; border-color: var(--ink); }
+.auto-btn { max-width: 340px; }
+.bench-list { margin-top: 0.9rem; display: flex; flex-direction: column; gap: 0.35rem; }
+.bench-row { display: flex; justify-content: space-between; align-items: center; border: 1px solid #f1f5f9; border-radius: 6px; padding: 0.4rem 0.6rem; }
+.mono { font-family: ui-monospace, monospace; font-size: 0.83rem; }
+.verdict-list { margin-top: 0.9rem; display: flex; flex-direction: column; gap: 0.6rem; }
+.verdict-item { border: 1px solid var(--line); border-radius: 8px; padding: 0.65rem 0.8rem; }
+.verdict-meta { display: flex; gap: 0.8rem; flex-wrap: wrap; font-size: 0.83rem; margin-top: 0.3rem; }
+.verdict-rag { margin-top: 0.35rem; }
+.rag-results { margin-top: 0.9rem; }
+.queue-panel { margin-top: 1.25rem; }
+.bench-panel + .queue-panel { margin-top: 1.25rem; }

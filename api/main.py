@@ -233,7 +233,7 @@ def root():
 import os as _os
 
 _CORS_ORIGINS = _os.environ.get(
-    "CORS_ORIGINS", "http://localhost:5173,http://127.0.0.1:5173").split(",")
+    "CORS_ORIGINS", "http://localhost:5173,http://127.0.0.1:5173,http://localhost:4173,http://127.0.0.1:4173").split(",")
 app.add_middleware(
     CORSMiddleware,
     allow_origins=[o.strip() for o in _CORS_ORIGINS if o.strip()],
@@ -300,6 +300,23 @@ def post_review(queue_id: str, req: ReviewRequest) -> Dict[str, Any]:
         return record_review(queue_id, req.action, req.reason_code, req.reviewer, req.note)
     except ValueError as e:
         raise HTTPException(status_code=400, detail=str(e))
+
+
+@app.get("/api/bench-queue")
+def get_bench_queue() -> Dict[str, Any]:
+    """Pending items in the bench review queue (the 91-case frozen bench's
+    escalations), kept separate from the live demo queue above."""
+    from agent.review.review_queue import list_pending
+
+    bench_db = BASE_DIR / "evals" / "results" / "review_queue.db"
+    if not bench_db.exists():
+        raise HTTPException(status_code=503,
+                            detail="bench review queue not found - run evals/run_eval.py first")
+    pending = list_pending(db_path=bench_db)
+    return {"pending": [{"queue_id": i["queue_id"], "case_id": i["case_id"],
+                         "decision": i["decision"], "status": i["status"]}
+                        for i in pending],
+            "total": len(pending)}
 
 
 @app.post("/api/review-queue/auto-review")

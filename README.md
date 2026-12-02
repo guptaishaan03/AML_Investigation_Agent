@@ -33,6 +33,43 @@ chase 100%. Narrative quality is not yet scored; the LLM phase
 (`evals/run_llm_eval.py`) runs against a local model. Reproduce the bench with
 `python evals/run_eval.py`. Dataset design: [docs/DATASET_STRATEGY.md](docs/DATASET_STRATEGY.md).
 
+## Product v2 — the engineered second line
+
+Three systems-grade additions, each measured the same way as the core:
+
+- **Automated L2 reviewer** (`agent/reviewer/`, AUTO_REVIEW_V1) — there is
+  no human review team behind this system, so the queue's second look is
+  engineered: a stricter deterministic pass that re-derives the evidence
+  pack (in-band credit volume, cash geography, senior-exploitation
+  concentration), upgrades SAR-worthy tiers, confirms the rest, and
+  records every verdict with a machine reason code in the same append-only
+  queue. On the bench it lifts right-call from 91.2% to **98.9%**,
+  recovering 8/8 SAR-boundary cases with zero harmful downgrades and one
+  documented, priced false upgrade. Its first draft — generic shape rules
+  — scored 71.4% and was thrown away; the shipped rules are
+  typology-specific because the bench proved the tiers separate on
+  evidence *within* a typology, not on shape.
+- **Storage correctness** — all three SQLite stores (audit log, review
+  queue, vector index) run WAL + busy-timeout with one-time locked
+  initialisation, foreign keys on, indexed lookups, and a
+  `python -m agent.storage_check` integrity report. Concurrency tests
+  prove 200 parallel appends lose nothing and event replay reproduces
+  queue state exactly.
+- **Agentic RAG** (`agent/rag/`) — vector retrieval over 118 documents
+  built from the repo itself: typology cards, verbalised policy clauses,
+  and decided case precedents. Embeddings are pluggable (deterministic
+  offline hashing embedder by default; any OpenAI-compatible endpoint via
+  `AML_EMBED_ENDPOINT`). Retrieval is two-track and multi-attempt:
+  typologies use an expanded query (measured hit@3 **96.7%** vs 87.9%
+  naive), precedents use confidence-gated reformulation with every
+  attempt logged. Retrieval is evidence for the record — it is never an
+  input to a decision.
+
+The UI is an analyst workstation with three tabs: **Investigate** (run a
+case end-to-end), **Review queue** (work the bench queue with the
+automated reviewer and see every verdict with its RAG evidence), and
+**Evidence · RAG** (explore what the case law says about any bench case).
+
 ## Run it
 
 ```bash
