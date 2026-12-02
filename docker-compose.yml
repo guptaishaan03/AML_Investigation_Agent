@@ -9,6 +9,14 @@ services:
       - "8000:8000"
     environment:
       CORS_ORIGINS: "http://localhost:5173,http://127.0.0.1:5173"
+    volumes:
+      # Runtime state (audit log, review queue, run outputs) survives restarts.
+      - api_state:/app/agent/eval_results
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/health')"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
   frontend:
     build:
       context: ./frontend
@@ -17,4 +25,7 @@ services:
     ports:
       - "5173:5173"
     depends_on:
-      - api
+      api:
+        condition: service_healthy
+volumes:
+  api_state:
