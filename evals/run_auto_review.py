@@ -29,6 +29,7 @@ def main() -> None:
             preds[p["case_id"]] = p
 
     routed, exact, boundary_total, boundary_won = 0, 0, 0, 0
+    mismatches = []
     false_upgrades, harmful_down, combined_right = [], [], 0
     actions = {}
     for cid, pred in preds.items():
@@ -38,6 +39,8 @@ def main() -> None:
         if dec in ("ESCALATE_L2", "L1_REVIEW", "SAR_REVIEW_L2"):
             routed += 1
             v = review(case, dec, pred.get("counterparties", []), pred.get("totals", {}))
+            if v["reason_code"] == "AUTO_EVIDENCE_MISMATCH":
+                mismatches.append(cid)
             actions[v["action"]] = actions.get(v["action"], 0) + 1
             final = v["final_decision"]
             if final == expected:
@@ -66,11 +69,12 @@ def main() -> None:
         print("        high-risk-geography cases (see auto_reviewer module docstring);")
         print("        it is the AUTO_SAR_CASH_GEO rule's known, priced cost.")
     print(f"harmful downgrades    {len(harmful_down)} {harmful_down}")
+    print(f"evidence mismatches   {len(mismatches)} {mismatches}")
     print(f"combined right-call   {combined_right}/{n} = {combined_right / n:.1%}  (pipeline alone: 91.2%)")
     out = {"routed": routed, "routed_exact": exact, "boundary_won": boundary_won,
            "boundary_total": boundary_total, "false_upgrades": false_upgrades,
            "harmful_downgrades": harmful_down, "combined_right": combined_right, "n": n,
-           "actions": actions,
+           "actions": actions, "evidence_mismatches": mismatches,
            "known_costs": {"CASE-GEN025": "evidence-identical to SAR-labelled HRG cases; priced by the asymmetric cost model"}}
     (ROOT / "evals" / "results" / "auto-review-scorecard.json").write_text(json.dumps(out, indent=2) + "\n")
 

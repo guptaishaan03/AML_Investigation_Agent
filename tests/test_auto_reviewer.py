@@ -86,3 +86,50 @@ def test_run_auto_reviews_records_verdicts(tmp_path):
     assert len(verdicts) == 1 and verdicts[0]["action"] == "UPGRADED_TO_SAR"
     assert list_pending(db_path=db) == []  # resolved items leave the pending list
     assert json.dumps(verdicts[0]["evidence"])  # evidence pack is serialisable
+
+
+def _raw_case(ledger, alerts, docs=None):
+    return {"case_id": "CASE-T", "customer": {"type": "personal", "occupation": "Clerk"},
+            "alerts": alerts, "ledger": ledger, "documents": docs or [],
+            "expected": {"decision": "ESCALATE_L2"}}
+
+
+def test_cross_check_catches_corrupted_pipeline_figures():
+    # The four-eyes check: pipeline claims $10,000 alerted; the ledger
+    # itself only supports $9,500. No verdict on contested numbers.
+    ledger = [{"txn_id": "T1", "date": "2026-10-05", "direction": "credit",
+               "amount": 9500, "counterparty": "CASH DEPOSIT", "description": "Cash deposit"}]
+    case = _raw_case(ledger, [{"scenario": "structuring", "alerted_txn_ids": ["T1"]}])
+    v = review(case, "ESCALATE_L2", [], {"alerted_total": 10000.0})
+    assert v["action"] == "STILL_PENDING"
+    assert v["reason_code"] == "AUTO_EVIDENCE_MISMATCH"
+    assert v["evidence"]["cross_check"] == "mismatch"
+    ok = review(case, "ESCALATE_L2", [], {"alerted_total": 9500.0})
+    assert ok["evidence"]["cross_check"] == "passed"
+    assert ok["action"] != "STILL_PENDING"
+
+
+def test_duplicated_txn_ids_are_deduped_and_flagged():
+    # A duplicated ledger row (planted feed mess) must count once - the
+    # substrate's semantics - and be named in the evidence pack.
+    row = {"txn_id": "T1", "date": "2026-10-05", "direction": "credit",
+           "amount": 9500, "counterparty": "CASH DEPOSIT", "description": "Cash deposit"}
+    case = _raw_case([row, dict(row)], [{"scenario": "structuring", "alerted_txn_ids": ["T1"]}])
+    v = review(case, "ESCALATE_L2", [], {"alerted_total": 9500.0})
+    assert v["evidence"]["in_band_credits"] == 1
+    assert v["evidence"]["recomputed_total"] == 9500.0
+    assert v["evidence"]["duplicate_txn_ids"] == ["T1"]
+    assert v["evidence"]["cross_check"] == "passed"
+
+
+def test_circular_flow_evidence_is_computed():
+    ledger = [
+        {"txn_id": "T1", "date": "2026-10-05", "direction": "credit", "amount": 20000,
+         "counterparty": "LOOP LLC", "description": "Incoming"},
+        {"txn_id": "T2", "date": "2026-10-07", "direction": "debit", "amount": 19000,
+         "counterparty": "LOOP LLC", "description": "Outgoing"},
+    ]
+    case = _raw_case(ledger, [{"scenario": "round_tripping", "alerted_txn_ids": ["T1", "T2"]}])
+    v = review(case, "ESCALATE_L2", [], {"alerted_total": 39000.0})
+    assert v["evidence"]["circular_counterparties"] == ["LOOP LLC"]
+    assert v["evidence"]["loop_volume"] == 19000.0

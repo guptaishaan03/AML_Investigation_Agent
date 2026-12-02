@@ -25,10 +25,29 @@ What the bench taught this layer (all measured, see the scorecard):
     (missed -1.0 vs over -0.25) prices that trade in its favour. GEN025 is
     reported as the rule's known cost in every scorecard.
 
+Capability additions (AUTO_REVIEW_V1, second pass):
+  * Four-eyes cross-check: the reviewer recomputes the alerted total from
+    the raw ledger and compares it with the pipeline's supplied figures.
+    A disagreement beyond tolerance means the record itself cannot be
+    trusted, so the case stays PENDING with AUTO_EVIDENCE_MISMATCH
+    instead of receiving a verdict built on contested numbers.
+  * Ledger hygiene: all reviewer arithmetic runs on the de-duplicated
+    ledger, matching the findings substrate's semantics. (The first pass
+    iterated raw rows and silently double-counted duplicated txn_ids -
+    planted mess in 24 of 91 bench cases. No bench verdict changed, but
+    the two layers were deriving different numbers from the same case.)
+    Duplicated ids are reported in the evidence pack as a data-quality
+    flag, not silently absorbed.
+  * Circular-flow evidence: counterparties appearing on both sides of the
+    alerted flow, and the looped volume, are computed into every evidence
+    pack. Evidence only - the bench labels round-tripping ESCALATE-tier,
+    so no rule is attached.
+
 Doctrine preserved: the reviewer never touches dismiss-side decisions, only
 refines the tier of an escalation, never counts asserted documents, and a
-case it cannot resolve stays PENDING for a human. RAG context, when
-attached, is evidence for the record - never an input to these rules.
+case it cannot resolve stays PENDING with the reason on the record. RAG
+context, when attached, is evidence for the record - never an input to
+these rules.
 """
 from __future__ import annotations
 
@@ -47,6 +66,7 @@ CASH_GEO_SAR_MIN_CREDITS = 4
 SENIOR_SAR_MIN_DEBITS = 10000.0
 SENIOR_SAR_MIN_CONCENTRATION = 0.8
 WEAK_MAX_EXPOSURE = 5000.0
+FIGURES_TOLERANCE_ABS = 1.0   # four-eyes cross-check tolerance, in dollars
 
 VERIFIED_DOC_TYPES = {
     "account_linkage", "business_profile", "contract",
@@ -62,8 +82,18 @@ def _is_senior(case: Dict[str, Any]) -> bool:
 
 def evidence(case: Dict[str, Any], records: List[Dict[str, Any]],
              figures: Dict[str, float]) -> Dict[str, Any]:
-    """The second-look evidence pack, computed from the case record."""
-    ledger = case.get("ledger", [])
+    """The second-look evidence pack, computed from the case record.
+
+    All arithmetic runs on the de-duplicated ledger (the findings
+    substrate's semantics): a txn_id is one transaction, however many
+    times the raw feed repeats it."""
+    from agent.findings.build_findings import dedup
+
+    raw_ledger = case.get("ledger", [])
+    ledger = dedup(raw_ledger)
+    seen: set = set()
+    duplicate_ids = sorted({t["txn_id"] for t in raw_ledger
+                            if t["txn_id"] in seen or seen.add(t["txn_id"])})
     alerted_ids = {t for a in case.get("alerts", []) for t in a.get("alerted_txn_ids", [])}
     alerted = [t for t in ledger if t.get("txn_id") in alerted_ids]
     credits = [t for t in alerted if t.get("direction") == "credit"]
@@ -72,10 +102,22 @@ def evidence(case: Dict[str, Any], records: List[Dict[str, Any]],
     debit_by_cp: Dict[str, float] = {}
     for t in debits:
         debit_by_cp[t["counterparty"]] = debit_by_cp.get(t["counterparty"], 0.0) + float(t["amount"])
+    credit_by_cp: Dict[str, float] = {}
+    for t in credits:
+        credit_by_cp[t["counterparty"]] = credit_by_cp.get(t["counterparty"], 0.0) + float(t["amount"])
     debit_total = sum(debit_by_cp.values())
+    circular = sorted(set(debit_by_cp) & set(credit_by_cp))
+    loop_volume = round(sum(min(debit_by_cp[cp], credit_by_cp[cp]) for cp in circular), 2)
     scenarios = {a.get("scenario") for a in case.get("alerts", []) if a.get("scenario")}
+    recomputed_total = round(sum(float(t["amount"]) for t in alerted), 2)
+    pipeline_total = float(figures.get("alerted_total") or 0)
+    if pipeline_total > 0:
+        delta = round(abs(recomputed_total - pipeline_total), 2)
+        cross_check = "mismatch" if delta > FIGURES_TOLERANCE_ABS else "passed"
+    else:
+        delta, cross_check = 0.0, "skipped"
     return {
-        "exposure": float(figures.get("alerted_total") or 0),
+        "exposure": pipeline_total,
         "alerted_credits": round(sum(float(t["amount"]) for t in credits), 2),
         "alerted_debits": round(debit_total, 2),
         "in_band_credits": len(in_band),
@@ -86,6 +128,12 @@ def evidence(case: Dict[str, Any], records: List[Dict[str, Any]],
         "senior_customer": _is_senior(case),
         "verified_docs": len([d for d in case.get("documents", [])
                               if d.get("type") in VERIFIED_DOC_TYPES]),
+        "recomputed_total": recomputed_total,
+        "figures_delta": delta,
+        "cross_check": cross_check,
+        "duplicate_txn_ids": duplicate_ids,
+        "circular_counterparties": circular,
+        "loop_volume": loop_volume,
     }
 
 
@@ -101,6 +149,10 @@ def review(case: Dict[str, Any], pipeline_decision: str,
     base = {"reviewer": REVIEWER_ID, "layer_version": LAYER_VERSION,
             "pipeline_decision": pipeline_decision, "evidence": ev}
 
+    if (pipeline_decision in ("ESCALATE_L2", "L1_REVIEW", "SAR_REVIEW_L2")
+            and ev["cross_check"] == "mismatch"):
+        return {**base, "action": "STILL_PENDING", "final_decision": pipeline_decision,
+                "reason_code": "AUTO_EVIDENCE_MISMATCH"}
     if pipeline_decision == "SAR_REVIEW_L2":
         return {**base, "action": "CONFIRMED", "final_decision": "SAR_REVIEW_L2",
                 "reason_code": "AUTO_CONFIRMED_SAR_TIER"}
@@ -133,8 +185,10 @@ def review(case: Dict[str, Any], pipeline_decision: str,
 
 
 def _cash_credits(case: Dict[str, Any]) -> int:
+    from agent.findings.build_findings import dedup
+
     alerted_ids = {t for a in case.get("alerts", []) for t in a.get("alerted_txn_ids", [])}
-    return len([t for t in case.get("ledger", [])
+    return len([t for t in dedup(case.get("ledger", []))
                 if t.get("txn_id") in alerted_ids and t.get("direction") == "credit"
                 and t.get("counterparty") == "CASH DEPOSIT"])
 
@@ -156,6 +210,11 @@ def run_auto_reviews(cases_by_id: Dict[str, Dict[str, Any]],
         verdict = review(case, item["decision"],
                          pred.get("counterparties", []), pred.get("totals", {}))
         if verdict["action"] == "STILL_PENDING":
+            # Not recorded - the item stays pending. An evidence mismatch
+            # is still returned so the caller can see the flag; an
+            # out-of-scope item is not this layer's business at all.
+            if verdict["reason_code"] == "AUTO_EVIDENCE_MISMATCH":
+                verdicts.append({"case_id": item["case_id"], **verdict})
             continue
         record_review(item["queue_id"], verdict["action"], verdict["reason_code"],
                       reviewer=REVIEWER_ID, note=json.dumps(verdict["evidence"]),

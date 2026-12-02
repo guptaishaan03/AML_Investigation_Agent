@@ -41,6 +41,7 @@ REASON_CODES = {
     "AUTO_CONFIRMED_EVIDENCE",
     "AUTO_CONFIRMED_SAR_TIER",
     "AUTO_WEAK_ESCALATION",
+    "AUTO_EVIDENCE_MISMATCH",
 }
 ACTIONS = {
     "CONFIRMED": None,                    # stays at its current decision

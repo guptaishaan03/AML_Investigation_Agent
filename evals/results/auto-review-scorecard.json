@@ -13,6 +13,7 @@
     "CONFIRMED": 47,
     "UPGRADED_TO_SAR": 9
   },
+  "evidence_mismatches": [],
   "known_costs": {
     "CASE-GEN025": "evidence-identical to SAR-labelled HRG cases; priced by the asymmetric cost model"
   }
