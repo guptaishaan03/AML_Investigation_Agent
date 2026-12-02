@@ -212,6 +212,32 @@ def run_case(req: RunRequest) -> Dict[str, Any]:
         raise HTTPException(status_code=500, detail=str(e))
 
 
+class ReviewRequest(BaseModel):
+    action: str
+    reason_code: str
+    reviewer: str
+    note: str = ""
+
+
+@app.get("/api/review-queue")
+def get_review_queue() -> Dict[str, Any]:
+    """Cases the pipeline escalated that are waiting on a human (Chunk 5)."""
+    from agent.review.review_queue import list_pending
+
+    return {"pending": list_pending()}
+
+
+@app.post("/api/review-queue/{queue_id}/review")
+def post_review(queue_id: str, req: ReviewRequest) -> Dict[str, Any]:
+    """Record a human review action (reason code required; SAR upgrades live here)."""
+    from agent.review.review_queue import record_review
+
+    try:
+        return record_review(queue_id, req.action, req.reason_code, req.reviewer, req.note)
+    except ValueError as e:
+        raise HTTPException(status_code=400, detail=str(e))
+
+
 @app.post("/api/run-stream")
 def run_case_stream(req: RunRequest):
     """Stream progress events (SSE) then final result. For UI progress updates."""

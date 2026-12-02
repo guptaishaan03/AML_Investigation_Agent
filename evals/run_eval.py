@@ -56,6 +56,20 @@ def main() -> None:
     out_dir = ROOT / "evals" / "results"
     out_dir.mkdir(exist_ok=True)
     (out_dir / "predictions-v4.jsonl").write_text("\n".join(json.dumps(p) for p in preds) + "\n")
+    # Chunk 5: every escalate-side final goes to the human review queue.
+    from agent.review.review_queue import enqueue, list_pending
+
+    qdb = out_dir / "review_queue.db"
+    if qdb.exists():
+        qdb.unlink()
+    for p in preds:
+        enqueue(p["case_id"], p["decision"], {"engine": p.get("engine_decision"),
+                                              "floor": p.get("floor"), "explanation": p.get("explanation")},
+                db_path=qdb)
+    pending = list_pending(db_path=qdb)
+    sar_q = sum(1 for s in pending if s["decision"] == "SAR_REVIEW_L2")
+    print(f"review queue     {len(pending)} cases routed to humans ({sar_q} already SAR-tier, "
+          f"{len(pending) - sar_q} ESCALATE_L2 awaiting a human SAR call)")
     s = score_all(cases, preds)
     print(f"cases            {s['n_cases']}")
     print(f"engine errors    {len(errors)}")
