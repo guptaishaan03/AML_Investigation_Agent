@@ -55,3 +55,17 @@ def test_multi_attempt_retrieval_pack(tmp_path):
     assert any(t["doc_id"] == "typology:structuring" for t in pack["typologies"])
     # Leave-one-out: the case never retrieves its own precedent.
     assert all(p["doc_id"] != "precedent:CASE-STR01" for p in pack["precedents"])
+
+
+def test_every_bench_scenario_has_synonym_expansion():
+    # Phase-3 lesson, made permanent: the expansion map silently lacked
+    # every scenario added after the original nine, and three typologies
+    # scored 0/4 before anyone noticed. A new scenario without expansion
+    # vocabulary must now fail loudly here, not quietly in production.
+    import json
+    from pathlib import Path
+    from agent.rag.retriever import _SYNONYMS
+    scenarios = {a["scenario"] for p in Path("evals/cases").glob("*.json")
+                 for a in json.loads(p.read_text())["alerts"]}
+    missing = scenarios - set(_SYNONYMS)
+    assert not missing, f"scenarios without synonym expansion: {sorted(missing)}"

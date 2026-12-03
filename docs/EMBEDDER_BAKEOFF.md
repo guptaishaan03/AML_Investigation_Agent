@@ -1,0 +1,51 @@
+# Embedder bake-off — measured, not assumed
+
+Question (Phase-3 follow-up, run under the standing innovation-strategy
+rule: research 10–15 ways, test them head-to-head, adopt what wins):
+should a transformer embedding model replace the offline hashing
+embedder in the RAG layer?
+
+Protocol: frozen 151-case bench (DS_V4), leave-one-out, identical
+retrieval protocol and queries for every arm
+(`evals/bench_embedders.py`, `evals/bench_round2.py`). Index text is
+`"Title. text"`, exactly as `agent/rag/build.py` embeds it — the first
+harness draft omitted the title and understated every arm; the control
+arm must reproduce the production scorecard (97.4% / 90.7%) before any
+other number is trusted. It does.
+
+## Results
+
+| Arm | Typology hit@3 | Precedent agreement |
+|---|---|---|
+| **Hashing (production)** | 97.4% | **90.7%** |
+| MiniLM-L6-v2 (SBERT) | **100%** | 69.5% |
+| bge-small-en-v1.5 | **100%** | 65.6% |
+| MiniLM, best-of-3 attempts | — | 70.2% |
+| MiniLM, expanded query only | — | 78.1% |
+| Hashing + cross-encoder rerank | — | 90.1% |
+| MiniLM + cross-encoder rerank | — | 82.1% |
+
+## Why the transformers lose the precedent metric
+
+The bench's benign cases are *designed lookalikes* of the malicious
+ones — same typology, same shape, opposite label. They differ in a few
+exact, decisive facts: a verified document exists, the refund went back
+to the payer, interest was actually paid. Pooled semantic vectors
+smooth precisely those details away, so a case's nearest neighbours are
+its lookalike twins of the wrong class. Lexical hashing keys on the
+exact tokens and keeps them. The confidence gate's score scale was
+checked as a confound (best-of-3 arm): it explains ~1 point, not 21.
+
+Typology matching is the opposite shape of problem — pure vocabulary —
+and there the dense models are perfect (151/151 vs 147/151).
+
+## Decision
+
+Production stays on the hashing embedder: it wins the metric that is
+hard to win, keeps CI offline and deterministic, and the typology gap
+(4 cases) does not justify a torch dependency in the serving path.
+The endpoint-embedder slot remains the documented deployment choice.
+The one untested approach with a plausible path past 90.7% is
+domain fine-tuning on the bench's own labels — it must run under a
+leakage-safe protocol (fine-tune inside each leave-one-out fold), and
+is recorded here as future work rather than run casually.
