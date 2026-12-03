@@ -60,3 +60,24 @@ The one untested approach with a plausible path past 90.7% is
 domain fine-tuning on the bench's own labels — it must run under a
 leakage-safe protocol (fine-tune inside each leave-one-out fold), and
 is recorded here as future work rather than run casually.
+
+## Round 3 — was the judge simply the wrong shape? (user challenge, 2026-12-02)
+
+The wired judge (ms-marco-MiniLM) is trained for query→document
+matching (web search). Our precedent task is case→case. Round 3
+(`evals/bench_round3.py`) put a judge trained for symmetric
+text-pair similarity — cross-encoder/stsb-roberta-base — in the
+identical slot. Result: **90.1% (136/151), exactly the MS MARCO
+judge's score**, still under the 90.7% first stage. (The
+stsb-distilbert-base repo named in the first draft does not exist on
+the Hub; roberta-base is the real STSB arm.)
+
+Two differently-trained judges converging on the identical 136/151
+says the ceiling is not the judge's training task: it is the
+candidate set itself. Both judges can only re-order the hashing
+top-20, and the residual disagreements are lookalike twins that no
+pairwise re-reading separates on this bench. Conclusion: no
+off-the-shelf judge — either shape — beats the word-matcher here;
+the fine-tuning arm above remains the only plausible challenger.
+The wired default stays ms-marco-MiniLM (smaller, faster, same
+score); the stage stays optional and off by default.
