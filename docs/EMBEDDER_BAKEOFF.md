@@ -41,10 +41,21 @@ and there the dense models are perfect (151/151 vs 147/151).
 
 ## Decision
 
-Production stays on the hashing embedder: it wins the metric that is
-hard to win, keeps CI offline and deterministic, and the typology gap
-(4 cases) does not justify a torch dependency in the serving path.
-The endpoint-embedder slot remains the documented deployment choice.
+Production first stage stays on the hashing embedder: it wins the
+metric that is hard to win and keeps CI offline and deterministic.
+
+**Adoption decision (user, 2026-12-02): word-matching + AI judge.**
+The cross-encoder reranker is wired into the precedent track as an
+optional second stage (`agent/rag/reranker.py`, activated by
+AML_RERANK_MODEL): hashing retrieves the top-20, the judge re-reads
+them jointly with the query and orders the final 5. On today's bench
+it is neutral (90.1% vs 90.7% - inside noise); the user's stated
+reason is scale: a more diverse case library is where pair-level
+reading should separate cases that pooled or lexical scores cannot.
+Verified end-to-end through the production path with the judge on:
+typology 97.4% (unchanged), agreement 90.1% (matches the bake-off arm
+exactly). Default remains judge-off, so CI and the offline demo are
+untouched.
 The one untested approach with a plausible path past 90.7% is
 domain fine-tuning on the bench's own labels — it must run under a
 leakage-safe protocol (fine-tune inside each leave-one-out fold), and

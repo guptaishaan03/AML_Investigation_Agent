@@ -27,6 +27,7 @@ from typing import Any, Dict, List, Optional
 
 from .embeddings import get_embedder
 from .knowledge import verbalise_case
+from .reranker import get_reranker
 from .store import search
 
 CONFIDENCE_THRESHOLD = 0.45
@@ -135,6 +136,22 @@ def retrieve_for_case(case: Dict[str, Any], db_path: Optional[Path] = None,
             break
 
     assert best is not None
+    # Optional second stage - the AI judge (agent/rag/reranker.py). When
+    # configured, it re-reads the top-20 precedents for the expanded
+    # query jointly with the query and re-orders them; the pack keeps
+    # the judge's top-5. Measured on DS_V4: agreement 90.1% vs 90.7%
+    # first-stage alone (inside noise today; adopted for scale, where
+    # pair-level reading is expected to separate diverse cases better).
+    # Unconfigured (the default, and CI): this stage does not exist.
+    reranker = get_reranker()
+    if reranker is not None:
+        wide = search(expanded_vec, k=20, kind="precedent",
+                      exclude_doc_id=exclude, db_path=db_path)
+        judged = reranker.rerank(queries[1][1], wide, k=k_precedent)
+        best["precedents"] = judged
+        attempts.append({"attempt": "rerank", "query_kind": "expanded",
+                         "model": reranker.name,
+                         "top_precedents": [(p["doc_id"], p.get("rerank_score")) for p in judged[:3]]})
     return {"case_id": case["case_id"], "attempts": attempts,
             "typology_query": "expanded (fixed track - see module docstring)",
             "attempts_used": len(attempts), "confidence": best["confidence"],
@@ -142,7 +159,9 @@ def retrieve_for_case(case: Dict[str, Any], db_path: Optional[Path] = None,
             "typologies": [{"doc_id": d["doc_id"], "title": d["title"], "score": d["score"]}
                            for d in best["typologies"]],
             "precedents": [{"doc_id": d["doc_id"], "decision": d["meta"].get("decision"),
-                            "score": d["score"]} for d in best["precedents"]],
+                            "score": d["score"],
+                            **({"rerank_score": d["rerank_score"]} if "rerank_score" in d else {})}
+                           for d in best["precedents"]],
             "policy": [{"doc_id": d["doc_id"], "title": d["title"], "score": d["score"]}
                        for d in best["policy"]],
             "embedder": embedder.name}

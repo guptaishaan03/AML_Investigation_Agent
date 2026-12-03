@@ -69,3 +69,31 @@ def test_every_bench_scenario_has_synonym_expansion():
                  for a in json.loads(p.read_text())["alerts"]}
     missing = scenarios - set(_SYNONYMS)
     assert not missing, f"scenarios without synonym expansion: {sorted(missing)}"
+
+
+def test_reranker_stage_is_optional_and_logged():
+    # The AI judge stage must not exist unless configured - and when a
+    # (stub) judge is configured, it re-orders the pack and logs itself.
+    import agent.rag.retriever as R
+
+    class StubJudge:
+        name = "stub-judge"
+
+        def rerank(self, query, docs, k=5):
+            out = []
+            for d in reversed(docs[:k]):
+                d = dict(d)
+                d["rerank_score"] = 1.0
+                out.append(d)
+            return out
+
+    orig = R.get_reranker
+    R.get_reranker = lambda: StubJudge()
+    try:
+        import json as _json
+        case_file = sorted((ROOT / "evals" / "cases").glob("*.json"))[0]
+        pack = R.retrieve_for_case(_json.loads(case_file.read_text()))
+    finally:
+        R.get_reranker = orig
+    assert any(a.get("attempt") == "rerank" for a in pack["attempts"])
+    assert all("rerank_score" in p for p in pack["precedents"])
