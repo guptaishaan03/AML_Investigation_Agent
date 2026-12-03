@@ -26,9 +26,10 @@ from pathlib import Path
 from typing import Any, Dict, List, Optional
 
 from .embeddings import get_embedder
+from .facts import FactRanker, case_facts, primary_scenario
 from .knowledge import verbalise_case
 from .reranker import get_reranker
-from .store import search
+from .store import all_doc_meta, fetch_docs, search
 
 CONFIDENCE_THRESHOLD = 0.45
 ESCALATE_SIDE = {"L1_REVIEW", "ESCALATE_L2", "SAR_REVIEW_L2"}
@@ -136,18 +137,53 @@ def retrieve_for_case(case: Dict[str, Any], db_path: Optional[Path] = None,
             break
 
     assert best is not None
-    # Optional second stage - the AI judge (agent/rag/reranker.py). When
-    # configured, it re-reads the top-20 precedents for the expanded
-    # query jointly with the query and re-orders them; the pack keeps
-    # the judge's top-5. Measured on DS_V4: agreement 90.1% vs 90.7%
+    wide = search(expanded_vec, k=20, kind="precedent",
+                  exclude_doc_id=exclude, db_path=db_path)
+    # Fact-fusion stage (bake-off round 5): the precedent pack is
+    # re-selected by fusing the structured-fact rank (agent/rag/facts.py
+    # - distance over the alerted ledger's facts) with the expanded-query
+    # text rank above. Measured on DS_V4: 96.7% precedent agreement vs
+    # 90.7% text alone and 95.4% facts alone; the residual text-only
+    # errors are lookalike twins that separate on facts, not prose.
+    # Indexes built before fact fingerprints shipped carry no facts in
+    # their precedent meta and simply skip this stage.
+    fusion_pool: Optional[List[Dict[str, Any]]] = None
+    ranker = FactRanker([{"doc_id": m["doc_id"], "facts": m["meta"].get("facts"),
+                          "scenario": m["meta"].get("scenario", "")}
+                         for m in all_doc_meta("precedent", db_path=db_path)])
+    if ranker:
+        fact_rank = ranker.rank(case_facts(case), primary_scenario(case),
+                                exclude_doc_id=exclude)
+        fused: Dict[str, float] = {}
+        for rank in (fact_rank[:20], [d["doc_id"] for d in wide]):
+            for r, doc_id in enumerate(rank):
+                fused[doc_id] = fused.get(doc_id, 0.0) + 1.0 / (60 + r)
+        fused_ids = sorted(fused, key=lambda d: -fused[d])
+        fetched = {d["doc_id"]: d for d in fetch_docs(fused_ids[:20], db_path=db_path)}
+        wide_by_id = {d["doc_id"]: d for d in wide}
+        fusion_pool = []
+        for doc_id in fused_ids[:20]:
+            doc = dict(fetched.get(doc_id) or wide_by_id.get(doc_id) or {})
+            if not doc:
+                continue
+            doc["score"] = wide_by_id.get(doc_id, {}).get("score", 0.0)
+            fusion_pool.append(doc)
+        best["precedents"] = fusion_pool[:k_precedent]
+        attempts.append({"attempt": "fact_fusion", "query_kind": "facts+expanded",
+                         "top_precedents": [(d["doc_id"], round(fused[d["doc_id"]], 4))
+                                            for d in fusion_pool[:3]]})
+    # Optional final stage - the AI judge (agent/rag/reranker.py). When
+    # configured, it re-reads the top-20 precedents jointly with the
+    # expanded query and re-orders them; the pack keeps the judge's
+    # top-5. Its pool is the fact-fused pool when fusion ran, else the
+    # text top-20. Measured on DS_V4: agreement 90.1% vs 90.7%
     # first-stage alone (inside noise today; adopted for scale, where
     # pair-level reading is expected to separate diverse cases better).
     # Unconfigured (the default, and CI): this stage does not exist.
     reranker = get_reranker()
     if reranker is not None:
-        wide = search(expanded_vec, k=20, kind="precedent",
-                      exclude_doc_id=exclude, db_path=db_path)
-        judged = reranker.rerank(queries[1][1], wide, k=k_precedent)
+        pool = fusion_pool if fusion_pool is not None else wide
+        judged = reranker.rerank(queries[1][1], pool, k=k_precedent)
         best["precedents"] = judged
         attempts.append({"attempt": "rerank", "query_kind": "expanded",
                          "model": reranker.name,

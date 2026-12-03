@@ -103,3 +103,30 @@ similarity of any flavour. Remaining challengers, in order:
 (1) a judge fine-tuned on this bench's own labels under the
 leakage-safe protocol; (2) fact-based precedent matching over the
 cases' structured key figures instead of their prose summaries.
+
+## Round 5 — fact-based matching (`evals/bench_round5.py`, `bench_round5b.py`)
+
+Challenger (2), built and measured the same day:
+
+| Arm | Precedent agreement |
+|---|---|
+| F1 facts only (16-fact distance, scenario penalty) | 95.4% |
+| F2 facts, hard-filtered to same scenario | 95.4% |
+| **F3 facts + hashing rank fusion (RRF)** | **96.7%** |
+| Production before (hashing top-5) | 90.7% |
+
+Robustness: vote size k=5 is best but k=3 and k=7 both give 96.0% -
+not a knife-edge. The gain is broad: loan_back went 0/4 → 4/4 (its
+benign twin is a genuine secured loan; only the facts - no interest,
+own money as collateral - separate them), overpayment_refund 3/4 →
+4/4; two single-case regressions (casino_redemption,
+instrument_structuring, 4/4 → 3/4) sit inside noise against +9 net.
+
+**Adopted into production** (`agent/rag/facts.py`): precedent docs
+carry their 16-fact fingerprint in the index meta; the retriever
+fuses the fact rank with the expanded-query text rank (RRF, top-20
+each) as a logged `fact_fusion` stage, and the optional judge, when
+configured, now reads the fused pool. Verified end-to-end through
+`evals/run_rag_eval.py`: precedent agreement **96.7%**, typology
+hit@3 unchanged at 97.4%. Challenger (1) - the fine-tuned judge -
+remains future work; it would now have to beat 96.7%, not 90.7%.

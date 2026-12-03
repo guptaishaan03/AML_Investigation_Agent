@@ -72,6 +72,34 @@ def upsert(docs: List[Dict[str, Any]], vectors: Sequence[array],
         conn.close()
 
 
+def fetch_docs(doc_ids: Sequence[str], db_path: Optional[Path] = None) -> List[Dict[str, Any]]:
+    """Full rows for the named docs, in the order requested (missing skipped)."""
+    if not doc_ids:
+        return []
+    conn = _connect(db_path)
+    try:
+        marks = ",".join("?" for _ in doc_ids)
+        rows = conn.execute(
+            f"SELECT doc_id, kind, title, text, meta_json FROM rag_docs WHERE doc_id IN ({marks})",
+            list(doc_ids)).fetchall()
+    finally:
+        conn.close()
+    by_id = {r[0]: {"doc_id": r[0], "kind": r[1], "title": r[2], "text": r[3],
+                    "meta": json.loads(r[4] or "{}"), "score": 0.0} for r in rows}
+    return [by_id[d] for d in doc_ids if d in by_id]
+
+
+def all_doc_meta(kind: str, db_path: Optional[Path] = None) -> List[Dict[str, Any]]:
+    """doc_id + meta for every doc of a kind (no vectors, no text)."""
+    conn = _connect(db_path)
+    try:
+        rows = conn.execute(
+            "SELECT doc_id, meta_json FROM rag_docs WHERE kind = ?", (kind,)).fetchall()
+    finally:
+        conn.close()
+    return [{"doc_id": r[0], "meta": json.loads(r[1] or "{}")} for r in rows]
+
+
 def count(db_path: Optional[Path] = None) -> int:
     conn = _connect(db_path)
     try:

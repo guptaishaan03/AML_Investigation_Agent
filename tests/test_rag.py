@@ -57,6 +57,48 @@ def test_multi_attempt_retrieval_pack(tmp_path):
     assert all(p["doc_id"] != "precedent:CASE-STR01" for p in pack["precedents"])
 
 
+def test_fact_fusion_stage_runs_and_excludes_self(tmp_path):
+    # Round-5 adoption: precedent selection fuses the structured-fact
+    # rank with the text rank. The stage must appear in the attempts
+    # log, and leave-one-out still holds through it.
+    db = tmp_path / "rag.db"
+    build_index(db_path=db)
+    case = {
+        "case_id": "CASE-STR01",
+        "customer": {"type": "personal", "occupation": "Cashier", "risk_rating": "medium"},
+        "alerts": [{"scenario": "structuring", "alerted_txn_ids": ["T1"]}],
+        "ledger": [{"txn_id": "T1", "date": "2026-10-05", "direction": "credit",
+                    "amount": 9800, "counterparty": "CASH DEPOSIT",
+                    "description": "Cash deposit"}],
+        "documents": [],
+        "expected": {"decision": "SAR_REVIEW_L2"},
+    }
+    pack = retrieve_for_case(case, db_path=db)
+    assert any(a.get("attempt") == "fact_fusion" for a in pack["attempts"])
+    assert all(p["doc_id"] != "precedent:CASE-STR01" for p in pack["precedents"])
+    assert len(pack["precedents"]) == 5
+
+
+def test_case_facts_dedupes_and_counts_band():
+    from agent.rag.facts import case_facts
+    case = {
+        "alerts": [{"scenario": "structuring", "alerted_txn_ids": ["T1", "T2"]}],
+        "ledger": [
+            {"txn_id": "T1", "date": "2026-10-05", "direction": "credit",
+             "amount": 9800, "counterparty": "CASH DEPOSIT", "description": "Cash"},
+            {"txn_id": "T1", "date": "2026-10-05", "direction": "credit",
+             "amount": 9800, "counterparty": "CASH DEPOSIT", "description": "Cash"},
+            {"txn_id": "T2", "date": "2026-10-06", "direction": "credit",
+             "amount": 9500, "counterparty": "CASH DEPOSIT", "description": "Cash"},
+        ],
+        "documents": [{"type": "contract", "summary": "verified"}],
+    }
+    f = case_facts(case)
+    assert f[0] == 2.0   # two alerted credits after dedup, not three
+    assert f[5] == 2.0   # both sit in the $9-10k band
+    assert f[10] == 1.0  # a verified document is present
+
+
 def test_every_bench_scenario_has_synonym_expansion():
     # Phase-3 lesson, made permanent: the expansion map silently lacked
     # every scenario added after the original nine, and three typologies

@@ -18,6 +18,8 @@ import json
 from pathlib import Path
 from typing import Any, Dict, List
 
+from .facts import case_facts, primary_scenario
+
 ROOT = Path(__file__).resolve().parents[2]
 
 TYPOLOGY_CARDS: List[Dict[str, str]] = [
@@ -125,5 +127,7 @@ def build_documents() -> List[Dict[str, Any]]:
                      "title": case["case_id"], "text": verbalise_case(case),
                      "meta": {"case_id": case["case_id"],
                               "decision": case.get("expected", {}).get("decision"),
-                              "scenarios": sorted({a.get("scenario") for a in case.get("alerts", [])})}})
+                              "scenarios": sorted({a.get("scenario") for a in case.get("alerts", [])}),
+                              "scenario": primary_scenario(case),
+                              "facts": case_facts(case)}})
     return docs

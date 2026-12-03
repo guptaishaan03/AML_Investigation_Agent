@@ -55,15 +55,20 @@ Three systems-grade additions, each measured the same way as the core:
   `python -m agent.storage_check` integrity report. Concurrency tests
   prove 200 parallel appends lose nothing and event replay reproduces
   queue state exactly.
-- **Agentic RAG** (`agent/rag/`) — vector retrieval over 118 documents
+- **Agentic RAG** (`agent/rag/`) — vector retrieval over 193 documents
   built from the repo itself: typology cards, verbalised policy clauses,
   and decided case precedents. Embeddings are pluggable (deterministic
   offline hashing embedder by default; any OpenAI-compatible endpoint via
   `AML_EMBED_ENDPOINT`). Retrieval is two-track and multi-attempt:
   typologies use an expanded query (measured hit@3 **97.4%** vs 60.3%
   naive), precedents use confidence-gated reformulation with every
-  attempt logged. Retrieval is evidence for the record — it is never an
-  input to a decision.
+  attempt logged — and are then re-selected by fusing that text rank
+  with a structured-fact rank (distance over each case's alerted-ledger
+  facts), because a five-round bake-off showed the lookalike cases that
+  defeat every text method separate on facts, not prose: precedent
+  decision-class agreement **96.7%**, up from 90.7% text-only
+  (`docs/EMBEDDER_BAKEOFF.md`). Retrieval is evidence for the record —
+  it is never an input to a decision.
 
 The UI is an analyst workstation with three tabs: **Investigate** (run a
 case end-to-end), **Review queue** (work the bench queue with the
