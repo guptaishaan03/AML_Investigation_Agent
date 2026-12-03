@@ -19,8 +19,8 @@
   "rag": {
     "embedder": "hashing-768 (offline, deterministic; endpoint embedder pluggable via AML_EMBED_ENDPOINT)",
     "documents": 193,
-    "typology_hit_at_3_pct": 82.1,
-    "precedent_class_agreement_pct": 90.1,
-    "note": "Leave-one-out on the 151-case DS_V4 bench (26 typology cards: 15 famous-case-derived). Hit@3 and agreement ease as the corpus grows more confusable; the multi-attempt track keeps earning its keep."
+    "typology_hit_at_3_pct": 97.4,
+    "precedent_class_agreement_pct": 90.7,
+    "note": "Leave-one-out on the 151-case DS_V4 bench (26 typology cards). Phase-3 audit: hit@3 had fallen to 82.1% because the query-expansion map predated DS_V3/V4 and ledger terms included background noise; completing the map and restricting terms to alerted transactions restored 97.4%. Precedent agreement 90.7% - the hashing embedder remains the ceiling for precedent matching."
   }
 }

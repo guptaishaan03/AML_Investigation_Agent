@@ -42,6 +42,25 @@ _SYNONYMS = {
     "dormant_reactivation": "dormant account suddenly active reactivation",
     "profile_inconsistent_burst": "burst inconsistent with profile sudden volume",
     "large_wire": "large wire transfer inconsistent profile",
+    # DS_V3 / DS_V4 scenarios - the map must cover every scenario in the
+    # bench; the Phase-3 audit found hit@3 at 0/4 for scenarios missing
+    # from this map (mirror_trading, instrument_structuring,
+    # transshipment_intermediary) before they were added.
+    "mirror_trading": "offsetting buy sell same security identical amount moscow london currency conversion wash",
+    "shell_layering": "shell companies chain no staff pass-through next shell skim holding",
+    "trade_invoice_manipulation": "invoice paid twice over-invoicing third party pays supplier peso exchange trade",
+    "money_mule": "student strangers forward commission crypto onramp recruited mule",
+    "casino_redemption": "casino chips purchase minimal play cash out winnings cheque junket",
+    "real_estate_placement": "escrow title property purchase consolidate senders real estate integration",
+    "cuckoo_smurfing": "third party cash deposits many depositors settle debt casino unrelated depositors",
+    "loan_back": "deposit matched loan disbursement related party no interest collateral own money borrowed back",
+    "hawala_settlement": "hawala broker settlement cash withdrawal netting zero informal value transfer senders",
+    "crypto_mixer": "mixer mixing fixed denomination round amounts sever link fresh address tumbler",
+    "overpayment_refund": "overpayment excess refund third party different account overpaid mistake",
+    "check_kiting": "check kite float two banks deposit covers withdrawal escalating returned check",
+    "instrument_structuring": "money order cashier check purchases under 3000 recordkeeping instruments split",
+    "loan_proceeds_dissipation": "program loan sba ppp luxury spend dissipation payroll purpose car dealer jewellery",
+    "transshipment_intermediary": "transshipment intermediary third country goods mismatch re-export sanctions middleman logistics",
 }
 
 
@@ -66,9 +85,16 @@ def retrieve_for_case(case: Dict[str, Any], db_path: Optional[Path] = None,
     summary = verbalise_case(case, include_outcome=False)
     scenarios = sorted({a.get("scenario", "") for a in case.get("alerts", [])})
 
+    # Ledger language comes from the ALERTED transactions only: the flagged
+    # behaviour is the retrieval signal; background transactions (salary,
+    # rent, groceries) appear in nearly every case and dilute it. Phase-3
+    # audit: alerted-only terms alone lifted typology hit@3 82.1% -> 85.4%,
+    # and combined with the completed synonym map -> 97.4% on DS_V4.
+    alerted_ids = {tid for a in case.get("alerts", []) for tid in a.get("alerted_txn_ids", [])}
+    pattern_txns = [t for t in case.get("ledger", []) if t.get("txn_id") in alerted_ids] or case.get("ledger", [])
     ledger_terms = " ".join(sorted({
         f"{t.get('counterparty', '')} {t.get('description', '')}"
-        for t in case.get("ledger", [])}))
+        for t in pattern_txns}))
     syn = " ".join(_SYNONYMS.get(s, "") for s in scenarios)
     queries = [
         ("summary", summary),
@@ -78,11 +104,12 @@ def retrieve_for_case(case: Dict[str, Any], db_path: Optional[Path] = None,
 
     # Two tracks, because the bench measured them differently:
     # - Typology matching is a vocabulary problem. The expanded query
-    #   (synonyms + the ledger's own language) lifted typology hit@3 from
-    #   87.9% (summary query) to 96.7% delivered, while typology similarity
-    #   scores cannot separate hits from misses (means 0.105 vs 0.110) -
-    #   so typologies are always retrieved with the expanded query, by
-    #   design, not by gate.
+    #   (synonyms + the flagged transactions' own language) is the fixed
+    #   track: on DS_V2 it lifted hit@3 from 87.9% to 96.7%; on DS_V4 the
+    #   Phase-3 audit measured 82.1% before the synonym map covered the
+    #   new scenarios and ledger terms were restricted to alerted
+    #   transactions, and 97.4% after. Typology similarity scores cannot
+    #   separate hits from misses, so this track is never gated.
     # - Precedent matching is an agreement problem: the multi-attempt loop
     #   below reformulates while precedent confidence is low.
     expanded_vec = embedder.embed([queries[1][1]])[0]

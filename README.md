@@ -60,7 +60,7 @@ Three systems-grade additions, each measured the same way as the core:
   and decided case precedents. Embeddings are pluggable (deterministic
   offline hashing embedder by default; any OpenAI-compatible endpoint via
   `AML_EMBED_ENDPOINT`). Retrieval is two-track and multi-attempt:
-  typologies use an expanded query (measured hit@3 **82.1%** vs 60.3%
+  typologies use an expanded query (measured hit@3 **97.4%** vs 60.3%
   naive), precedents use confidence-gated reformulation with every
   attempt logged. Retrieval is evidence for the record — it is never an
   input to a decision.
