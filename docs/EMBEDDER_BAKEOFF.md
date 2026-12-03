@@ -81,3 +81,25 @@ off-the-shelf judge — either shape — beats the word-matcher here;
 the fine-tuning arm above remains the only plausible challenger.
 The wired default stays ms-marco-MiniLM (smaller, faster, same
 score); the stage stays optional and off by default.
+
+## Round 4 — attack the pool, not the judge (`evals/bench_round4.py`)
+
+| Arm | Precedent agreement |
+|---|---|
+| A wider pool: hashing top-50 → judge | 86.8% |
+| B diverse pool: RRF(hashing+MiniLM+bge), no judge | 86.1% |
+| C diverse pool + judge | 83.4% |
+| D score fusion: cosine + judge score | 90.1% |
+| **Production: hashing top-5, no judge** | **90.7%** |
+
+Every variant lost. The refined diagnosis: the hashing top-20 was
+never a too-narrow pool — it is the *cleanest* pool. Widening or
+diversifying it imports more lookalike twins (the dense retrievers'
+known failure mode), and any judge then has more wrong-class
+material to choose from. The residual ~9% is cases whose prose is
+near-identical across classes; they separate on structured facts
+(verified documents, refund direction, amounts), not on text
+similarity of any flavour. Remaining challengers, in order:
+(1) a judge fine-tuned on this bench's own labels under the
+leakage-safe protocol; (2) fact-based precedent matching over the
+cases' structured key figures instead of their prose summaries.
