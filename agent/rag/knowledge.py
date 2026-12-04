@@ -19,6 +19,7 @@ from pathlib import Path
 from typing import Any, Dict, List
 
 from .facts import case_facts, primary_scenario
+from .semantic import semantic_factors
 
 ROOT = Path(__file__).resolve().parents[2]
 
@@ -129,5 +130,6 @@ def build_documents() -> List[Dict[str, Any]]:
                               "decision": case.get("expected", {}).get("decision"),
                               "scenarios": sorted({a.get("scenario") for a in case.get("alerts", [])}),
                               "scenario": primary_scenario(case),
-                              "facts": case_facts(case)}})
+                              "facts": case_facts(case),
+                              "semantic": semantic_factors(case)}})
     return docs

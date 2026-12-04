@@ -27,6 +27,7 @@ from typing import Any, Dict, List, Optional
 
 from .embeddings import get_embedder
 from .facts import FactRanker, case_facts, primary_scenario
+from .semantic import semantic_factors
 from .knowledge import verbalise_case
 from .reranker import get_reranker
 from .store import all_doc_meta, fetch_docs, search
@@ -139,20 +140,41 @@ def retrieve_for_case(case: Dict[str, Any], db_path: Optional[Path] = None,
     assert best is not None
     wide = search(expanded_vec, k=20, kind="precedent",
                   exclude_doc_id=exclude, db_path=db_path)
-    # Fact-fusion stage (bake-off round 5): the precedent pack is
-    # re-selected by fusing the structured-fact rank (agent/rag/facts.py
-    # - distance over the alerted ledger's facts) with the expanded-query
-    # text rank above. Measured on DS_V4: 96.7% precedent agreement vs
-    # 90.7% text alone and 95.4% facts alone; the residual text-only
-    # errors are lookalike twins that separate on facts, not prose.
-    # Indexes built before fact fingerprints shipped carry no facts in
-    # their precedent meta and simply skip this stage.
+    # Fact-fusion stage (bake-off rounds 5 and 7): the precedent pack
+    # is re-selected by fusing the structured-fact rank
+    # (agent/rag/facts.py - distance over the alerted ledger's facts,
+    # plus the LLM semantic factors from agent/rag/semantic.py when
+    # both sides carry them) with the expanded-query text rank above.
+    # Measured on DS_V4: 97.4% precedent agreement with semantic
+    # factors, 96.7% mechanical facts alone, 90.7% text alone; the
+    # residual text-only errors are lookalike twins that separate on
+    # facts and meanings, not prose. Indexes built before fact
+    # fingerprints shipped carry no facts in their precedent meta and
+    # simply skip this stage.
     fusion_pool: Optional[List[Dict[str, Any]]] = None
-    ranker = FactRanker([{"doc_id": m["doc_id"], "facts": m["meta"].get("facts"),
-                          "scenario": m["meta"].get("scenario", "")}
-                         for m in all_doc_meta("precedent", db_path=db_path)])
+    # Round 7: when the query case has LLM semantic factors and the
+    # stored precedents carry theirs, the fingerprint is mechanical +
+    # semantic (26 dims, z-scored jointly) - 97.4% vs 96.7% mechanical
+    # alone. When either side lacks them, mechanical-only, as before.
+    query_semantic = semantic_factors(case)
+    entries = []
+    for m in all_doc_meta("precedent", db_path=db_path):
+        facts = m["meta"].get("facts")
+        if not facts:
+            continue
+        sem = m["meta"].get("semantic")
+        if query_semantic is not None:
+            if not sem:
+                continue
+            facts = list(facts) + list(sem)
+        entries.append({"doc_id": m["doc_id"], "facts": facts,
+                        "scenario": m["meta"].get("scenario", "")})
+    ranker = FactRanker(entries)
     if ranker:
-        fact_rank = ranker.rank(case_facts(case), primary_scenario(case),
+        query_facts = case_facts(case)
+        if query_semantic is not None:
+            query_facts = query_facts + list(query_semantic)
+        fact_rank = ranker.rank(query_facts, primary_scenario(case),
                                 exclude_doc_id=exclude)
         fused: Dict[str, float] = {}
         for rank in (fact_rank[:20], [d["doc_id"] for d in wide]):
@@ -169,7 +191,9 @@ def retrieve_for_case(case: Dict[str, Any], db_path: Optional[Path] = None,
             doc["score"] = wide_by_id.get(doc_id, {}).get("score", 0.0)
             fusion_pool.append(doc)
         best["precedents"] = fusion_pool[:k_precedent]
-        attempts.append({"attempt": "fact_fusion", "query_kind": "facts+expanded",
+        attempts.append({"attempt": "fact_fusion",
+                         "query_kind": "facts+semantic+expanded" if query_semantic is not None
+                                       else "facts+expanded",
                          "top_precedents": [(d["doc_id"], round(fused[d["doc_id"]], 4))
                                             for d in fusion_pool[:3]]})
     # Optional final stage - the AI judge (agent/rag/reranker.py). When

@@ -1,26 +1,27 @@
 {
- "pipeline": "GT_V1+CAL_V1.2+EXPL_V2+DS_V4",
- "cases": 151,
- "gate_pass_pct": 100.0,
- "right_call_pct": 94.7,
- "record_pass_pct": 94.7,
- "missed_escalations": 0,
- "over_escalations": 0,
- "specificity_pct": 100.0,
- "checklist": "91/91 runs pass (justification item N-A until the LLM phase)",
- "note": "Measured on the frozen DS_V2 bench (evals/run_eval.py). The only wrong calls are 8 SAR-tier boundary cases, routed to the human review queue by design. Narrative quality is not yet scored - the LLM justification phase runs against a local model (evals/run_llm_eval.py).",
- "auto_review": {
-  "layer": "AUTO_REVIEW_V1",
-  "combined_right_call_pct": 99.3,
-  "sar_boundary_recovery": "8/8",
-  "false_upgrades": 1,
-  "note": "On the 151-case DS_V4 bench: SAR-boundary recovery 8/8, 0 harmful downgrades, 0 evidence mismatches; sole remaining error is CASE-GEN025, the priced false upgrade."
- },
- "rag": {
-  "embedder": "hashing-768 (offline, deterministic; endpoint embedder pluggable via AML_EMBED_ENDPOINT)",
-  "documents": 193,
-  "typology_hit_at_3_pct": 97.4,
-  "precedent_class_agreement_pct": 96.7,
-  "note": "Leave-one-out on the 151-case DS_V4 bench (26 typology cards). Phase-3 audit: hit@3 had fallen to 82.1% because the query-expansion map predated DS_V3/V4 and ledger terms included background noise; completing the map and restricting terms to alerted transactions restored 97.4%. Precedent agreement was 90.7% under text-only matching; the embedder bake-off (rounds 1-5) showed the residual errors are lookalike twins that separate on structured facts, not prose, so precedent selection now fuses a structured-fact rank with the text rank: 96.7%."
- }
+  "pipeline": "GT_V1+CAL_V1.2+EXPL_V2+DS_V4",
+  "cases": 151,
+  "gate_pass_pct": 100.0,
+  "right_call_pct": 94.7,
+  "record_pass_pct": 94.7,
+  "missed_escalations": 0,
+  "over_escalations": 0,
+  "specificity_pct": 100.0,
+  "checklist": "91/91 runs pass (justification item N-A until the LLM phase)",
+  "note": "Measured on the frozen DS_V2 bench (evals/run_eval.py). The only wrong calls are 8 SAR-tier boundary cases, routed to the human review queue by design. Narrative quality is not yet scored - the LLM justification phase runs against a local model (evals/run_llm_eval.py).",
+  "auto_review": {
+    "layer": "AUTO_REVIEW_V1",
+    "combined_right_call_pct": 99.3,
+    "sar_boundary_recovery": "8/8",
+    "false_upgrades": 1,
+    "note": "On the 151-case DS_V4 bench: SAR-boundary recovery 8/8, 0 harmful downgrades, 0 evidence mismatches; sole remaining error is CASE-GEN025, the priced false upgrade."
+  },
+  "rag": {
+    "embedder": "hashing-768 (offline, deterministic; endpoint embedder pluggable via AML_EMBED_ENDPOINT)",
+    "documents": 193,
+    "typology_hit_at_3_pct": 97.4,
+    "precedent_class_agreement_pct": 96.7,
+    "note": "Fact fusion over mechanical facts + LLM semantic factors (round 7): 147/151. Mechanical-only fusion was 96.7%, text alone 90.7%. Semantic factors come from the shipped cache (agent/rag/semantic_factors.jsonl) or a configured LLM endpoint; decisions never use retrieval.",
+    "precedent_agreement": 97.4
+  }
 }

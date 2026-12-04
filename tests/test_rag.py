@@ -139,3 +139,19 @@ def test_reranker_stage_is_optional_and_logged():
         R.get_reranker = orig
     assert any(a.get("attempt") == "rerank" for a in pack["attempts"])
     assert all("rerank_score" in p for p in pack["precedents"])
+
+
+def test_semantic_factors_come_from_the_shipped_cache():
+    import json as _j
+    from agent.rag.semantic import FIELDS, semantic_factors
+    case = _j.loads((ROOT / "evals" / "cases" / "CASE-GEN001.json").read_text())
+    vec = semantic_factors(case)
+    assert vec is not None and len(vec) == len(FIELDS) == 10
+    assert all(0.0 <= v <= 2.0 for v in vec)
+
+
+def test_semantic_factors_absent_for_unknown_case_without_endpoint(monkeypatch):
+    from agent.rag import semantic
+    monkeypatch.delenv("AML_LLM_BASE", raising=False)
+    ghost = {"case_id": "CASE-NOPE-999", "ledger": [], "alerts": [], "documents": []}
+    assert semantic.semantic_factors(ghost) is None

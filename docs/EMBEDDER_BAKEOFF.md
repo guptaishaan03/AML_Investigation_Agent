@@ -156,3 +156,33 @@ factor questions per case - is built as `evals/run_semantic_llm.py`
 its bar is the same 96.7%. Until S3 is measured, the semantic family
 stays represented in production only by its mechanical shadows
 (cash share, verified-document facts, stranger-payee share).
+
+## Round 7 — LLM semantic factors (ADOPTED)
+
+The user's bet, tested properly: meaning judgments are understanding,
+so a real LLM - not a dictionary, not a small embedder - should read
+each case and score the meanings. Extraction: gpt-oss-120b on Groq's
+free tier read a compact brief of all 151 cases (customer, alerted
+transactions, documents; never the expected outcome) and scored ten
+factors 0/1/2 (casino / crypto / escrow / lender / cash-business
+party, conduit language, purpose concreteness, document proof, story
+specificity, trade coherence). Harness: evals/run_semantic_llm.py;
+batch extraction via the Groq connector; answers cached.
+
+- S2 (round 6, small-embedder prototypes): 90.1% alone, 94.7% mixed - rejected.
+- **S3 (LLM factors + mechanical facts, fused with the text rank): 147/151 = 97.4%** vs the 96.7% bar.
+
+Honest margin: +1 case, inside the noise band this document set at
+n=151. The claim is therefore narrow and still meaningful: the LLM's
+reading is the first semantic signal that does not dilute the
+mechanical fingerprint, and it edges it up. Adopted under the
+pre-agreed protocol (a round ships only if it beats the bar), wired
+as agent/rag/semantic.py: factors ship as a cache for the bench and
+stored precedents (offline, reproducible), a live case can be scored
+through any configured OpenAI-compatible endpoint, and when neither
+exists the fusion falls back to mechanical-only and logs it.
+Production verification: evals/run_rag_eval.py reproduces 147/151 =
+97.4% through the real retriever; typology hit@3 unchanged at 97.4%.
+
+Remaining challenger: a judge fine-tuned on bench labels under the
+leakage-safe per-fold protocol. Its bar is now 97.4%.

@@ -64,11 +64,13 @@ Three systems-grade additions, each measured the same way as the core:
   naive), precedents use confidence-gated reformulation with every
   attempt logged — and are then re-selected by fusing that text rank
   with a structured-fact rank (distance over each case's alerted-ledger
-  facts), because a five-round bake-off showed the lookalike cases that
-  defeat every text method separate on facts, not prose: precedent
-  decision-class agreement **96.7%**, up from 90.7% text-only
-  (`docs/EMBEDDER_BAKEOFF.md`). Retrieval is evidence for the record —
-  it is never an input to a decision.
+  facts plus ten LLM-read meaning factors — is this party a casino, do
+  these papers prove or only claim), because a seven-round bake-off
+  showed the lookalike cases that defeat every text method separate on
+  facts and meanings, not prose: precedent decision-class agreement
+  **97.4%**, up from 90.7% text-only (`docs/EMBEDDER_BAKEOFF.md`).
+  Retrieval is evidence for the record — it is never an input to a
+  decision.
 
 The UI is an analyst workstation with three tabs: **Investigate** (run a
 case end-to-end), **Review queue** (work the bench queue with the
