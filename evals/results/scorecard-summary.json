@@ -20,8 +20,7 @@
     "embedder": "hashing-768 (offline, deterministic; endpoint embedder pluggable via AML_EMBED_ENDPOINT)",
     "documents": 193,
     "typology_hit_at_3_pct": 97.4,
-    "precedent_class_agreement_pct": 96.7,
-    "note": "Fact fusion over mechanical facts + LLM semantic factors (round 7): 147/151. Mechanical-only fusion was 96.7%, text alone 90.7%. Semantic factors come from the shipped cache (agent/rag/semantic_factors.jsonl) or a configured LLM endpoint; decisions never use retrieval.",
-    "precedent_agreement": 97.4
+    "precedent_class_agreement_pct": 97.4,
+    "note": "Fact fusion over mechanical facts + LLM semantic factors (round 7): 147/151. Mechanical-only fusion was 96.7%, text alone 90.7%. Semantic factors come from the shipped cache (agent/rag/semantic_factors.jsonl) or a configured LLM endpoint; decisions never use retrieval."
   }
 }

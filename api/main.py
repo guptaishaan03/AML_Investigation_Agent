@@ -304,8 +304,8 @@ def post_review(queue_id: str, req: ReviewRequest) -> Dict[str, Any]:
 
 @app.get("/api/bench-queue")
 def get_bench_queue() -> Dict[str, Any]:
-    """Pending items in the bench review queue (the 91-case frozen bench's
-    escalations), kept separate from the live demo queue above."""
+    """Pending items in the bench review queue (the frozen bench's
+    escalate-side finals), kept separate from the live demo queue above."""
     from agent.review.review_queue import list_pending
 
     bench_db = BASE_DIR / "evals" / "results" / "review_queue.db"
