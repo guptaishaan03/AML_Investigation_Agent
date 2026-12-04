@@ -130,3 +130,29 @@ configured, now reads the fused pool. Verified end-to-end through
 `evals/run_rag_eval.py`: precedent agreement **96.7%**, typology
 hit@3 unchanged at 97.4%. Challenger (1) - the fine-tuned judge -
 remains future work; it would now have to beat 96.7%, not 90.7%.
+(F4 postscript: the judge on the fact pool scores 95.4% - it dilutes
+even the clean pool, so it stays optional and off.)
+
+## Round 6 — meaning-facts: embedding reading vs LLM reading
+
+The factor research (four parallel passes: semantic, mechanical,
+context, real-world practice) catalogued ~45 similarity factors.
+The semantic family - party kinds, conduit language, purpose vs
+filler, proves-vs-claims - is understanding, not classification, so
+it was tested as model-read scores, never as a word list:
+
+| Arm | Precedent agreement |
+|---|---|
+| S2 semantic facts alone (MiniLM zero-shot prototypes) | 90.1% |
+| S1 mechanical + embedding-read semantic facts | 94.7% |
+| **Production (mechanical facts, F3)** | **96.7%** |
+
+The small embedding model's zero-shot judgements are real (90.1%
+alone, equal to the cross-encoder judges) but noisy; mixed into the
+fact distance they dilute the clean mechanical signal. NOT adopted.
+The strong version of the same idea - a real LLM answering the ten
+factor questions per case - is built as `evals/run_semantic_llm.py`
+(cache + S3 scoring arm included) and runs where LM Studio lives;
+its bar is the same 96.7%. Until S3 is measured, the semantic family
+stays represented in production only by its mechanical shadows
+(cash share, verified-document facts, stranger-payee share).
