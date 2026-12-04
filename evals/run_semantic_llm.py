@@ -118,14 +118,37 @@ def brief(case: dict) -> str:
     return "\n".join(lines)
 
 
+TRACE = Path(os.environ.get("AML_TRACE_PATH", ROOT / "evals" / "results" / "semantic-trace.jsonl"))
+
+
+def _trace(row: dict) -> None:
+    TRACE.parent.mkdir(parents=True, exist_ok=True)
+    with TRACE.open("a") as fh:
+        fh.write(json.dumps(row) + "\n")
+
+
 def extract(case: dict) -> dict:
+    """One LLM call, trace-logged mechanically (timing, shape) and
+    semantically (what was asked, what came back, what had to be fixed)."""
+    import hashlib
+    import time as _time
+    prompt = PROMPT.format(brief=brief(case))
+    t0 = _time.time()
     resp = _post("/chat/completions", {"model": MODEL, "temperature": 0.0,
-                                       "messages": [{"role": "user",
-                                                     "content": PROMPT.format(brief=brief(case))}]})
+                                       "messages": [{"role": "user", "content": prompt}]})
+    latency = round(_time.time() - t0, 2)
     text = resp["choices"][0]["message"]["content"]
     start, end = text.find("{"), text.rfind("}")
     obj = json.loads(text[start:end + 1])
-    return {f: max(0, min(2, int(obj.get(f, 0)))) for f in FIELDS}
+    clamped = [f for f in FIELDS if f in obj and (not isinstance(obj[f], int) or not 0 <= obj[f] <= 2)]
+    factors = {f: max(0, min(2, int(obj.get(f, 0)))) for f in FIELDS}
+    _trace({"case_id": case["case_id"], "model": MODEL, "endpoint": BASE,
+            "prompt_sha256": hashlib.sha256(prompt.encode()).hexdigest()[:12],
+            "latency_s": latency, "attempts": 1, "json_ok": True,
+            "fields_present": sum(1 for f in FIELDS if f in obj),
+            "fields_expected": len(FIELDS), "clamped_fields": clamped,
+            "factors": factors})
+    return factors
 
 
 def main() -> int:
