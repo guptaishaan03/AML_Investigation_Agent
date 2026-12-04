@@ -23,13 +23,20 @@ expected outcomes and never touches a decision.
 
 Run (LM Studio up, model loaded):
     python evals/run_semantic_llm.py
-Exits 2 with instructions if LM Studio is unreachable. Stdlib only
+Or against any OpenAI-compatible API (e.g. a free-tier cloud LLM):
+    AML_LLM_BASE=https://api.groq.com/openai/v1 \
+    AML_LLM_MODEL=openai/gpt-oss-120b AML_LLM_API_KEY=... \
+    python evals/run_semantic_llm.py
+Calls are paced (~2.2s apart) to sit inside free-tier rate limits.
+Exits 2 with instructions if the endpoint is unreachable. Stdlib only
 for the extraction phase; scoring reuses the bench harness.
 """
 from __future__ import annotations
 
 import json
+import os
 import sys
+import time
 import urllib.request
 from pathlib import Path
 
@@ -37,8 +44,10 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / "evals"))
 
-BASE = "http://127.0.0.1:1234/v1"
-MODEL = "llama-3.2-3b-instruct"
+BASE = os.environ.get("AML_LLM_BASE", "http://127.0.0.1:1234/v1")
+MODEL = os.environ.get("AML_LLM_MODEL", "llama-3.2-3b-instruct")
+API_KEY = os.environ.get("AML_LLM_API_KEY", "")
+PACE_SECONDS = float(os.environ.get("AML_LLM_PACE", "0" if "127.0.0.1" in BASE else "2.2"))
 CACHE = ROOT / "evals" / "results" / "semantic-llm.jsonl"
 FIELDS = ["casino_party", "crypto_party", "escrow_party", "lender_party",
           "cash_business_party", "conduit_language", "purpose_concreteness",
@@ -64,17 +73,24 @@ CASE:
 JSON:"""
 
 
+def _headers() -> dict:
+    h = {"Content-Type": "application/json"}
+    if API_KEY:
+        h["Authorization"] = f"Bearer {API_KEY}"
+    return h
+
+
 def _post(path: str, payload: dict, timeout: int = 120) -> dict:
     req = urllib.request.Request(BASE + path, data=json.dumps(payload).encode(),
-                                 headers={"Content-Type": "application/json"})
+                                 headers=_headers())
     with urllib.request.urlopen(req, timeout=timeout) as r:
         return json.loads(r.read())
 
 
 def healthy() -> bool:
     try:
-        req = urllib.request.Request(BASE + "/models")
-        with urllib.request.urlopen(req, timeout=5) as r:
+        req = urllib.request.Request(BASE + "/models", headers=_headers())
+        with urllib.request.urlopen(req, timeout=10) as r:
             return r.status == 200
     except Exception:
         return False
@@ -123,8 +139,9 @@ def main() -> int:
     todo = [c for c in cases if c["case_id"] not in done]
     if todo:
         if not healthy():
-            print("LM Studio is not reachable at 127.0.0.1:1234. Start it, load "
-                  f"{MODEL}, and re-run. {len(done)}/{len(cases)} extractions are cached.")
+            print(f"LLM endpoint {BASE} is not reachable (model {MODEL}). Start LM Studio "
+                  "locally, or set AML_LLM_BASE / AML_LLM_MODEL / AML_LLM_API_KEY for a "
+                  f"cloud endpoint, and re-run. {len(done)}/{len(cases)} extractions cached.")
             return 2
         with CACHE.open("a") as fh:
             for c in todo:
@@ -133,6 +150,8 @@ def main() -> int:
                 fh.write(json.dumps({"case_id": c["case_id"], "factors": factors}) + "\n")
                 fh.flush()
                 print(f"extracted {c['case_id']} ({len(done)}/{len(cases)})")
+                if PACE_SECONDS:
+                    time.sleep(PACE_SECONDS)
     if len(done) < len(cases):
         print(f"only {len(done)}/{len(cases)} extractions present; not scoring yet")
         return 1
