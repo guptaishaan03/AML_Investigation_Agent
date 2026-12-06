@@ -4,3 +4,4 @@ pydantic
 json-repair
 langgraph
 openai
+mcp>=2
