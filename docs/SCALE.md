@@ -1,0 +1,47 @@
+# Scale — three operating points, measured
+
+Load corpora replicate the frozen bench with seeded jitter (fresh
+ids, amounts ±3%). They measure speed only; accuracy is claimed on
+the frozen 151-case bench alone. Full data:
+`evals/results/scale-report.json` (`python evals/run_scale.py`).
+
+## The decision core is flat
+
+| Cases | Wall time | Per case (median) | Throughput | Reviewer / case |
+|---|---|---|---|---|
+| 151 | 0.26 s | 1.54 ms | 571 /s | 0.15 ms |
+| 1,500 | 2.59 s | 1.51 ms | 579 /s | 0.15 ms |
+| 15,000 | 26.1 s | 1.49 ms | 576 /s | 0.15 ms |
+
+Per-case cost does not move across two orders of magnitude: the
+pipeline is O(ledger) per case with no cross-case state, so a single
+process decides ~575 cases a second and clears 15,000 cases —
+10,332 of them routed and reviewed — in about 37 seconds including
+queue writes. Queue enqueue is the slowest per-item stage
+(~1.1 ms/write, SQLite fsync semantics); at 100k+ cases a day it
+wants batched transactions, which the append-only design permits
+without changing its guarantees.
+
+## Retrieval is the bottleneck — and it is the safe one to be slow
+
+| Index size | Retrieval latency (median) |
+|---|---|
+| 193 documents | 55 ms |
+| 1,650 documents | 418 ms |
+| 15,150 documents | 4,230 ms |
+
+The retriever scans every stored vector in Python and multiplies
+that by its multi-attempt reformulation, so latency grows linearly
+with the precedent corpus. At real-bank precedent volumes this is
+the first thing to replace: an ANN index (or a scenario pre-filter
+before the scan) behind the same store interface. The architecture
+contains the damage by design: retrieval is evidence only, never a
+decision input — a slow evidence layer degrades latency, never
+correctness. The layer that decides is the layer that is flat.
+
+## What this does and does not claim
+
+Single process, one machine, synthetic load shaped like the bench.
+No concurrency claims (the stores are WAL-mode and the concurrency
+test lives in tests/test_storage.py), no network or multi-tenant
+numbers. Those are the next scale questions, in that order.
