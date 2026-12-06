@@ -187,9 +187,10 @@ def run_investigation(case: Dict[str, Any],
     record is in the trace file.
     """
     h = Harness(case, trace_path=trace_path)
-    brief = (f"Case {h.case_id}. Customer: {case.get('customer', {})}. "
-             f"Alerts: {[a.get('scenario') for a in case.get('alerts', [])]}. "
-             f"Work it through the tools, in order.")
+    from ..context.builder import build_brief
+    brief, manifest = build_brief(case)
+    brief += "\nWork it through the tools, in order."
+    h._log({"event": "run_start", "context_manifest": manifest})
     messages: List[Dict[str, Any]] = [{"role": "system", "content": SYSTEM},
                                       {"role": "user", "content": brief}]
     specs = tool_specs()

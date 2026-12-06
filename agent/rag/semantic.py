@@ -65,25 +65,12 @@ def _load_cache() -> dict[str, list[float]]:
 
 
 def _brief(case: dict) -> str:
-    seen, ledger = set(), []
-    for t in case["ledger"]:
-        if t["txn_id"] not in seen:
-            seen.add(t["txn_id"])
-            ledger.append(t)
-    alert_ids = {tid for a in case["alerts"] for tid in a["alerted_txn_ids"]}
-    alerted = [t for t in ledger if t["txn_id"] in alert_ids] or ledger
-    cust = case.get("customer", {})
-    lines = [f"Customer: occupation={cust.get('occupation')}, income={cust.get('income')}, "
-             f"risk={cust.get('risk_rating')}"]
-    lines.append("Alerted transactions:")
-    for t in alerted[:25]:
-        lines.append(f"  {t['direction']} {t['amount']} with {t['counterparty']}: {t.get('description', '')}")
-    lines.append("Documents:")
-    for d in case.get("documents", []):
-        lines.append(f"  {d.get('type')}: {d.get('summary', '')}")
-    if not case.get("documents"):
-        lines.append("  (none)")
-    return "\n".join(lines)
+    """The brief is assembled by the shared context builder
+    (agent/context/builder.py) - one documented assembly for every
+    LLM call in the system, with a budget and a manifest."""
+    from ..context.builder import build_brief
+    text, _manifest = build_brief(case)
+    return text
 
 
 def _endpoint_factors(case: dict) -> list[float] | None:
