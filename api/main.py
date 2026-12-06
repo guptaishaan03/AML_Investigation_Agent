@@ -213,12 +213,109 @@ app = FastAPI(title="AML Investigation Agent API")
 
 @app.get("/health")
 def health() -> Dict[str, Any]:
-    """Liveness + readiness: process is up, policy + case data are loadable."""
+    """Liveness: the process is up. (Readiness lives at /health/ready -
+    liveness must never depend on downstream state, or an orchestrator
+    will restart a healthy process for an unhealthy dependency.)"""
     return {
         "status": "ok",
         "policy_file_present": POLICY_PATH.exists(),
         "cases_file_present": ENRICHED_CASES_PATH.exists(),
     }
+
+
+def _readiness_checks() -> Dict[str, Any]:
+    """Readiness = the system can still prove its invariants:
+    storage integrity, registry drift, the RAG index, and the
+    regression gate over the recorded scorecard."""
+    checks: Dict[str, Any] = {}
+    try:
+        from agent.storage_check import check_store
+        from agent.review.review_queue import DEFAULT_DB as QUEUE_DB
+        from agent.audit.audit_log import DEFAULT_DB as AUDIT_DB
+        stores = {}
+        for label, path in (("audit_log", AUDIT_DB), ("review_queue", QUEUE_DB)):
+            r = check_store(path)
+            stores[label] = bool(r.get("present") and r.get("integrity") == "ok"
+                                 and r.get("foreign_key_violations") == 0)
+        checks["storage"] = stores
+    except Exception as e:
+        checks["storage"] = {"error": f"{type(e).__name__}: {e}"}
+    try:
+        from agent.registry import verify_drift
+        drift = verify_drift()
+        checks["registry_drift"] = drift
+    except Exception as e:
+        checks["registry_drift"] = [f"check failed: {e}"]
+    from agent.rag.store import DEFAULT_DB as RAG_DB
+    checks["rag_index"] = RAG_DB.exists()
+    try:
+        import importlib.util
+        spec = importlib.util.spec_from_file_location(
+            "gate", BASE_DIR / "evals" / "check_scorecard.py")
+        gate = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(gate)
+        summary = json.loads((BASE_DIR / "evals" / "results" / "scorecard-summary.json").read_text())
+        checks["regression_gate"] = gate.check(summary)
+    except Exception as e:
+        checks["regression_gate"] = [f"check failed: {e}"]
+    ok = (all(checks.get("storage", {}).values()) if isinstance(checks.get("storage"), dict)
+          else False) and checks.get("registry_drift") == [] \
+        and bool(checks.get("rag_index")) and checks.get("regression_gate") == []
+    return {"ready": ok, "checks": checks}
+
+
+@app.get("/health/ready")
+def health_ready():
+    """Readiness probe: 200 only when every invariant check passes."""
+    from fastapi.responses import JSONResponse
+    result = _readiness_checks()
+    return JSONResponse(result, status_code=200 if result["ready"] else 503)
+
+
+@app.get("/metrics")
+def metrics():
+    """Prometheus exposition: live traffic series plus derived
+    invariant gauges (queue depth, drift, gate, storage)."""
+    from fastapi.responses import PlainTextResponse
+    from agent import observability as obs
+
+    def _queue_pending() -> float:
+        try:
+            from agent.review.review_queue import list_pending
+            bench_db = BASE_DIR / "evals" / "results" / "review_queue.db"
+            return float(len(list_pending(db_path=bench_db)))
+        except Exception:
+            return -1.0
+
+    def _drift() -> float:
+        try:
+            from agent.registry import verify_drift
+            return float(len(verify_drift()))
+        except Exception:
+            return -1.0
+
+    def _gate() -> float:
+        try:
+            return 1.0 if _readiness_checks()["checks"]["regression_gate"] == [] else 0.0
+        except Exception:
+            return -1.0
+
+    obs.gauge_fn("aml_review_queue_pending", "Bench review items awaiting a verdict", _queue_pending)
+    obs.gauge_fn("aml_registry_drift_problems", "Registry drift problems (0 = manifest matches code)", _drift)
+    obs.gauge_fn("aml_regression_gate_passing", "1 when every scorecard floor holds", _gate)
+    return PlainTextResponse(obs.render(), media_type="text/plain")
+
+
+@app.middleware("http")
+async def _metrics_middleware(request, call_next):
+    from agent import observability as obs
+    t0 = time.time()
+    response = await call_next(request)
+    route = request.url.path
+    obs.counter("aml_http_requests_total", "HTTP requests by route and status",
+                route=route, status=str(response.status_code))
+    obs.observe("aml_http_request_seconds", "HTTP request latency", time.time() - t0)
+    return response
 
 
 @app.get("/")
