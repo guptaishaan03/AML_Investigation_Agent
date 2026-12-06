@@ -56,3 +56,39 @@ state — no placeholder text is ever fabricated. Score the narrative layer with
   contract (`docs/API.md`) is the integration surface.
 - State is SQLite by design at this scale (audit log + review queue); both stores
   are append-only event logs, so migrating them is a copy, not a conversion.
+
+## Verifying a deployment (Roadmap v3)
+
+Starting is not deploying. After either option above, run the
+preflight battery — it re-proves tests, the eval numbers and their
+regression gate, storage and registry invariants, API readiness,
+and the MCP server over the wire:
+
+```bash
+python scripts/preflight.py
+```
+
+Operational endpoints once running:
+
+- `GET /health` — liveness only.
+- `GET /health/ready` — readiness: storage integrity, registry
+  drift, RAG index, regression gate (see docs/RUNBOOK.md).
+- `GET /metrics` — Prometheus exposition (traffic + invariants).
+- MCP server (stdio): `python -m mcp_server.server` — point any MCP
+  host at it; start with its `list_cases` tool.
+
+## Configuration (environment)
+
+| Variable | Purpose |
+|---|---|
+| `CORS_ORIGINS` | Comma-separated UI origins allowed to call the API |
+| `VITE_API_BASE_URL` | Frontend build-time API base (default `http://localhost:8000`) |
+| `AML_LLM_BASE` / `AML_LLM_MODEL` / `AML_LLM_API_KEY` | Optional LLM endpoint for narration and semantic extraction (LM Studio by default; any OpenAI-compatible endpoint) |
+| `AML_EMBED_ENDPOINT` | Optional OpenAI-compatible embedding endpoint for the RAG index |
+| `AML_RERANK_MODEL` | Optional cross-encoder reranker for the evidence pack (off by default; measured worse than the fact fusion it would sit on) |
+| `AML_REVIEW_DB` / `AML_AUDIT_DB` | Override store locations |
+
+No configuration is required for the deterministic core: with zero
+environment set, the system decides, reviews, retrieves (offline
+embedder + shipped semantic cache), and serves — LLMs only narrate
+and extract meaning-factors, and both degrade gracefully to absent.
