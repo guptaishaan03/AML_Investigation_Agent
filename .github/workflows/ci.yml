@@ -20,6 +20,13 @@ jobs:
         run: python -m compileall -q agent api config evals tests
       - name: Run tests (dataset consistency, scorer gates, audit log, API contract)
         run: python -m pytest tests/ -q
+      - name: Run the eval suite and the regression gate
+        run: |
+          python evals/run_eval.py
+          python evals/run_auto_review.py
+          python -m agent.rag.build
+          python evals/run_rag_eval.py
+          python evals/check_scorecard.py
 
   frontend:
     runs-on: ubuntu-latest
