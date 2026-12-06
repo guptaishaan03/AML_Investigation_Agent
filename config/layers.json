@@ -66,6 +66,32 @@
         "SPECIFICITY_GATE": 0.9
       },
       "version": "SCR_V1"
+    },
+    "context_builder": {
+      "module": "agent/context/builder.py",
+      "version": "CTX_V2",
+      "parameters": {
+        "CHARS_PER_TOKEN": 3.74,
+        "BUDGET_SAFETY": 1.2,
+        "DEFAULT_BUDGET_TOKENS": 3000,
+        "MAX_TXN_LINES": 25,
+        "MAX_DOC_LINES": 8,
+        "MAX_DOC_CHARS": 240
+      }
+    },
+    "investigator_harness": {
+      "module": "agent/harness/investigator.py",
+      "version": "HARNESS_V2",
+      "parameters": {
+        "MAX_VIOLATIONS": 4,
+        "MAX_FIXES": 2,
+        "MAX_TURNS": 14
+      }
+    },
+    "mcp_server": {
+      "module": "mcp_server/server.py",
+      "version": "MCP_V2",
+      "parameters": {}
     }
   },
   "manifest_version": 1,

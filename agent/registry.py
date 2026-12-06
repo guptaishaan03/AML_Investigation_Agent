@@ -75,6 +75,35 @@ def verify_drift() -> List[str]:
         if auto_reviewer.LAYER_VERSION != layers["auto_reviewer"]["version"]:
             problems.append("auto_reviewer LAYER_VERSION does not match manifest")
 
+    # Roadmap v3 layers (registered under the same discipline).
+    if "context_builder" in layers:
+        from agent.context import builder as _ctx
+        ent = layers["context_builder"]
+        for key, expected in ent["parameters"].items():
+            got = getattr(_ctx, key, None)
+            if got != expected:
+                problems.append(f"context_builder constant {key}: manifest {expected!r} != code {got!r}")
+        if _ctx.BUILDER_VERSION != ent["version"]:
+            problems.append("context_builder BUILDER_VERSION does not match manifest")
+
+    if "investigator_harness" in layers:
+        from agent.harness import investigator as _harness
+        ent = layers["investigator_harness"]
+        for key, expected in ent["parameters"].items():
+            got = getattr(_harness, key, None)
+            if got != expected:
+                problems.append(f"investigator_harness constant {key}: manifest {expected!r} != code {got!r}")
+        if _harness.HARNESS_VERSION != ent["version"]:
+            problems.append("investigator_harness HARNESS_VERSION does not match manifest")
+
+    if "mcp_server" in layers:
+        try:
+            from mcp_server import server as _mcp
+            if _mcp.MCP_SERVER_VERSION != layers["mcp_server"]["version"]:
+                problems.append("mcp_server MCP_SERVER_VERSION does not match manifest")
+        except ImportError:
+            pass  # the MCP SDK is optional for the core pipeline; version check applies when installed
+
     ds = layers["dataset"]
     if dataset_fingerprint() != ds["fingerprint_sha256"]:
         problems.append("dataset changed since DS_V1 freeze (fingerprint mismatch) — bump dataset version and re-baseline scorecards")

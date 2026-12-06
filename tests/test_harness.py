@@ -54,3 +54,31 @@ def test_contradicting_the_decision_is_rejected(tmp_path):
     out = run(GOOD[:-1] + [bad, GOOD[-1]], tmp_path)
     assert any("contradicting the decision" in v for v in out["violations"])
     assert out["status"] == "DONE"
+
+
+def test_tool_exception_fails_the_run_visibly(tmp_path, monkeypatch):
+    from agent.harness import investigator as inv
+    def boom(case):
+        raise RuntimeError("store is on fire")
+    monkeypatch.setitem(inv.TOOLS["scan_data_quality"], "fn", boom)
+    out = run([call("scan_data_quality")], tmp_path)
+    assert out["status"] == "FAILED"
+    rows = (tmp_path / "t.jsonl").read_text()
+    assert "tool_error" in rows and "store is on fire" in rows
+
+
+def test_citation_precision_rules(tmp_path):
+    from agent.harness.investigator import _figure_matches
+    allowed = {0.9835, 88457.91, 8.0}
+    assert _figure_matches(0.98, 2, allowed)        # legitimate rounding of 0.9835
+    assert _figure_matches(0.9835, 4, allowed)      # exact precision
+    assert not _figure_matches(0.99, 2, allowed)    # not a rounding of anything real
+    assert _figure_matches(8, 0, allowed)           # exact count
+    assert not _figure_matches(9, 0, allowed)
+
+
+def test_rag_scores_are_not_citable(tmp_path):
+    # cite only a RAG similarity-style figure that no record contains
+    bad = call("submit_summary", summary="Decision: ESCALATE_L2. Similarity was 0.4306.")
+    out = run(GOOD[:-1] + [bad, GOOD[-1]], tmp_path)
+    assert any("not in the computed record" in v for v in out["violations"])

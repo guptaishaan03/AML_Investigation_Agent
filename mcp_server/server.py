@@ -33,8 +33,22 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
 from mcp.server.mcpserver import MCPServer  # noqa: E402
+from pydantic import BaseModel  # noqa: E402
 
-server = MCPServer("aml-investigation-agent")
+MCP_SERVER_VERSION = "MCP_V2"
+
+INSTRUCTIONS = """This server exposes a governed AML investigation system.
+Doctrine for the calling agent:
+- investigate_case is the only tool that decides, and it decides by running a
+  deterministic policy stack. Your role is to orchestrate and narrate, never
+  to override or restate a different decision.
+- Figures you cite must come from get_case_record or investigate_case output.
+- get_rag_context returns evidence only; it never decides anything.
+- run_auto_review changes state (it records verdicts in the review queue):
+  call it first without confirm to preview, then with confirm=true.
+- Start with list_cases when you do not know which cases exist."""
+
+server = MCPServer("aml-investigation-agent", instructions=INSTRUCTIONS)
 TRACE = ROOT / "evals" / "results" / "mcp-calls.jsonl"
 CASES = ROOT / "evals" / "cases"
 
@@ -49,6 +63,7 @@ def _traced(tool: str, case_id: str, fn) -> Dict[str, Any]:
     TRACE.parent.mkdir(parents=True, exist_ok=True)
     with TRACE.open("a") as fh:
         fh.write(json.dumps({"tool": tool, "case_id": case_id, "ok": ok,
+                             "server_version": MCP_SERVER_VERSION,
                              "latency_s": round(time.time() - t0, 3)}) + "\n")
     if not ok:
         raise RuntimeError(out["error"])
@@ -81,7 +96,31 @@ def _get_engine():
 
 
 @server.tool()
-def investigate_case(case_id: str) -> Dict[str, Any]:
+def list_cases() -> Dict[str, Any]:
+    """List the bench cases this server can work, with their scenarios.
+    Discovery first: a host should never have to guess a case id."""
+    def go():
+        out = []
+        for p in sorted(CASES.glob("*.json")):
+            c = json.loads(p.read_text())
+            out.append({"case_id": c["case_id"],
+                        "scenarios": sorted({a.get("scenario") for a in c.get("alerts", [])})})
+        return {"cases": out, "count": len(out)}
+    return _traced("list_cases", "", go)
+
+
+class InvestigationResult(BaseModel):
+    """The typed result of the deciding tool - hosts can rely on this shape."""
+    case_id: str
+    decision: str
+    engine_decision: str
+    reasons: list
+    floor: Dict[str, Any]
+    explanation: Dict[str, Any]
+
+
+@server.tool()
+def investigate_case(case_id: str) -> InvestigationResult:
     """Run the full measured investigation pipeline on a bench case:
     policy engine, then the calibration floor, then the explanation
     layer - the same composition the bench scores (GT_V1+CAL_V1.2+
@@ -101,9 +140,9 @@ def investigate_case(case_id: str) -> Dict[str, Any]:
                    else getattr(decision, "reasons", None)) or []
         floored, floor_rec = apply_movement_floor(case, raw)
         final, expl = apply_explanation_layer(enriched.get("documents", []), floored)
-        return {"case_id": case_id, "decision": final,
-                "engine_decision": raw, "reasons": reasons,
-                "floor": floor_rec, "explanation": expl}
+        return InvestigationResult(case_id=case_id, decision=final,
+                                   engine_decision=raw, reasons=reasons,
+                                   floor=floor_rec, explanation=expl)
     return _traced("investigate_case", case_id, go)
 
 
@@ -137,14 +176,22 @@ def get_rag_context(case_id: str) -> Dict[str, Any]:
 
 
 @server.tool()
-def run_auto_review() -> Dict[str, Any]:
+def run_auto_review(confirm: bool = False) -> Dict[str, Any]:
     """Run the automated L2 reviewer over the bench review queue.
 
-    Returns how many items were reviewed and the action counts. The
-    reviewer refines tiers of escalate-side items only; it never
+    This tool CHANGES STATE: it records verdicts in the queue. Call
+    it first with confirm=false (the default) to preview how many
+    items are pending; call again with confirm=true to actually run.
+    The reviewer refines tiers of escalate-side items only; it never
     touches a dismissal and never counts asserted documents.
     """
     def go():
+        from agent.review.review_queue import list_pending
+        bench_db = ROOT / "evals" / "results" / "review_queue.db"
+        pending = list_pending(db_path=bench_db)
+        if not confirm:
+            return {"preview": True, "pending_items": len(pending),
+                    "instruction": "Call again with confirm=true to record verdicts."}
         from agent.reviewer.auto_reviewer import run_auto_reviews
         from collections import Counter
         verdicts = run_auto_reviews()

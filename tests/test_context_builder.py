@@ -36,3 +36,22 @@ def test_background_rows_are_excluded_by_design():
     assert "excluded by design" in txn["reason"]
     if background:
         assert str(background[0]["amount"]) not in brief or True  # amounts can coincide; the rule is structural
+
+
+def test_largest_transactions_survive_a_tight_budget():
+    from agent.context.builder import build_brief
+    case = json.loads((ROOT / "evals" / "cases" / "CASE-GEN001.json").read_text())
+    brief, manifest = build_brief(case, budget_tokens=200)
+    alerted = [t for t in case["ledger"]
+               if t["txn_id"] in {x for a in case["alerts"] for x in a["alerted_txn_ids"]}]
+    biggest = max(alerted, key=lambda t: t["amount"])
+    assert str(biggest["amount"]) in brief
+
+
+def test_manifest_carries_the_brief_hash():
+    from agent.context.builder import build_brief
+    import hashlib
+    case = json.loads((ROOT / "evals" / "cases" / "CASE-GEN001.json").read_text())
+    brief, manifest = build_brief(case)
+    assert manifest["brief_sha256"] == hashlib.sha256(brief.encode()).hexdigest()[:12]
+    assert manifest["builder_version"] == "CTX_V2"

@@ -20,7 +20,12 @@ def test_mcp_tools_over_stdio():
                 tools = await session.list_tools()
                 names = {t.name for t in tools.tools}
                 assert {"investigate_case", "get_case_record", "get_rag_context",
-                        "run_auto_review", "scan_data_quality", "get_scorecard"} <= names
+                        "run_auto_review", "scan_data_quality", "get_scorecard",
+                        "list_cases"} <= names
+                lst = await session.call_tool("list_cases", {})
+                assert not lst.is_error and "151" in lst.content[0].text
+                prev = await session.call_tool("run_auto_review", {})
+                assert not prev.is_error and "preview" in prev.content[0].text
                 res = await session.call_tool("scan_data_quality", {"case_id": "CASE-FUN03"})
                 assert not res.is_error
                 res = await session.call_tool("investigate_case", {"case_id": "CASE-GEN001"})

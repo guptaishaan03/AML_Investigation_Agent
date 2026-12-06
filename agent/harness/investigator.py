@@ -29,19 +29,23 @@ import json
 import re
 import time
 from pathlib import Path
-from typing import Any, Callable, Dict, List, Optional
+from typing import Any, Callable, Dict, List, Optional, Tuple
 
 from .tools import TOOLS
 
 ROOT = Path(__file__).resolve().parents[2]
 DEFAULT_TRACE = ROOT / "evals" / "results" / "harness-trace.jsonl"
 
+HARNESS_VERSION = "HARNESS_V2"
 STEP_ORDER = ["scan_data_quality", "get_case_record", "investigate",
               "get_rag_context", "submit_summary"]
 DECISIONS = ["CLOSE_NO_ACTION", "L1_REVIEW", "ESCALATE_L2", "SAR_REVIEW_L2"]
 MAX_VIOLATIONS = 4
 MAX_FIXES = 2
 MAX_TURNS = 14
+# Only these tools produce citable facts. RAG similarity scores are
+# retrieval internals, not case facts, and never enter the allowed set.
+CITABLE_TOOLS = {"get_case_record", "investigate"}
 
 SYSTEM = """You are an AML investigator working one case through tools, in this exact order:
 1. scan_data_quality - know the data's state.
@@ -67,12 +71,11 @@ def tool_specs() -> List[Dict[str, Any]]:
 
 
 def _figures_in(obj: Any) -> set:
-    """All material numbers in a result object, as rounded strings."""
+    """All material numbers in a citable result object, as floats."""
     out = set()
     def walk(o):
         if isinstance(o, (int, float)) and not isinstance(o, bool):
-            out.add(f"{float(o):.2f}")
-            out.add(str(int(o)) if float(o) == int(o) else f"{float(o):.2f}")
+            out.add(float(o))
         elif isinstance(o, dict):
             for v in o.values():
                 walk(v)
@@ -83,16 +86,33 @@ def _figures_in(obj: Any) -> set:
     return out
 
 
-def _figures_cited(text: str) -> List[str]:
-    """Material figures in prose: $-marked, decimal, or >= 100 numbers."""
+def _figures_cited(text: str) -> List[Tuple[float, int]]:
+    """Material figures in prose, as (value, decimals cited).
+
+    Full numbers are extracted - never a prefix of a longer number -
+    and the cited precision travels with the value, because the check
+    compares at the precision the author chose: citing 0.98 for a
+    record figure of 0.9835 is legitimate rounding; extracting 0.98
+    from the text "0.9835" and calling it a citation is not.
+    """
     found = []
-    for m in re.finditer(r"\$?\s?(\d{1,3}(?:,\d{3})+(?:\.\d+)?|\d+\.\d{2}|\d{3,})", text):
+    for m in re.finditer(r"\$?\s?(\d{1,3}(?:,\d{3})+(?:\.\d+)?|\d+\.\d+|\d{3,})", text):
         raw = m.group(1).replace(",", "")
         try:
-            found.append(f"{float(raw):.2f}")
+            decimals = len(raw.split(".")[1]) if "." in raw else 0
+            found.append((float(raw), decimals))
         except ValueError:
             pass
     return found
+
+
+def _figure_matches(value: float, decimals: int, allowed: set) -> bool:
+    """A citation matches when some record figure rounds to it at the
+    cited precision. Integer citations must match an integer-valued
+    record figure exactly (counts are exact, not roundable)."""
+    if decimals == 0:
+        return any(a == value for a in allowed)
+    return any(round(a, decimals) == value for a in allowed)
 
 
 class Harness:
@@ -108,12 +128,15 @@ class Harness:
         self.done = False
         self.failed = False
         self.summary: Optional[str] = None
+        self.tool_latency_s = 0.0
+        self.turns_used = 0
 
     # -- trace ------------------------------------------------------
     def _log(self, row: Dict[str, Any]) -> None:
         self.trace_path.parent.mkdir(parents=True, exist_ok=True)
         with self.trace_path.open("a") as fh:
-            fh.write(json.dumps({"case_id": self.case_id, **row}) + "\n")
+            fh.write(json.dumps({"case_id": self.case_id,
+                                 "harness_version": HARNESS_VERSION, **row}) + "\n")
 
     # -- enforcement ------------------------------------------------
     def _violate(self, kind: str, detail: str) -> Dict[str, Any]:
@@ -133,10 +156,22 @@ class Harness:
         if name == "submit_summary":
             result = self._check_summary(arguments.get("summary", ""))
         else:
-            result = TOOLS[name]["fn"](self.case)
-            self.allowed_figures |= _figures_in(result)
+            try:
+                result = TOOLS[name]["fn"](self.case)
+            except Exception as e:
+                # A harness that dies with its tool is not a harness:
+                # log the failure, end the run FAILED, visibly.
+                self.tool_latency_s += round(time.time() - t0, 3)
+                self._log({"event": "tool_error", "tool": name,
+                           "error": f"{type(e).__name__}: {e}",
+                           "harness_version": HARNESS_VERSION})
+                self.failed = True
+                return {"error": f"tool {name} failed: {type(e).__name__}: {e}"}
+            if name in CITABLE_TOOLS:
+                self.allowed_figures |= _figures_in(result)
             if name == "investigate":
                 self.decision = result.get("decision")
+        self.tool_latency_s += round(time.time() - t0, 3)
         self._log({"event": "tool_call", "tool": name,
                    "latency_s": round(time.time() - t0, 3),
                    "result_sha256": hashlib.sha256(
@@ -160,9 +195,9 @@ class Harness:
         for other in DECISIONS:
             if other != self.decision and other in summary:
                 problems.append(f"summary states {other}, contradicting the decision {self.decision}")
-        for fig in _figures_cited(summary):
-            if fig not in self.allowed_figures:
-                problems.append(f"figure {fig} is not in the computed record")
+        for value, decimals in _figures_cited(summary):
+            if not _figure_matches(value, decimals, self.allowed_figures):
+                problems.append(f"figure {value} is not in the computed record")
         if problems:
             self.fixes += 1
             for p in problems:
@@ -197,6 +232,7 @@ def run_investigation(case: Dict[str, Any],
     for _ in range(MAX_TURNS):
         if h.done or h.failed:
             break
+        h.turns_used += 1
         reply = transport(messages, specs)
         calls = reply.get("tool_calls") or []
         if not calls:
@@ -209,8 +245,15 @@ def run_investigation(case: Dict[str, Any],
             messages.append({"role": "user",
                              "content": f"Tool {call['name']} returned: "
                                         f"{json.dumps(result, default=str)[:3000]}"})
+    from collections import Counter
     outcome = {"case_id": h.case_id, "status": "DONE" if h.done else "FAILED",
                "decision": h.decision, "summary": h.summary,
-               "violations": h.violations, "fixes_used": h.fixes}
+               "violations": h.violations, "fixes_used": h.fixes,
+               "accounting": {
+                   "turns_used": h.turns_used,
+                   "tool_latency_s_total": round(h.tool_latency_s, 3),
+                   "violations_by_kind": dict(Counter(
+                       v.split(":", 1)[0] for v in h.violations)),
+                   "citable_figures_available": len(h.allowed_figures)}}
     h._log({"event": "run_end", **outcome})
     return outcome
