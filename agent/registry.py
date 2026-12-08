@@ -104,6 +104,11 @@ def verify_drift() -> List[str]:
         except ImportError:
             pass  # the MCP SDK is optional for the core pipeline; version check applies when installed
 
+    if "detection" in layers:
+        from agent.detection import detector as _det
+        if _det.DETECTOR_VERSION != layers["detection"]["version"]:
+            problems.append("detection DETECTOR_VERSION does not match manifest")
+
     ds = layers["dataset"]
     if dataset_fingerprint() != ds["fingerprint_sha256"]:
         problems.append("dataset changed since DS_V1 freeze (fingerprint mismatch) — bump dataset version and re-baseline scorecards")

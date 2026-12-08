@@ -93,6 +93,11 @@
       "module": "mcp_server/server.py",
       "version": "MCP_V2",
       "parameters": {}
+    },
+    "detection": {
+      "version": "DETECT_V1",
+      "role": "finds the patterns in a raw ledger; proposes alerts, never decides",
+      "module": "agent/detection/detector.py"
     }
   },
   "manifest_version": 1,

@@ -214,6 +214,21 @@ def scan_data_quality(case_id: str) -> Dict[str, Any]:
 
 
 @server.tool()
+def detect_alerts(case_id: str) -> Dict[str, Any]:
+    """Run the detection layer over a case's raw ledger: the patterns
+    the system finds itself, with no alerts handed to it. Detection
+    proposes alerts; the policy still decides (use investigate_case
+    on the case for the alert-fed path)."""
+    def go():
+        from agent.detection.detector import detect
+        found = detect(_load_case(case_id))
+        return {"case_id": case_id, "detected": len(found),
+                "alerts": [{"scenario": a["scenario"], "rule_text": a["rule_text"],
+                            "alerted_txn_ids": a["alerted_txn_ids"]} for a in found]}
+    return _traced("detect_alerts", case_id, go)
+
+
+@server.tool()
 def get_scorecard() -> Dict[str, Any]:
     """The current measured scorecard for the whole system (pipeline
     string, right-call, reviewer and RAG numbers as last measured)."""
