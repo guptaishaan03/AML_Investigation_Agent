@@ -28,3 +28,26 @@ def test_mule_shape_fires():
     led.append(_t("o", "debit", 8600.0, "CRYPTO EXCHANGE ONRAMP"))
     case = {"customer": {}, "ledger": led}
     assert any(a["scenario"] == "money_mule" for a in detect(case))
+
+
+def test_detection_is_replay_safe_and_leak_free():
+    import copy
+    led = [_t(f"i{i}", "credit", 1800.0, f"PAYER {i}") for i in range(5)]
+    led.append(_t("o", "debit", 8600.0, "CRYPTO EXCHANGE ONRAMP"))
+    case = {"customer": {}, "ledger": led,
+            "expected": {"decision": "CLOSE_NO_ACTION"}, "documents": [{"type": "contract"}]}
+    base = detect(case)
+    replayed = copy.deepcopy(case)
+    replayed["ledger"] = led + copy.deepcopy(led)  # the same feed, delivered twice
+    assert detect(replayed) == base
+    mutated = copy.deepcopy(case)
+    mutated["expected"] = {"decision": "SAR_REVIEW_L2"}
+    mutated["documents"] = []
+    assert detect(mutated) == base  # outcomes and documents are never read
+
+
+def test_detection_fails_fast_on_corrupt_input():
+    import pytest
+    led = [_t("x", "credit", 100.0, "A"), _t("x", "credit", 999.0, "B")]
+    with pytest.raises(ValueError):
+        detect({"customer": {}, "ledger": led})

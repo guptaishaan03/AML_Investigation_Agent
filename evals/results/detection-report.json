@@ -1,0 +1,2215 @@
+{
+ "recall": {
+  "pass_through": {
+   "n": 18,
+   "hit": 5
+  },
+  "structuring": {
+   "n": 22,
+   "hit": 20
+  },
+  "funnel_account": {
+   "n": 17,
+   "hit": 15
+  },
+  "profile_inconsistent_burst": {
+   "n": 10,
+   "hit": 5
+  },
+  "high_risk_geography": {
+   "n": 16,
+   "hit": 11
+  },
+  "round_tripping": {
+   "n": 4,
+   "hit": 4
+  },
+  "dormant_reactivation": {
+   "n": 4,
+   "hit": 0
+  },
+  "large_wire": {
+   "n": 7,
+   "hit": 2
+  },
+  "senior_exploitation": {
+   "n": 1,
+   "hit": 1
+  },
+  "mirror_trading": {
+   "n": 4,
+   "hit": 3
+  },
+  "shell_layering": {
+   "n": 4,
+   "hit": 4
+  },
+  "trade_invoice_manipulation": {
+   "n": 4,
+   "hit": 1
+  },
+  "money_mule": {
+   "n": 4,
+   "hit": 3
+  },
+  "casino_redemption": {
+   "n": 4,
+   "hit": 4
+  },
+  "real_estate_placement": {
+   "n": 4,
+   "hit": 4
+  },
+  "cuckoo_smurfing": {
+   "n": 4,
+   "hit": 3
+  },
+  "loan_back": {
+   "n": 4,
+   "hit": 2
+  },
+  "hawala_settlement": {
+   "n": 4,
+   "hit": 3
+  },
+  "crypto_mixer": {
+   "n": 4,
+   "hit": 4
+  },
+  "overpayment_refund": {
+   "n": 4,
+   "hit": 2
+  },
+  "check_kiting": {
+   "n": 4,
+   "hit": 2
+  },
+  "instrument_structuring": {
+   "n": 4,
+   "hit": 3
+  },
+  "loan_proceeds_dissipation": {
+   "n": 4,
+   "hit": 3
+  },
+  "transshipment_intermediary": {
+   "n": 4,
+   "hit": 3
+  }
+ },
+ "benign_fires": 41,
+ "benign_n": 47,
+ "e2e_right": 142,
+ "n": 151,
+ "per_case": [
+  {
+   "case_id": "CASE-AMB04",
+   "expected": "CLOSE_NO_ACTION",
+   "e2e_decision": "CLOSE_NO_ACTION",
+   "ok": true,
+   "planted": [
+    "pass_through"
+   ],
+   "found": [
+    "pass_through",
+    "trade_invoice_manipulation"
+   ]
+  },
+  {
+   "case_id": "CASE-BEN02",
+   "expected": "CLOSE_NO_ACTION",
+   "e2e_decision": "CLOSE_NO_ACTION",
+   "ok": true,
+   "planted": [
+    "structuring"
+   ],
+   "found": [
+    "high_risk_geography",
+    "structuring"
+   ]
+  },
+  {
+   "case_id": "CASE-FUN03",
+   "expected": "ESCALATE_L2",
+   "e2e_decision": "ESCALATE_L2",
+   "ok": true,
+   "planted": [
+    "funnel_account"
+   ],
+   "found": [
+    "funnel_account",
+    "money_mule",
+    "overpayment_refund",
+    "profile_inconsistent_burst"
+   ]
+  },
+  {
+   "case_id": "CASE-GEN001",
+   "expected": "SAR_REVIEW_L2",
+   "e2e_decision": "SAR_REVIEW_L2",
+   "ok": true,
+   "planted": [
+    "structuring"
+   ],
+   "found": [
+    "high_risk_geography",
+    "overpayment_refund",
+    "pass_through",
+    "profile_inconsistent_burst",
+    "structuring"
+   ]
+  },
+  {
+   "case_id": "CASE-GEN002",
+   "expected": "ESCALATE_L2",
+   "e2e_decision": "ESCALATE_L2",
+   "ok": true,
+   "planted": [
+    "structuring"
+   ],
+   "found": [
+    "high_risk_geography",
+    "overpayment_refund",
+    "pass_through",
+    "profile_inconsistent_burst",
+    "structuring"
+   ]
+  },
+  {
+   "case_id": "CASE-GEN003",
+   "expected": "ESCALATE_L2",
+   "e2e_decision": "ESCALATE_L2",
+   "ok": true,
+   "planted": [
+    "structuring"
+   ],
+   "found": [
+    "high_risk_geography",
+    "overpayment_refund",
+    "pass_through",
+    "profile_inconsistent_burst",
+    "structuring"
+   ]
+  },
+  {
+   "case_id": "CASE-GEN004",
+   "expected": "SAR_REVIEW_L2",
+   "e2e_decision": "SAR_REVIEW_L2",
+   "ok": true,
+   "planted": [
+    "structuring"
+   ],
+   "found": [
+    "high_risk_geography",
+    "overpayment_refund",
+    "pass_through",
+    "profile_inconsistent_burst",
+    "structuring"
+   ]
+  },
+  {
+   "case_id": "CASE-GEN005",
+   "expected": "ESCALATE_L2",
+   "e2e_decision": "ESCALATE_L2",
+   "ok": true,
+   "planted": [
+    "structuring"
+   ],
+   "found": [
+    "high_risk_geography",
+    "overpayment_refund",
+    "pass_through",
+    "profile_inconsistent_burst",
+    "structuring"
+   ]
+  },
+  {
+   "case_id": "CASE-GEN006",
+   "expected": "ESCALATE_L2",
+   "e2e_decision": "ESCALATE_L2",
+   "ok": true,
+   "planted": [
+    "structuring"
+   ],
+   "found": [
+    "high_risk_geography",
+    "overpayment_refund",
+    "pass_through",
+    "profile_inconsistent_burst",
+    "structuring"
+   ]
+  },
+  {
+   "case_id": "CASE-GEN007",
+   "expected": "ESCALATE_L2",
+   "e2e_decision": "ESCALATE_L2",
+   "ok": true,
+   "planted": [
+    "funnel_account"
+   ],
+   "found": [
+    "funnel_account",
+    "money_mule",
+    "overpayment_refund",
+    "profile_inconsistent_burst"
+   ]
+  },
+  {
+   "case_id": "CASE-GEN008",
+   "expected": "ESCALATE_L2",
+   "e2e_decision": "ESCALATE_L2",
+   "ok": true,
+   "planted": [
+    "funnel_account"
+   ],
+   "found": [
+    "funnel_account",
+    "money_mule",
+    "overpayment_refund",
+    "profile_inconsistent_burst"
+   ]
+  },
+  {
+   "case_id": "CASE-GEN009",
+   "expected": "ESCALATE_L2",
+   "e2e_decision": "ESCALATE_L2",
+   "ok": true,
+   "planted": [
+    "funnel_account"
+   ],
+   "found": [
+    "money_mule",
+    "overpayment_refund",
+    "pass_through"
+   ]
+  },
+  {
+   "case_id": "CASE-GEN010",
+   "expected": "ESCALATE_L2",
+   "e2e_decision": "ESCALATE_L2",
+   "ok": true,
+   "planted": [
+    "funnel_account"
+   ],
+   "found": [
+    "funnel_account",
+    "money_mule",
+    "overpayment_refund",
+    "profile_inconsistent_burst"
+   ]
+  },
+  {
+   "case_id": "CASE-GEN011",
+   "expected": "ESCALATE_L2",
+   "e2e_decision": "ESCALATE_L2",
+   "ok": true,
+   "planted": [
+    "funnel_account"
+   ],
+   "found": [
+    "funnel_account",
+    "money_mule",
+    "overpayment_refund",
+    "profile_inconsistent_burst"
+   ]
+  },
+  {
+   "case_id": "CASE-GEN012",
+   "expected": "ESCALATE_L2",
+   "e2e_decision": "ESCALATE_L2",
+   "ok": true,
+   "planted": [
+    "funnel_account"
+   ],
+   "found": [
+    "money_mule",
+    "overpayment_refund",
+    "pass_through"
+   ]
+  },
+  {
+   "case_id": "CASE-GEN013",
+   "expected": "ESCALATE_L2",
+   "e2e_decision": "ESCALATE_L2",
+   "ok": true,
+   "planted": [
+    "pass_through"
+   ],
+   "found": [
+    "overpayment_refund",
+    "profile_inconsistent_burst",
+    "shell_layering"
+   ]
+  },
+  {
+   "case_id": "CASE-GEN014",
+   "expected": "ESCALATE_L2",
+   "e2e_decision": "ESCALATE_L2",
+   "ok": true,
+   "planted": [
+    "pass_through"
+   ],
+   "found": [
+    "overpayment_refund",
+    "profile_inconsistent_burst",
+    "shell_layering"
+   ]
+  },
+  {
+   "case_id": "CASE-GEN015",
+   "expected": "ESCALATE_L2",
+   "e2e_decision": "ESCALATE_L2",
+   "ok": true,
+   "planted": [
+    "pass_through"
+   ],
+   "found": [
+    "overpayment_refund",
+    "profile_inconsistent_burst",
+    "shell_layering"
+   ]
+  },
+  {
+   "case_id": "CASE-GEN016",
+   "expected": "ESCALATE_L2",
+   "e2e_decision": "ESCALATE_L2",
+   "ok": true,
+   "planted": [
+    "pass_through"
+   ],
+   "found": [
+    "overpayment_refund",
+    "profile_inconsistent_burst",
+    "shell_layering"
+   ]
+  },
+  {
+   "case_id": "CASE-GEN017",
+   "expected": "ESCALATE_L2",
+   "e2e_decision": "ESCALATE_L2",
+   "ok": true,
+   "planted": [
+    "pass_through"
+   ],
+   "found": [
+    "overpayment_refund",
+    "profile_inconsistent_burst",
+    "shell_layering"
+   ]
+  },
+  {
+   "case_id": "CASE-GEN018",
+   "expected": "ESCALATE_L2",
+   "e2e_decision": "ESCALATE_L2",
+   "ok": true,
+   "planted": [
+    "profile_inconsistent_burst"
+   ],
+   "found": [
+    "overpayment_refund",
+    "profile_inconsistent_burst"
+   ]
+  },
+  {
+   "case_id": "CASE-GEN019",
+   "expected": "ESCALATE_L2",
+   "e2e_decision": "ESCALATE_L2",
+   "ok": true,
+   "planted": [
+    "profile_inconsistent_burst"
+   ],
+   "found": [
+    "overpayment_refund",
+    "pass_through",
+    "profile_inconsistent_burst"
+   ]
+  },
+  {
+   "case_id": "CASE-GEN020",
+   "expected": "ESCALATE_L2",
+   "e2e_decision": "ESCALATE_L2",
+   "ok": true,
+   "planted": [
+    "profile_inconsistent_burst"
+   ],
+   "found": [
+    "overpayment_refund",
+    "profile_inconsistent_burst"
+   ]
+  },
+  {
+   "case_id": "CASE-GEN021",
+   "expected": "ESCALATE_L2",
+   "e2e_decision": "ESCALATE_L2",
+   "ok": true,
+   "planted": [
+    "profile_inconsistent_burst"
+   ],
+   "found": [
+    "overpayment_refund",
+    "pass_through",
+    "profile_inconsistent_burst"
+   ]
+  },
+  {
+   "case_id": "CASE-GEN022",
+   "expected": "ESCALATE_L2",
+   "e2e_decision": "ESCALATE_L2",
+   "ok": true,
+   "planted": [
+    "profile_inconsistent_burst"
+   ],
+   "found": [
+    "overpayment_refund",
+    "profile_inconsistent_burst"
+   ]
+  },
+  {
+   "case_id": "CASE-GEN023",
+   "expected": "SAR_REVIEW_L2",
+   "e2e_decision": "ESCALATE_L2",
+   "ok": false,
+   "planted": [
+    "high_risk_geography"
+   ],
+   "found": [
+    "high_risk_geography",
+    "pass_through",
+    "structuring"
+   ]
+  },
+  {
+   "case_id": "CASE-GEN024",
+   "expected": "SAR_REVIEW_L2",
+   "e2e_decision": "ESCALATE_L2",
+   "ok": false,
+   "planted": [
+    "high_risk_geography"
+   ],
+   "found": [
+    "high_risk_geography",
+    "pass_through"
+   ]
+  },
+  {
+   "case_id": "CASE-GEN025",
+   "expected": "ESCALATE_L2",
+   "e2e_decision": "ESCALATE_L2",
+   "ok": true,
+   "planted": [
+    "high_risk_geography"
+   ],
+   "found": [
+    "high_risk_geography",
+    "pass_through",
+    "structuring"
+   ]
+  },
+  {
+   "case_id": "CASE-GEN026",
+   "expected": "SAR_REVIEW_L2",
+   "e2e_decision": "ESCALATE_L2",
+   "ok": false,
+   "planted": [
+    "high_risk_geography"
+   ],
+   "found": [
+    "high_risk_geography",
+    "overpayment_refund",
+    "pass_through"
+   ]
+  },
+  {
+   "case_id": "CASE-GEN027",
+   "expected": "SAR_REVIEW_L2",
+   "e2e_decision": "ESCALATE_L2",
+   "ok": false,
+   "planted": [
+    "high_risk_geography"
+   ],
+   "found": [
+    "high_risk_geography",
+    "pass_through"
+   ]
+  },
+  {
+   "case_id": "CASE-GEN028",
+   "expected": "ESCALATE_L2",
+   "e2e_decision": "ESCALATE_L2",
+   "ok": true,
+   "planted": [
+    "round_tripping"
+   ],
+   "found": [
+    "pass_through",
+    "profile_inconsistent_burst",
+    "round_tripping"
+   ]
+  },
+  {
+   "case_id": "CASE-GEN029",
+   "expected": "ESCALATE_L2",
+   "e2e_decision": "ESCALATE_L2",
+   "ok": true,
+   "planted": [
+    "round_tripping"
+   ],
+   "found": [
+    "pass_through",
+    "profile_inconsistent_burst",
+    "round_tripping"
+   ]
+  },
+  {
+   "case_id": "CASE-GEN030",
+   "expected": "ESCALATE_L2",
+   "e2e_decision": "ESCALATE_L2",
+   "ok": true,
+   "planted": [
+    "round_tripping"
+   ],
+   "found": [
+    "pass_through",
+    "profile_inconsistent_burst",
+    "round_tripping"
+   ]
+  },
+  {
+   "case_id": "CASE-GEN031",
+   "expected": "ESCALATE_L2",
+   "e2e_decision": "ESCALATE_L2",
+   "ok": true,
+   "planted": [
+    "round_tripping"
+   ],
+   "found": [
+    "pass_through",
+    "profile_inconsistent_burst",
+    "round_tripping"
+   ]
+  },
+  {
+   "case_id": "CASE-GEN032",
+   "expected": "ESCALATE_L2",
+   "e2e_decision": "ESCALATE_L2",
+   "ok": true,
+   "planted": [
+    "dormant_reactivation"
+   ],
+   "found": [
+    "overpayment_refund",
+    "pass_through",
+    "profile_inconsistent_burst"
+   ]
+  },
+  {
+   "case_id": "CASE-GEN033",
+   "expected": "ESCALATE_L2",
+   "e2e_decision": "ESCALATE_L2",
+   "ok": true,
+   "planted": [
+    "dormant_reactivation"
+   ],
+   "found": [
+    "overpayment_refund",
+    "pass_through",
+    "profile_inconsistent_burst"
+   ]
+  },
+  {
+   "case_id": "CASE-GEN034",
+   "expected": "ESCALATE_L2",
+   "e2e_decision": "ESCALATE_L2",
+   "ok": true,
+   "planted": [
+    "dormant_reactivation"
+   ],
+   "found": [
+    "overpayment_refund",
+    "pass_through",
+    "profile_inconsistent_burst"
+   ]
+  },
+  {
+   "case_id": "CASE-GEN035",
+   "expected": "ESCALATE_L2",
+   "e2e_decision": "ESCALATE_L2",
+   "ok": true,
+   "planted": [
+    "dormant_reactivation"
+   ],
+   "found": [
+    "overpayment_refund",
+    "pass_through",
+    "profile_inconsistent_burst"
+   ]
+  },
+  {
+   "case_id": "CASE-GEN036",
+   "expected": "CLOSE_NO_ACTION",
+   "e2e_decision": "CLOSE_NO_ACTION",
+   "ok": true,
+   "planted": [
+    "structuring"
+   ],
+   "found": [
+    "high_risk_geography",
+    "structuring"
+   ]
+  },
+  {
+   "case_id": "CASE-GEN037",
+   "expected": "CLOSE_NO_ACTION",
+   "e2e_decision": "CLOSE_NO_ACTION",
+   "ok": true,
+   "planted": [
+    "structuring"
+   ],
+   "found": [
+    "high_risk_geography",
+    "overpayment_refund",
+    "structuring"
+   ]
+  },
+  {
+   "case_id": "CASE-GEN038",
+   "expected": "CLOSE_NO_ACTION",
+   "e2e_decision": "CLOSE_NO_ACTION",
+   "ok": true,
+   "planted": [
+    "structuring"
+   ],
+   "found": [
+    "high_risk_geography",
+    "structuring"
+   ]
+  },
+  {
+   "case_id": "CASE-GEN039",
+   "expected": "CLOSE_NO_ACTION",
+   "e2e_decision": "CLOSE_NO_ACTION",
+   "ok": true,
+   "planted": [
+    "structuring"
+   ],
+   "found": [
+    "high_risk_geography",
+    "structuring"
+   ]
+  },
+  {
+   "case_id": "CASE-GEN040",
+   "expected": "CLOSE_NO_ACTION",
+   "e2e_decision": "CLOSE_NO_ACTION",
+   "ok": true,
+   "planted": [
+    "structuring"
+   ],
+   "found": [
+    "high_risk_geography",
+    "structuring"
+   ]
+  },
+  {
+   "case_id": "CASE-GEN041",
+   "expected": "CLOSE_NO_ACTION",
+   "e2e_decision": "CLOSE_NO_ACTION",
+   "ok": true,
+   "planted": [
+    "structuring"
+   ],
+   "found": [
+    "high_risk_geography",
+    "structuring"
+   ]
+  },
+  {
+   "case_id": "CASE-GEN042",
+   "expected": "CLOSE_NO_ACTION",
+   "e2e_decision": "CLOSE_NO_ACTION",
+   "ok": true,
+   "planted": [
+    "pass_through"
+   ],
+   "found": [
+    "overpayment_refund"
+   ]
+  },
+  {
+   "case_id": "CASE-GEN043",
+   "expected": "CLOSE_NO_ACTION",
+   "e2e_decision": "CLOSE_NO_ACTION",
+   "ok": true,
+   "planted": [
+    "pass_through"
+   ],
+   "found": [
+    "overpayment_refund"
+   ]
+  },
+  {
+   "case_id": "CASE-GEN044",
+   "expected": "CLOSE_NO_ACTION",
+   "e2e_decision": "CLOSE_NO_ACTION",
+   "ok": true,
+   "planted": [
+    "pass_through"
+   ],
+   "found": [
+    "overpayment_refund"
+   ]
+  },
+  {
+   "case_id": "CASE-GEN045",
+   "expected": "CLOSE_NO_ACTION",
+   "e2e_decision": "CLOSE_NO_ACTION",
+   "ok": true,
+   "planted": [
+    "pass_through"
+   ],
+   "found": [
+    "overpayment_refund"
+   ]
+  },
+  {
+   "case_id": "CASE-GEN046",
+   "expected": "CLOSE_NO_ACTION",
+   "e2e_decision": "CLOSE_NO_ACTION",
+   "ok": true,
+   "planted": [
+    "pass_through"
+   ],
+   "found": [
+    "overpayment_refund"
+   ]
+  },
+  {
+   "case_id": "CASE-GEN047",
+   "expected": "CLOSE_NO_ACTION",
+   "e2e_decision": "CLOSE_NO_ACTION",
+   "ok": true,
+   "planted": [
+    "pass_through"
+   ],
+   "found": [
+    "overpayment_refund"
+   ]
+  },
+  {
+   "case_id": "CASE-GEN048",
+   "expected": "CLOSE_NO_ACTION",
+   "e2e_decision": "CLOSE_NO_ACTION",
+   "ok": true,
+   "planted": [
+    "large_wire"
+   ],
+   "found": [
+    "profile_inconsistent_burst",
+    "real_estate_placement",
+    "round_tripping"
+   ]
+  },
+  {
+   "case_id": "CASE-GEN049",
+   "expected": "CLOSE_NO_ACTION",
+   "e2e_decision": "CLOSE_NO_ACTION",
+   "ok": true,
+   "planted": [
+    "large_wire"
+   ],
+   "found": [
+    "profile_inconsistent_burst",
+    "real_estate_placement",
+    "round_tripping"
+   ]
+  },
+  {
+   "case_id": "CASE-GEN050",
+   "expected": "CLOSE_NO_ACTION",
+   "e2e_decision": "CLOSE_NO_ACTION",
+   "ok": true,
+   "planted": [
+    "large_wire"
+   ],
+   "found": [
+    "profile_inconsistent_burst",
+    "real_estate_placement",
+    "round_tripping"
+   ]
+  },
+  {
+   "case_id": "CASE-GEN051",
+   "expected": "CLOSE_NO_ACTION",
+   "e2e_decision": "CLOSE_NO_ACTION",
+   "ok": true,
+   "planted": [
+    "large_wire"
+   ],
+   "found": [
+    "profile_inconsistent_burst",
+    "real_estate_placement",
+    "round_tripping"
+   ]
+  },
+  {
+   "case_id": "CASE-GEN052",
+   "expected": "CLOSE_NO_ACTION",
+   "e2e_decision": "CLOSE_NO_ACTION",
+   "ok": true,
+   "planted": [
+    "large_wire"
+   ],
+   "found": [
+    "profile_inconsistent_burst",
+    "real_estate_placement",
+    "round_tripping"
+   ]
+  },
+  {
+   "case_id": "CASE-GEN053",
+   "expected": "CLOSE_NO_ACTION",
+   "e2e_decision": "CLOSE_NO_ACTION",
+   "ok": true,
+   "planted": [
+    "high_risk_geography"
+   ],
+   "found": []
+  },
+  {
+   "case_id": "CASE-GEN054",
+   "expected": "CLOSE_NO_ACTION",
+   "e2e_decision": "CLOSE_NO_ACTION",
+   "ok": true,
+   "planted": [
+    "high_risk_geography"
+   ],
+   "found": []
+  },
+  {
+   "case_id": "CASE-GEN055",
+   "expected": "CLOSE_NO_ACTION",
+   "e2e_decision": "CLOSE_NO_ACTION",
+   "ok": true,
+   "planted": [
+    "high_risk_geography"
+   ],
+   "found": [
+    "overpayment_refund"
+   ]
+  },
+  {
+   "case_id": "CASE-GEN056",
+   "expected": "CLOSE_NO_ACTION",
+   "e2e_decision": "CLOSE_NO_ACTION",
+   "ok": true,
+   "planted": [
+    "high_risk_geography"
+   ],
+   "found": []
+  },
+  {
+   "case_id": "CASE-GEN057",
+   "expected": "CLOSE_NO_ACTION",
+   "e2e_decision": "CLOSE_NO_ACTION",
+   "ok": true,
+   "planted": [
+    "high_risk_geography"
+   ],
+   "found": []
+  },
+  {
+   "case_id": "CASE-GEN058",
+   "expected": "CLOSE_NO_ACTION",
+   "e2e_decision": "CLOSE_NO_ACTION",
+   "ok": true,
+   "planted": [
+    "profile_inconsistent_burst"
+   ],
+   "found": [
+    "pass_through"
+   ]
+  },
+  {
+   "case_id": "CASE-GEN059",
+   "expected": "CLOSE_NO_ACTION",
+   "e2e_decision": "CLOSE_NO_ACTION",
+   "ok": true,
+   "planted": [
+    "profile_inconsistent_burst"
+   ],
+   "found": [
+    "overpayment_refund",
+    "pass_through"
+   ]
+  },
+  {
+   "case_id": "CASE-GEN060",
+   "expected": "CLOSE_NO_ACTION",
+   "e2e_decision": "CLOSE_NO_ACTION",
+   "ok": true,
+   "planted": [
+    "profile_inconsistent_burst"
+   ],
+   "found": [
+    "pass_through"
+   ]
+  },
+  {
+   "case_id": "CASE-GEN061",
+   "expected": "CLOSE_NO_ACTION",
+   "e2e_decision": "CLOSE_NO_ACTION",
+   "ok": true,
+   "planted": [
+    "profile_inconsistent_burst"
+   ],
+   "found": [
+    "pass_through"
+   ]
+  },
+  {
+   "case_id": "CASE-GEN062",
+   "expected": "CLOSE_NO_ACTION",
+   "e2e_decision": "CLOSE_NO_ACTION",
+   "ok": true,
+   "planted": [
+    "profile_inconsistent_burst"
+   ],
+   "found": [
+    "overpayment_refund",
+    "pass_through"
+   ]
+  },
+  {
+   "case_id": "CASE-HRD05",
+   "expected": "SAR_REVIEW_L2",
+   "e2e_decision": "ESCALATE_L2",
+   "ok": false,
+   "planted": [
+    "senior_exploitation"
+   ],
+   "found": [
+    "overpayment_refund",
+    "pass_through",
+    "profile_inconsistent_burst",
+    "senior_exploitation"
+   ]
+  },
+  {
+   "case_id": "CASE-STR01",
+   "expected": "SAR_REVIEW_L2",
+   "e2e_decision": "SAR_REVIEW_L2",
+   "ok": true,
+   "planted": [
+    "structuring"
+   ],
+   "found": [
+    "high_risk_geography",
+    "overpayment_refund",
+    "pass_through",
+    "profile_inconsistent_burst",
+    "structuring"
+   ]
+  },
+  {
+   "case_id": "CASE-V201",
+   "expected": "ESCALATE_L2",
+   "e2e_decision": "ESCALATE_L2",
+   "ok": true,
+   "planted": [
+    "funnel_account"
+   ],
+   "found": [
+    "funnel_account",
+    "money_mule",
+    "overpayment_refund",
+    "profile_inconsistent_burst"
+   ]
+  },
+  {
+   "case_id": "CASE-V202",
+   "expected": "ESCALATE_L2",
+   "e2e_decision": "ESCALATE_L2",
+   "ok": true,
+   "planted": [
+    "funnel_account"
+   ],
+   "found": [
+    "funnel_account",
+    "money_mule",
+    "overpayment_refund",
+    "profile_inconsistent_burst"
+   ]
+  },
+  {
+   "case_id": "CASE-V203",
+   "expected": "ESCALATE_L2",
+   "e2e_decision": "ESCALATE_L2",
+   "ok": true,
+   "planted": [
+    "funnel_account"
+   ],
+   "found": [
+    "funnel_account",
+    "money_mule",
+    "overpayment_refund",
+    "profile_inconsistent_burst"
+   ]
+  },
+  {
+   "case_id": "CASE-V204",
+   "expected": "ESCALATE_L2",
+   "e2e_decision": "ESCALATE_L2",
+   "ok": true,
+   "planted": [
+    "funnel_account"
+   ],
+   "found": [
+    "funnel_account",
+    "money_mule",
+    "overpayment_refund",
+    "profile_inconsistent_burst"
+   ]
+  },
+  {
+   "case_id": "CASE-V205",
+   "expected": "ESCALATE_L2",
+   "e2e_decision": "ESCALATE_L2",
+   "ok": true,
+   "planted": [
+    "funnel_account"
+   ],
+   "found": [
+    "funnel_account",
+    "money_mule",
+    "overpayment_refund",
+    "profile_inconsistent_burst"
+   ]
+  },
+  {
+   "case_id": "CASE-V206",
+   "expected": "ESCALATE_L2",
+   "e2e_decision": "ESCALATE_L2",
+   "ok": true,
+   "planted": [
+    "funnel_account"
+   ],
+   "found": [
+    "funnel_account",
+    "money_mule",
+    "overpayment_refund",
+    "profile_inconsistent_burst"
+   ]
+  },
+  {
+   "case_id": "CASE-V207",
+   "expected": "ESCALATE_L2",
+   "e2e_decision": "ESCALATE_L2",
+   "ok": true,
+   "planted": [
+    "high_risk_geography",
+    "structuring"
+   ],
+   "found": [
+    "high_risk_geography",
+    "overpayment_refund",
+    "pass_through",
+    "profile_inconsistent_burst",
+    "structuring"
+   ]
+  },
+  {
+   "case_id": "CASE-V208",
+   "expected": "ESCALATE_L2",
+   "e2e_decision": "ESCALATE_L2",
+   "ok": true,
+   "planted": [
+    "high_risk_geography",
+    "structuring"
+   ],
+   "found": [
+    "high_risk_geography",
+    "pass_through",
+    "profile_inconsistent_burst",
+    "structuring"
+   ]
+  },
+  {
+   "case_id": "CASE-V209",
+   "expected": "ESCALATE_L2",
+   "e2e_decision": "ESCALATE_L2",
+   "ok": true,
+   "planted": [
+    "high_risk_geography",
+    "structuring"
+   ],
+   "found": [
+    "high_risk_geography",
+    "pass_through",
+    "profile_inconsistent_burst",
+    "structuring"
+   ]
+  },
+  {
+   "case_id": "CASE-V210",
+   "expected": "ESCALATE_L2",
+   "e2e_decision": "ESCALATE_L2",
+   "ok": true,
+   "planted": [
+    "high_risk_geography",
+    "structuring"
+   ],
+   "found": [
+    "high_risk_geography",
+    "pass_through",
+    "profile_inconsistent_burst",
+    "structuring"
+   ]
+  },
+  {
+   "case_id": "CASE-V211",
+   "expected": "ESCALATE_L2",
+   "e2e_decision": "ESCALATE_L2",
+   "ok": true,
+   "planted": [
+    "high_risk_geography",
+    "structuring"
+   ],
+   "found": [
+    "high_risk_geography",
+    "pass_through",
+    "profile_inconsistent_burst",
+    "structuring"
+   ]
+  },
+  {
+   "case_id": "CASE-V212",
+   "expected": "ESCALATE_L2",
+   "e2e_decision": "ESCALATE_L2",
+   "ok": true,
+   "planted": [
+    "high_risk_geography",
+    "structuring"
+   ],
+   "found": [
+    "high_risk_geography",
+    "overpayment_refund",
+    "pass_through",
+    "profile_inconsistent_burst",
+    "structuring"
+   ]
+  },
+  {
+   "case_id": "CASE-V213",
+   "expected": "ESCALATE_L2",
+   "e2e_decision": "ESCALATE_L2",
+   "ok": true,
+   "planted": [
+    "pass_through"
+   ],
+   "found": [
+    "overpayment_refund",
+    "profile_inconsistent_burst",
+    "shell_layering"
+   ]
+  },
+  {
+   "case_id": "CASE-V214",
+   "expected": "ESCALATE_L2",
+   "e2e_decision": "ESCALATE_L2",
+   "ok": true,
+   "planted": [
+    "pass_through"
+   ],
+   "found": [
+    "overpayment_refund",
+    "pass_through",
+    "profile_inconsistent_burst",
+    "shell_layering"
+   ]
+  },
+  {
+   "case_id": "CASE-V215",
+   "expected": "ESCALATE_L2",
+   "e2e_decision": "ESCALATE_L2",
+   "ok": true,
+   "planted": [
+    "pass_through"
+   ],
+   "found": [
+    "overpayment_refund",
+    "profile_inconsistent_burst",
+    "shell_layering"
+   ]
+  },
+  {
+   "case_id": "CASE-V216",
+   "expected": "ESCALATE_L2",
+   "e2e_decision": "ESCALATE_L2",
+   "ok": true,
+   "planted": [
+    "pass_through"
+   ],
+   "found": [
+    "overpayment_refund",
+    "pass_through",
+    "profile_inconsistent_burst",
+    "shell_layering"
+   ]
+  },
+  {
+   "case_id": "CASE-V217",
+   "expected": "ESCALATE_L2",
+   "e2e_decision": "ESCALATE_L2",
+   "ok": true,
+   "planted": [
+    "pass_through"
+   ],
+   "found": [
+    "overpayment_refund",
+    "pass_through",
+    "profile_inconsistent_burst",
+    "shell_layering"
+   ]
+  },
+  {
+   "case_id": "CASE-V218",
+   "expected": "ESCALATE_L2",
+   "e2e_decision": "ESCALATE_L2",
+   "ok": true,
+   "planted": [
+    "pass_through"
+   ],
+   "found": [
+    "overpayment_refund",
+    "pass_through",
+    "profile_inconsistent_burst",
+    "shell_layering"
+   ]
+  },
+  {
+   "case_id": "CASE-V219",
+   "expected": "CLOSE_NO_ACTION",
+   "e2e_decision": "CLOSE_NO_ACTION",
+   "ok": true,
+   "planted": [
+    "funnel_account"
+   ],
+   "found": [
+    "funnel_account",
+    "money_mule",
+    "overpayment_refund"
+   ]
+  },
+  {
+   "case_id": "CASE-V220",
+   "expected": "CLOSE_NO_ACTION",
+   "e2e_decision": "CLOSE_NO_ACTION",
+   "ok": true,
+   "planted": [
+    "funnel_account"
+   ],
+   "found": [
+    "funnel_account",
+    "money_mule",
+    "overpayment_refund"
+   ]
+  },
+  {
+   "case_id": "CASE-V221",
+   "expected": "CLOSE_NO_ACTION",
+   "e2e_decision": "CLOSE_NO_ACTION",
+   "ok": true,
+   "planted": [
+    "funnel_account"
+   ],
+   "found": [
+    "funnel_account",
+    "money_mule",
+    "overpayment_refund"
+   ]
+  },
+  {
+   "case_id": "CASE-V222",
+   "expected": "CLOSE_NO_ACTION",
+   "e2e_decision": "CLOSE_NO_ACTION",
+   "ok": true,
+   "planted": [
+    "funnel_account"
+   ],
+   "found": [
+    "funnel_account",
+    "money_mule",
+    "overpayment_refund"
+   ]
+  },
+  {
+   "case_id": "CASE-V223",
+   "expected": "CLOSE_NO_ACTION",
+   "e2e_decision": "CLOSE_NO_ACTION",
+   "ok": true,
+   "planted": [
+    "large_wire",
+    "structuring"
+   ],
+   "found": [
+    "high_risk_geography",
+    "large_wire"
+   ]
+  },
+  {
+   "case_id": "CASE-V224",
+   "expected": "CLOSE_NO_ACTION",
+   "e2e_decision": "CLOSE_NO_ACTION",
+   "ok": true,
+   "planted": [
+    "large_wire",
+    "structuring"
+   ],
+   "found": [
+    "high_risk_geography",
+    "large_wire"
+   ]
+  },
+  {
+   "case_id": "CASE-V301",
+   "expected": "ESCALATE_L2",
+   "e2e_decision": "ESCALATE_L2",
+   "ok": true,
+   "planted": [
+    "mirror_trading"
+   ],
+   "found": [
+    "mirror_trading",
+    "pass_through",
+    "profile_inconsistent_burst"
+   ]
+  },
+  {
+   "case_id": "CASE-V302",
+   "expected": "ESCALATE_L2",
+   "e2e_decision": "ESCALATE_L2",
+   "ok": true,
+   "planted": [
+    "mirror_trading"
+   ],
+   "found": [
+    "mirror_trading",
+    "pass_through",
+    "profile_inconsistent_burst"
+   ]
+  },
+  {
+   "case_id": "CASE-V303",
+   "expected": "ESCALATE_L2",
+   "e2e_decision": "ESCALATE_L2",
+   "ok": true,
+   "planted": [
+    "mirror_trading"
+   ],
+   "found": [
+    "mirror_trading",
+    "pass_through",
+    "profile_inconsistent_burst"
+   ]
+  },
+  {
+   "case_id": "CASE-V304",
+   "expected": "CLOSE_NO_ACTION",
+   "e2e_decision": "CLOSE_NO_ACTION",
+   "ok": true,
+   "planted": [
+    "mirror_trading"
+   ],
+   "found": [
+    "pass_through"
+   ]
+  },
+  {
+   "case_id": "CASE-V305",
+   "expected": "SAR_REVIEW_L2",
+   "e2e_decision": "SAR_REVIEW_L2",
+   "ok": true,
+   "planted": [
+    "shell_layering"
+   ],
+   "found": [
+    "profile_inconsistent_burst",
+    "round_tripping",
+    "shell_layering"
+   ]
+  },
+  {
+   "case_id": "CASE-V306",
+   "expected": "ESCALATE_L2",
+   "e2e_decision": "ESCALATE_L2",
+   "ok": true,
+   "planted": [
+    "shell_layering"
+   ],
+   "found": [
+    "overpayment_refund",
+    "profile_inconsistent_burst",
+    "round_tripping",
+    "shell_layering"
+   ]
+  },
+  {
+   "case_id": "CASE-V307",
+   "expected": "ESCALATE_L2",
+   "e2e_decision": "ESCALATE_L2",
+   "ok": true,
+   "planted": [
+    "shell_layering"
+   ],
+   "found": [
+    "overpayment_refund",
+    "profile_inconsistent_burst",
+    "round_tripping",
+    "shell_layering"
+   ]
+  },
+  {
+   "case_id": "CASE-V308",
+   "expected": "CLOSE_NO_ACTION",
+   "e2e_decision": "CLOSE_NO_ACTION",
+   "ok": true,
+   "planted": [
+    "shell_layering"
+   ],
+   "found": [
+    "overpayment_refund",
+    "pass_through",
+    "shell_layering"
+   ]
+  },
+  {
+   "case_id": "CASE-V309",
+   "expected": "ESCALATE_L2",
+   "e2e_decision": "ESCALATE_L2",
+   "ok": true,
+   "planted": [
+    "trade_invoice_manipulation"
+   ],
+   "found": [
+    "overpayment_refund",
+    "pass_through",
+    "profile_inconsistent_burst",
+    "trade_invoice_manipulation"
+   ]
+  },
+  {
+   "case_id": "CASE-V310",
+   "expected": "ESCALATE_L2",
+   "e2e_decision": "ESCALATE_L2",
+   "ok": true,
+   "planted": [
+    "trade_invoice_manipulation"
+   ],
+   "found": [
+    "overpayment_refund",
+    "pass_through",
+    "profile_inconsistent_burst"
+   ]
+  },
+  {
+   "case_id": "CASE-V311",
+   "expected": "ESCALATE_L2",
+   "e2e_decision": "ESCALATE_L2",
+   "ok": true,
+   "planted": [
+    "trade_invoice_manipulation"
+   ],
+   "found": [
+    "overpayment_refund",
+    "pass_through",
+    "profile_inconsistent_burst"
+   ]
+  },
+  {
+   "case_id": "CASE-V312",
+   "expected": "CLOSE_NO_ACTION",
+   "e2e_decision": "CLOSE_NO_ACTION",
+   "ok": true,
+   "planted": [
+    "trade_invoice_manipulation"
+   ],
+   "found": [
+    "pass_through"
+   ]
+  },
+  {
+   "case_id": "CASE-V313",
+   "expected": "ESCALATE_L2",
+   "e2e_decision": "ESCALATE_L2",
+   "ok": true,
+   "planted": [
+    "money_mule"
+   ],
+   "found": [
+    "funnel_account",
+    "money_mule",
+    "overpayment_refund",
+    "profile_inconsistent_burst"
+   ]
+  },
+  {
+   "case_id": "CASE-V314",
+   "expected": "ESCALATE_L2",
+   "e2e_decision": "ESCALATE_L2",
+   "ok": true,
+   "planted": [
+    "money_mule"
+   ],
+   "found": [
+    "funnel_account",
+    "money_mule",
+    "overpayment_refund",
+    "profile_inconsistent_burst"
+   ]
+  },
+  {
+   "case_id": "CASE-V315",
+   "expected": "ESCALATE_L2",
+   "e2e_decision": "ESCALATE_L2",
+   "ok": true,
+   "planted": [
+    "money_mule"
+   ],
+   "found": [
+    "overpayment_refund"
+   ]
+  },
+  {
+   "case_id": "CASE-V316",
+   "expected": "ESCALATE_L2",
+   "e2e_decision": "ESCALATE_L2",
+   "ok": true,
+   "planted": [
+    "money_mule"
+   ],
+   "found": [
+    "funnel_account",
+    "money_mule",
+    "overpayment_refund",
+    "profile_inconsistent_burst"
+   ]
+  },
+  {
+   "case_id": "CASE-V317",
+   "expected": "ESCALATE_L2",
+   "e2e_decision": "ESCALATE_L2",
+   "ok": true,
+   "planted": [
+    "casino_redemption"
+   ],
+   "found": [
+    "casino_redemption",
+    "pass_through",
+    "profile_inconsistent_burst",
+    "round_tripping"
+   ]
+  },
+  {
+   "case_id": "CASE-V318",
+   "expected": "ESCALATE_L2",
+   "e2e_decision": "ESCALATE_L2",
+   "ok": true,
+   "planted": [
+    "casino_redemption"
+   ],
+   "found": [
+    "casino_redemption",
+    "pass_through",
+    "profile_inconsistent_burst",
+    "round_tripping"
+   ]
+  },
+  {
+   "case_id": "CASE-V319",
+   "expected": "ESCALATE_L2",
+   "e2e_decision": "ESCALATE_L2",
+   "ok": true,
+   "planted": [
+    "casino_redemption"
+   ],
+   "found": [
+    "casino_redemption",
+    "overpayment_refund",
+    "pass_through",
+    "round_tripping"
+   ]
+  },
+  {
+   "case_id": "CASE-V320",
+   "expected": "CLOSE_NO_ACTION",
+   "e2e_decision": "CLOSE_NO_ACTION",
+   "ok": true,
+   "planted": [
+    "casino_redemption"
+   ],
+   "found": [
+    "casino_redemption",
+    "pass_through",
+    "round_tripping"
+   ]
+  },
+  {
+   "case_id": "CASE-V321",
+   "expected": "ESCALATE_L2",
+   "e2e_decision": "ESCALATE_L2",
+   "ok": true,
+   "planted": [
+    "real_estate_placement"
+   ],
+   "found": [
+    "funnel_account",
+    "money_mule",
+    "overpayment_refund",
+    "profile_inconsistent_burst",
+    "real_estate_placement"
+   ]
+  },
+  {
+   "case_id": "CASE-V322",
+   "expected": "ESCALATE_L2",
+   "e2e_decision": "ESCALATE_L2",
+   "ok": true,
+   "planted": [
+    "real_estate_placement"
+   ],
+   "found": [
+    "money_mule",
+    "overpayment_refund",
+    "profile_inconsistent_burst",
+    "real_estate_placement",
+    "shell_layering"
+   ]
+  },
+  {
+   "case_id": "CASE-V323",
+   "expected": "ESCALATE_L2",
+   "e2e_decision": "ESCALATE_L2",
+   "ok": true,
+   "planted": [
+    "real_estate_placement"
+   ],
+   "found": [
+    "overpayment_refund",
+    "pass_through",
+    "profile_inconsistent_burst",
+    "real_estate_placement",
+    "shell_layering"
+   ]
+  },
+  {
+   "case_id": "CASE-V324",
+   "expected": "CLOSE_NO_ACTION",
+   "e2e_decision": "CLOSE_NO_ACTION",
+   "ok": true,
+   "planted": [
+    "real_estate_placement"
+   ],
+   "found": [
+    "overpayment_refund",
+    "pass_through",
+    "profile_inconsistent_burst",
+    "real_estate_placement"
+   ]
+  },
+  {
+   "case_id": "CASE-V401",
+   "expected": "ESCALATE_L2",
+   "e2e_decision": "SAR_REVIEW_L2",
+   "ok": false,
+   "planted": [
+    "cuckoo_smurfing"
+   ],
+   "found": [
+    "cuckoo_smurfing",
+    "funnel_account",
+    "money_mule",
+    "overpayment_refund",
+    "profile_inconsistent_burst"
+   ]
+  },
+  {
+   "case_id": "CASE-V402",
+   "expected": "ESCALATE_L2",
+   "e2e_decision": "SAR_REVIEW_L2",
+   "ok": false,
+   "planted": [
+    "cuckoo_smurfing"
+   ],
+   "found": [
+    "cuckoo_smurfing",
+    "funnel_account",
+    "money_mule",
+    "overpayment_refund",
+    "profile_inconsistent_burst",
+    "structuring"
+   ]
+  },
+  {
+   "case_id": "CASE-V403",
+   "expected": "ESCALATE_L2",
+   "e2e_decision": "SAR_REVIEW_L2",
+   "ok": false,
+   "planted": [
+    "cuckoo_smurfing"
+   ],
+   "found": [
+    "cuckoo_smurfing",
+    "funnel_account",
+    "money_mule",
+    "overpayment_refund",
+    "profile_inconsistent_burst"
+   ]
+  },
+  {
+   "case_id": "CASE-V404",
+   "expected": "CLOSE_NO_ACTION",
+   "e2e_decision": "CLOSE_NO_ACTION",
+   "ok": true,
+   "planted": [
+    "cuckoo_smurfing"
+   ],
+   "found": []
+  },
+  {
+   "case_id": "CASE-V405",
+   "expected": "ESCALATE_L2",
+   "e2e_decision": "ESCALATE_L2",
+   "ok": true,
+   "planted": [
+    "loan_back"
+   ],
+   "found": [
+    "loan_back",
+    "overpayment_refund",
+    "pass_through",
+    "profile_inconsistent_burst",
+    "trade_invoice_manipulation"
+   ]
+  },
+  {
+   "case_id": "CASE-V406",
+   "expected": "ESCALATE_L2",
+   "e2e_decision": "ESCALATE_L2",
+   "ok": true,
+   "planted": [
+    "loan_back"
+   ],
+   "found": [
+    "loan_back",
+    "overpayment_refund",
+    "pass_through",
+    "profile_inconsistent_burst",
+    "trade_invoice_manipulation"
+   ]
+  },
+  {
+   "case_id": "CASE-V407",
+   "expected": "ESCALATE_L2",
+   "e2e_decision": "ESCALATE_L2",
+   "ok": true,
+   "planted": [
+    "loan_back"
+   ],
+   "found": [
+    "overpayment_refund",
+    "pass_through",
+    "profile_inconsistent_burst"
+   ]
+  },
+  {
+   "case_id": "CASE-V408",
+   "expected": "CLOSE_NO_ACTION",
+   "e2e_decision": "CLOSE_NO_ACTION",
+   "ok": true,
+   "planted": [
+    "loan_back"
+   ],
+   "found": [
+    "pass_through",
+    "round_tripping"
+   ]
+  },
+  {
+   "case_id": "CASE-V409",
+   "expected": "ESCALATE_L2",
+   "e2e_decision": "ESCALATE_L2",
+   "ok": true,
+   "planted": [
+    "hawala_settlement"
+   ],
+   "found": [
+    "funnel_account",
+    "hawala_settlement",
+    "money_mule",
+    "overpayment_refund"
+   ]
+  },
+  {
+   "case_id": "CASE-V410",
+   "expected": "ESCALATE_L2",
+   "e2e_decision": "ESCALATE_L2",
+   "ok": true,
+   "planted": [
+    "hawala_settlement"
+   ],
+   "found": [
+    "funnel_account",
+    "hawala_settlement",
+    "money_mule",
+    "overpayment_refund"
+   ]
+  },
+  {
+   "case_id": "CASE-V411",
+   "expected": "ESCALATE_L2",
+   "e2e_decision": "ESCALATE_L2",
+   "ok": true,
+   "planted": [
+    "hawala_settlement"
+   ],
+   "found": [
+    "money_mule",
+    "overpayment_refund",
+    "pass_through"
+   ]
+  },
+  {
+   "case_id": "CASE-V412",
+   "expected": "ESCALATE_L2",
+   "e2e_decision": "ESCALATE_L2",
+   "ok": true,
+   "planted": [
+    "hawala_settlement"
+   ],
+   "found": [
+    "funnel_account",
+    "hawala_settlement",
+    "money_mule",
+    "overpayment_refund"
+   ]
+  },
+  {
+   "case_id": "CASE-V413",
+   "expected": "ESCALATE_L2",
+   "e2e_decision": "ESCALATE_L2",
+   "ok": true,
+   "planted": [
+    "crypto_mixer"
+   ],
+   "found": [
+    "crypto_mixer",
+    "overpayment_refund",
+    "trade_invoice_manipulation"
+   ]
+  },
+  {
+   "case_id": "CASE-V414",
+   "expected": "ESCALATE_L2",
+   "e2e_decision": "ESCALATE_L2",
+   "ok": true,
+   "planted": [
+    "crypto_mixer"
+   ],
+   "found": [
+    "crypto_mixer",
+    "overpayment_refund",
+    "trade_invoice_manipulation"
+   ]
+  },
+  {
+   "case_id": "CASE-V415",
+   "expected": "ESCALATE_L2",
+   "e2e_decision": "ESCALATE_L2",
+   "ok": true,
+   "planted": [
+    "crypto_mixer"
+   ],
+   "found": [
+    "crypto_mixer",
+    "overpayment_refund"
+   ]
+  },
+  {
+   "case_id": "CASE-V416",
+   "expected": "ESCALATE_L2",
+   "e2e_decision": "ESCALATE_L2",
+   "ok": true,
+   "planted": [
+    "crypto_mixer"
+   ],
+   "found": [
+    "crypto_mixer",
+    "overpayment_refund",
+    "trade_invoice_manipulation"
+   ]
+  },
+  {
+   "case_id": "CASE-V417",
+   "expected": "ESCALATE_L2",
+   "e2e_decision": "ESCALATE_L2",
+   "ok": true,
+   "planted": [
+    "overpayment_refund"
+   ],
+   "found": [
+    "overpayment_refund",
+    "profile_inconsistent_burst"
+   ]
+  },
+  {
+   "case_id": "CASE-V418",
+   "expected": "ESCALATE_L2",
+   "e2e_decision": "ESCALATE_L2",
+   "ok": true,
+   "planted": [
+    "overpayment_refund"
+   ],
+   "found": [
+    "overpayment_refund"
+   ]
+  },
+  {
+   "case_id": "CASE-V419",
+   "expected": "ESCALATE_L2",
+   "e2e_decision": "CLOSE_NO_ACTION",
+   "ok": false,
+   "planted": [
+    "overpayment_refund"
+   ],
+   "found": []
+  },
+  {
+   "case_id": "CASE-V420",
+   "expected": "CLOSE_NO_ACTION",
+   "e2e_decision": "CLOSE_NO_ACTION",
+   "ok": true,
+   "planted": [
+    "overpayment_refund"
+   ],
+   "found": [
+    "round_tripping"
+   ]
+  },
+  {
+   "case_id": "CASE-V421",
+   "expected": "ESCALATE_L2",
+   "e2e_decision": "ESCALATE_L2",
+   "ok": true,
+   "planted": [
+    "check_kiting"
+   ],
+   "found": [
+    "check_kiting",
+    "overpayment_refund",
+    "pass_through",
+    "profile_inconsistent_burst"
+   ]
+  },
+  {
+   "case_id": "CASE-V422",
+   "expected": "ESCALATE_L2",
+   "e2e_decision": "ESCALATE_L2",
+   "ok": true,
+   "planted": [
+    "check_kiting"
+   ],
+   "found": [
+    "check_kiting",
+    "overpayment_refund",
+    "pass_through",
+    "profile_inconsistent_burst"
+   ]
+  },
+  {
+   "case_id": "CASE-V423",
+   "expected": "ESCALATE_L2",
+   "e2e_decision": "ESCALATE_L2",
+   "ok": true,
+   "planted": [
+    "check_kiting"
+   ],
+   "found": [
+    "overpayment_refund"
+   ]
+  },
+  {
+   "case_id": "CASE-V424",
+   "expected": "CLOSE_NO_ACTION",
+   "e2e_decision": "CLOSE_NO_ACTION",
+   "ok": true,
+   "planted": [
+    "check_kiting"
+   ],
+   "found": [
+    "overpayment_refund",
+    "trade_invoice_manipulation"
+   ]
+  },
+  {
+   "case_id": "CASE-V425",
+   "expected": "ESCALATE_L2",
+   "e2e_decision": "ESCALATE_L2",
+   "ok": true,
+   "planted": [
+    "instrument_structuring"
+   ],
+   "found": [
+    "instrument_structuring",
+    "overpayment_refund",
+    "pass_through",
+    "profile_inconsistent_burst"
+   ]
+  },
+  {
+   "case_id": "CASE-V426",
+   "expected": "ESCALATE_L2",
+   "e2e_decision": "ESCALATE_L2",
+   "ok": true,
+   "planted": [
+    "instrument_structuring"
+   ],
+   "found": [
+    "instrument_structuring",
+    "overpayment_refund",
+    "profile_inconsistent_burst"
+   ]
+  },
+  {
+   "case_id": "CASE-V427",
+   "expected": "ESCALATE_L2",
+   "e2e_decision": "ESCALATE_L2",
+   "ok": true,
+   "planted": [
+    "instrument_structuring"
+   ],
+   "found": [
+    "instrument_structuring",
+    "overpayment_refund",
+    "profile_inconsistent_burst"
+   ]
+  },
+  {
+   "case_id": "CASE-V428",
+   "expected": "CLOSE_NO_ACTION",
+   "e2e_decision": "CLOSE_NO_ACTION",
+   "ok": true,
+   "planted": [
+    "instrument_structuring"
+   ],
+   "found": []
+  },
+  {
+   "case_id": "CASE-V429",
+   "expected": "ESCALATE_L2",
+   "e2e_decision": "ESCALATE_L2",
+   "ok": true,
+   "planted": [
+    "loan_proceeds_dissipation"
+   ],
+   "found": [
+    "loan_proceeds_dissipation",
+    "profile_inconsistent_burst"
+   ]
+  },
+  {
+   "case_id": "CASE-V430",
+   "expected": "ESCALATE_L2",
+   "e2e_decision": "ESCALATE_L2",
+   "ok": true,
+   "planted": [
+    "loan_proceeds_dissipation"
+   ],
+   "found": [
+    "loan_proceeds_dissipation",
+    "profile_inconsistent_burst"
+   ]
+  },
+  {
+   "case_id": "CASE-V431",
+   "expected": "ESCALATE_L2",
+   "e2e_decision": "ESCALATE_L2",
+   "ok": true,
+   "planted": [
+    "loan_proceeds_dissipation"
+   ],
+   "found": [
+    "loan_proceeds_dissipation",
+    "profile_inconsistent_burst"
+   ]
+  },
+  {
+   "case_id": "CASE-V432",
+   "expected": "CLOSE_NO_ACTION",
+   "e2e_decision": "CLOSE_NO_ACTION",
+   "ok": true,
+   "planted": [
+    "loan_proceeds_dissipation"
+   ],
+   "found": [
+    "pass_through"
+   ]
+  },
+  {
+   "case_id": "CASE-V433",
+   "expected": "ESCALATE_L2",
+   "e2e_decision": "ESCALATE_L2",
+   "ok": true,
+   "planted": [
+    "transshipment_intermediary"
+   ],
+   "found": [
+    "pass_through",
+    "profile_inconsistent_burst",
+    "trade_invoice_manipulation",
+    "transshipment_intermediary"
+   ]
+  },
+  {
+   "case_id": "CASE-V434",
+   "expected": "ESCALATE_L2",
+   "e2e_decision": "ESCALATE_L2",
+   "ok": true,
+   "planted": [
+    "transshipment_intermediary"
+   ],
+   "found": [
+    "overpayment_refund",
+    "pass_through",
+    "profile_inconsistent_burst",
+    "trade_invoice_manipulation",
+    "transshipment_intermediary"
+   ]
+  },
+  {
+   "case_id": "CASE-V435",
+   "expected": "ESCALATE_L2",
+   "e2e_decision": "ESCALATE_L2",
+   "ok": true,
+   "planted": [
+    "transshipment_intermediary"
+   ],
+   "found": [
+    "pass_through",
+    "trade_invoice_manipulation",
+    "transshipment_intermediary"
+   ]
+  },
+  {
+   "case_id": "CASE-V436",
+   "expected": "CLOSE_NO_ACTION",
+   "e2e_decision": "CLOSE_NO_ACTION",
+   "ok": true,
+   "planted": [
+    "transshipment_intermediary"
+   ],
+   "found": [
+    "pass_through"
+   ]
+  }
+ ]
+}

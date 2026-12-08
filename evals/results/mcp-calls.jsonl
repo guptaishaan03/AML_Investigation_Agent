@@ -10,3 +10,8 @@
 {"tool": "scan_data_quality", "case_id": "CASE-FUN03", "ok": true, "latency_s": 0.001}
 {"tool": "investigate_case", "case_id": "CASE-GEN001", "ok": true, "latency_s": 0.008}
 {"tool": "scan_data_quality", "case_id": "CASE-NOPE", "ok": false, "latency_s": 0.0}
+{"tool": "list_cases", "case_id": "", "ok": true, "server_version": "MCP_V2", "latency_s": 0.011}
+{"tool": "run_auto_review", "case_id": "", "ok": true, "server_version": "MCP_V2", "latency_s": 0.075}
+{"tool": "scan_data_quality", "case_id": "CASE-FUN03", "ok": true, "server_version": "MCP_V2", "latency_s": 0.001}
+{"tool": "investigate_case", "case_id": "CASE-GEN001", "ok": true, "server_version": "MCP_V2", "latency_s": 0.006}
+{"tool": "scan_data_quality", "case_id": "CASE-NOPE", "ok": false, "server_version": "MCP_V2", "latency_s": 0.0}

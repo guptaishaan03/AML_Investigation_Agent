@@ -1,0 +1,88 @@
+# System Design Principles Map
+
+Principles from books and engineering blogs, mapped onto this
+project's sections. Researched 2026-12-07 (DDIA - Kleppmann;
+Designing ML Systems + AI Engineering - Huyen; Release It! -
+Nygard; Google SRE Book/Workbook; Building Evolutionary
+Architectures; Anthropic, OpenAI, Fowler on agents/evals/context;
+Stripe, Uber, Netflix, Meta, AWS, Cloudflare, GitHub engineering).
+Worked section by section; each section records the principles,
+where the project stands, and the improvement the principle
+demanded. Full source list in the research notes.
+
+## The five widest-impact principles
+1. One system of record; everything else derived and rebuildable
+   (DDIA Ch. 12).
+2. Idempotency end-to-end (Stripe; DDIA Ch. 11).
+3. Measure with evals/fitness functions before and after every
+   change - gates, not vibes (DMLS Ch. 6; AI Engineering; OpenAI;
+   Evolutionary Architectures).
+4. Bound everything: timeouts, queues, budgets, context
+   (Release It! Ch. 5; Anthropic context engineering).
+5. Integrity over timeliness, verified end-to-end (DDIA Ch. 12;
+   Meta shadow-reconcile practice).
+
+## Tensions on record
+- Simplicity vs platform scale: adopt platform patterns, not
+  platform weight, until a measured bottleneck demands it.
+- Strong consistency for decisions, eventual for everything
+  derived; a conflict only if a derived view ever feeds a decision.
+- DB-as-queue (the SQLite review queue) vs AWS queueing guidance:
+  a deliberate small-scale trade-off; first thing revisited when
+  queue depth becomes a load factor (the WS6 scale run measured
+  enqueue as the slowest stage - the revisit trigger is named).
+- LLM judges: judge != evaluated model, judge pinned, calibrated
+  against human labels - otherwise the gate is theatre.
+- Error budgets permit shipping; fitness gates define what is
+  shippable. Both, in that order.
+- Append-only vs erasure duties: corrections are reversing
+  entries; true erasure needs a designed exception path.
+- More context vs context rot: the token budget is a hard
+  constraint; completeness is won in retrieval quality.
+
+## Section index (principles per section in the research record)
+1. Detection - stream processing/idempotency (DDIA 11), fail fast
+   (Release It!), leakage as a correctness bug (DMLS 5), class
+   imbalance (DMLS 4), input-distribution monitoring (DMLS 8).
+2. Decision core - system of record (DDIA 12), consistency per
+   operation (DDIA 9), transaction guarantees (DDIA 7), idempotent
+   mutations (Stripe), simplicity (SRE 9).
+3. Reviewer - accountability stays human (DMLS 11), shadow-run and
+   reconcile before promotion (Meta), test in production safely
+   (DMLS 9), dispositions become eval data (AI Eng 10), judge on
+   outcome + process (Anthropic).
+4. RAG - fix retrieval in the pipeline (Fowler), evaluate
+   retrieval separately (AI Eng 6), evidence is derived data
+   (DDIA 12), just-in-time retrieval (Anthropic), one data-access
+   layer (Meta TAO).
+5. Storage - append-only immutability (Uber Schemaless), engine
+   matched to access pattern (DDIA 3), schema versioning (DDIA 4),
+   deterministic re-runnable batch (DDIA 10), incremental
+   processing (Uber Hudi).
+6. Harness/tools - workflows before autonomy (Anthropic), tools as
+   an agent-computer interface (Anthropic), guides + sensors
+   (Fowler), compounding errors (AI Eng 6), timeouts + circuit
+   breakers (Release It!), one open protocol (MCP).
+7. Context - finite attention budget (Anthropic), citation
+   verification as its own step (Anthropic), prompts as versioned
+   defended artifacts (AI Eng 5), reliability from context +
+   harness, not the model (Fowler).
+8. Evals - grade transcript + outcome, multiple trials (Anthropic),
+   eval-driven development (OpenAI), threshold scores, never
+   self-evaluation (Fowler), fitness functions (Evol. Arch.),
+   cheapest trustworthy eval, pinned judges (AI Eng 3-4),
+   baselines + versioned experiments (DMLS 6).
+9. Observability/SRE - alert on symptoms/SLO burn (SRE 6/10,
+   Workbook 5), SLIs/SLOs + error-budget policy (SRE 3-4),
+   dedup + black-box checks (Uber), raw events queryable
+   (Netflix Mantis), transparency (Release It!), incident roles +
+   blameless learning (SRE).
+10. Scale/deployment - steady state, bounded growth (Release
+    It!), describe load + plan skew (DDIA 1/6), shed load (AWS),
+    hermetic canaried reversible releases (SRE 8, Workbook 16,
+    GitHub), config changes fail small (Cloudflare), automate
+    deployment (Release It! 13, SRE 5).
+
+## Section log
+- S1 Detection: see docs/DETECTION.md + the fail-fast wiring in
+  agent/detection/detector.py (2026-12-07).

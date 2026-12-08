@@ -1,0 +1,48 @@
+{
+ "levels": {
+  "+0": {
+   "right_call_pct": 94.7,
+   "combined_right_call_pct": 99.34,
+   "missed": 0,
+   "over": 0
+  },
+  "+6": {
+   "right_call_pct": 94.7,
+   "combined_right_call_pct": 99.34,
+   "missed": 0,
+   "over": 0
+  },
+  "+14": {
+   "right_call_pct": 94.7,
+   "combined_right_call_pct": 99.34,
+   "missed": 0,
+   "over": 0
+  },
+  "+28": {
+   "right_call_pct": 94.7,
+   "combined_right_call_pct": 99.34,
+   "missed": 0,
+   "over": 0
+  }
+ },
+ "buckets": {
+  "1-3": {
+   "n": 19,
+   "combined_right": 19
+  },
+  "4-9": {
+   "n": 129,
+   "combined_right": 128
+  },
+  "10-19": {
+   "n": 233,
+   "combined_right": 231
+  },
+  "20+": {
+   "n": 223,
+   "combined_right": 222
+  }
+ },
+ "seed": 20261207,
+ "note": "Noise counterparties are background parties, never alerted; labels unchanged. Fresh seed, never used in tuning."
+}

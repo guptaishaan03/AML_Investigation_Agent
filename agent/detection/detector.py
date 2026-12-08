@@ -30,7 +30,19 @@ def _alert(scenario: str, txns: List[Dict[str, Any]], why: str) -> Dict[str, Any
 
 
 def detect(case: Dict[str, Any]) -> List[Dict[str, Any]]:
-    """case: ledger + customer (alerts/expected are never read)."""
+    """case: ledger + customer (alerts/expected are never read).
+
+    Fail fast (Release It!): corrupt input is rejected before any
+    detector reasons over it. A conflicting transaction id - the
+    same id carrying different content - means the feed itself is
+    untrustworthy; softer mess (duplicate rows, name variants) is
+    handled by de-duplication and surfaced by the data-quality
+    scan, never silently absorbed here.
+    """
+    from agent.data_quality import flag_codes
+    if "CONFLICTING_TXN_ID" in flag_codes(case):
+        raise ValueError("corrupt input: conflicting transaction ids - "
+                         "run the data-quality scan and fix the feed first")
     seen, led = set(), []
     for t in case["ledger"]:
         if t["txn_id"] not in seen:
