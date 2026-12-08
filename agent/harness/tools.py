@@ -38,22 +38,41 @@ def get_case_record(case: Dict[str, Any]) -> Dict[str, Any]:
     return _case_record(case)
 
 
-def investigate(case: Dict[str, Any]) -> Dict[str, Any]:
+def investigate(case: Dict[str, Any], store_path=None) -> Dict[str, Any]:
     """The measured pipeline composition: policy engine, calibration
-    floor, explanation layer (GT_V1+CAL_V1.3+EXPL_V2)."""
+    floor, explanation layer (GT_V1+CAL_V1.3+EXPL_V2).
+
+    Idempotent (Stripe's principle, DDIA's exactly-once effect): the
+    decision is keyed by (case_id, input_hash, pipeline_version) in
+    the decision store. A retry of the same input under the same
+    pipeline replays the recorded decision - it never re-decides.
+    A changed input is a new decision, stored alongside the old.
+    """
     sys.path.insert(0, str(ROOT / "evals"))
     from bridge import to_enriched
+    from ..audit import decision_store
+    from ..audit.audit_log import input_hash
     from ..calibration.movement_floor import apply_movement_floor
     from ..explanations.explanation_check import apply_explanation_layer
+    from ..registry import pipeline_version
     enriched = to_enriched(case)
+    key_hash = input_hash(enriched)
+    version = pipeline_version()
+    prior = decision_store.get_decision(case["case_id"], key_hash, version,
+                                        db_path=store_path)
+    if prior is not None:
+        return {**prior, "replayed": True}
     decision = _get_engine().evaluate_enriched_case(enriched)
     raw = decision.decision if not isinstance(decision, dict) else decision["decision"]
     reasons = (decision.get("reasons") if isinstance(decision, dict)
                else getattr(decision, "reasons", None)) or []
     floored, floor_rec = apply_movement_floor(case, raw)
     final, expl = apply_explanation_layer(enriched.get("documents", []), floored)
-    return {"decision": final, "engine_decision": raw, "reasons": reasons,
-            "floor": floor_rec, "explanation": expl}
+    result = {"decision": final, "engine_decision": raw, "reasons": reasons,
+              "floor": floor_rec, "explanation": expl}
+    decision_store.put_decision(case["case_id"], key_hash, version, result,
+                                db_path=store_path)
+    return {**result, "replayed": False}
 
 
 def get_rag_context(case: Dict[str, Any]) -> Dict[str, Any]:

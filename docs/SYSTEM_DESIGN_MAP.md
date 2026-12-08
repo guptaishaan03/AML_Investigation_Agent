@@ -86,3 +86,9 @@ demanded. Full source list in the research notes.
 ## Section log
 - S1 Detection: see docs/DETECTION.md + the fail-fast wiring in
   agent/detection/detector.py (2026-12-07).
+- S2 Decision core: idempotent decisions - the decision path is
+  keyed by (case_id, input_hash, pipeline_version) in
+  agent/audit/decision_store.py; retries replay the recorded
+  decision, changed inputs decide fresh, history never overwritten.
+  The MCP server now routes through the one shared composition in
+  the harness tools (its duplicate was deleted). (2026-12-08)

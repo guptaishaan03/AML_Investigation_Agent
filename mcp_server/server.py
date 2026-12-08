@@ -80,21 +80,6 @@ def _load_case(case_id: str) -> Dict[str, Any]:
 _engine = None
 
 
-def _get_engine():
-    """The bench PolicyEngine, writing to a scratch dir (the bench
-    harness pattern - a tool call must not litter the repo)."""
-    global _engine
-    if _engine is None:
-        import tempfile
-        from agent.policy_engine.policy_engine import PolicyEngine
-        tmp = Path(tempfile.mkdtemp(prefix="aml-mcp-"))
-        _engine = PolicyEngine(policy_path=ROOT / "policies" / "policy_v1.json",
-                               audit_log_path=tmp / "audit.jsonl",
-                               decision_output_path=tmp / "decisions.jsonl",
-                               append_outputs=False)
-    return _engine
-
-
 @server.tool()
 def list_cases() -> Dict[str, Any]:
     """List the bench cases this server can work, with their scenarios.
@@ -117,6 +102,7 @@ class InvestigationResult(BaseModel):
     reasons: list
     floor: Dict[str, Any]
     explanation: Dict[str, Any]
+    replayed: bool = False
 
 
 @server.tool()
@@ -124,25 +110,20 @@ def investigate_case(case_id: str) -> InvestigationResult:
     """Run the full measured investigation pipeline on a bench case:
     policy engine, then the calibration floor, then the explanation
     layer - the same composition the bench scores (GT_V1+CAL_V1.3+
-    EXPL_V2). Returns the final decision (the policy stack is the only
+    EXPL_V2), through the one shared implementation in the harness
+    tools. Idempotent: the same case under the same pipeline replays
+    the recorded decision (replayed=true) instead of re-deciding.
+    Returns the final decision (the policy stack is the only
     decider), the engine's raw decision, and each layer's record.
     """
     def go():
-        sys.path.insert(0, str(ROOT / "evals"))
-        from bridge import to_enriched
-        from agent.calibration.movement_floor import apply_movement_floor
-        from agent.explanations.explanation_check import apply_explanation_layer
-        case = _load_case(case_id)
-        enriched = to_enriched(case)
-        decision = _get_engine().evaluate_enriched_case(enriched)
-        raw = decision.decision if not isinstance(decision, dict) else decision["decision"]
-        reasons = (decision.get("reasons") if isinstance(decision, dict)
-                   else getattr(decision, "reasons", None)) or []
-        floored, floor_rec = apply_movement_floor(case, raw)
-        final, expl = apply_explanation_layer(enriched.get("documents", []), floored)
-        return InvestigationResult(case_id=case_id, decision=final,
-                                   engine_decision=raw, reasons=reasons,
-                                   floor=floor_rec, explanation=expl)
+        from agent.harness.tools import investigate
+        r = investigate(_load_case(case_id))
+        return InvestigationResult(case_id=case_id, decision=r["decision"],
+                                   engine_decision=r["engine_decision"],
+                                   reasons=r["reasons"], floor=r["floor"],
+                                   explanation=r["explanation"],
+                                   replayed=r.get("replayed", False))
     return _traced("investigate_case", case_id, go)
 
 
