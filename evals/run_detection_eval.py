@@ -105,6 +105,17 @@ def main() -> None:
                                "e2e_right": e2e_right, "n": len(cases),
                                "per_case": e2e_rows}, indent=1))
     print(f"wrote {out}")
+    # Keep the one canonical scorecard current: replace its detection
+    # block in place (never a parallel key - the number lives once).
+    sc_path = ROOT / "evals" / "results" / "scorecard-summary.json"
+    if sc_path.exists():
+        sc = json.loads(sc_path.read_text())
+        sc["detection"] = {
+            "scenario_recall_pct": round(tot_h / tot_n * 100, 1),
+            "end_to_end_right_call_pct": round(e2e_right / len(cases) * 100, 1),
+            "note": "Detection-fed end-to-end (detector -> pipeline -> reviewer) "
+                    "vs 99.3% alert-fed; see docs/DETECTION.md."}
+        sc_path.write_text(json.dumps(sc, indent=1))
 
 
 if __name__ == "__main__":

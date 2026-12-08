@@ -99,7 +99,7 @@
  },
  "benign_fires": 36,
  "benign_n": 47,
- "e2e_right": 142,
+ "e2e_right": 145,
  "n": 151,
  "per_case": [
   {
@@ -461,8 +461,8 @@
   {
    "case_id": "CASE-GEN024",
    "expected": "SAR_REVIEW_L2",
-   "e2e_decision": "ESCALATE_L2",
-   "ok": false,
+   "e2e_decision": "SAR_REVIEW_L2",
+   "ok": true,
    "planted": [
     "high_risk_geography"
    ],
@@ -488,8 +488,8 @@
   {
    "case_id": "CASE-GEN026",
    "expected": "SAR_REVIEW_L2",
-   "e2e_decision": "ESCALATE_L2",
-   "ok": false,
+   "e2e_decision": "SAR_REVIEW_L2",
+   "ok": true,
    "planted": [
     "high_risk_geography"
    ],
@@ -501,8 +501,8 @@
   {
    "case_id": "CASE-GEN027",
    "expected": "SAR_REVIEW_L2",
-   "e2e_decision": "ESCALATE_L2",
-   "ok": false,
+   "e2e_decision": "SAR_REVIEW_L2",
+   "ok": true,
    "planted": [
     "high_risk_geography"
    ],

@@ -47,6 +47,17 @@ BASE_DIR = Path(__file__).resolve().parents[2]
 DEFAULT_DB = BASE_DIR / "agent" / "eval_results" / "decision_store.db"
 
 _SCHEMA = """
+CREATE TABLE IF NOT EXISTS outbox (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    case_id TEXT NOT NULL,
+    input_hash TEXT NOT NULL,
+    pipeline_version TEXT NOT NULL,
+    decision TEXT NOT NULL,
+    decision_json TEXT NOT NULL,
+    created_at TEXT NOT NULL,
+    delivered_at TEXT,
+    UNIQUE (case_id, input_hash, pipeline_version)
+);
 CREATE TABLE IF NOT EXISTS decisions (
     case_id TEXT NOT NULL,
     input_hash TEXT NOT NULL,
@@ -112,11 +123,41 @@ def put_decision(case_id: str, input_hash: str, pipeline_version: str,
                  decision: Dict[str, Any], db_path: Optional[Path] = None) -> None:
     conn = _connect(db_path)
     try:
+        now = datetime.now(timezone.utc).isoformat()
+        payload = json.dumps(decision, default=str)
         conn.execute(
             "INSERT OR IGNORE INTO decisions (case_id, input_hash, pipeline_version, "
             "decision_json, recorded_at) VALUES (?, ?, ?, ?, ?)",
-            (case_id, input_hash, pipeline_version, json.dumps(decision, default=str),
-             datetime.now(timezone.utc).isoformat()))
+            (case_id, input_hash, pipeline_version, payload, now))
+        # Transactional outbox (Richardson): the queue-delivery intent
+        # is written in the SAME transaction as the decision itself.
+        # There is no crash window in which a decision exists but its
+        # delivery intent does not - the orphan-decision failure of the
+        # naive dual-write is closed structurally, not by care.
+        conn.execute(
+            "INSERT OR IGNORE INTO outbox (case_id, input_hash, pipeline_version, "
+            "decision, decision_json, created_at) VALUES (?, ?, ?, ?, ?, ?)",
+            (case_id, input_hash, pipeline_version, decision.get("decision", ""), payload, now))
+        conn.commit()
+    finally:
+        conn.close()
+
+
+def pending_outbox(db_path: Optional[Path] = None) -> list:
+    conn = _connect(db_path)
+    try:
+        rows = conn.execute(
+            "SELECT * FROM outbox WHERE delivered_at IS NULL ORDER BY id").fetchall()
+        return [dict(r) for r in rows]
+    finally:
+        conn.close()
+
+
+def mark_delivered(outbox_id: int, db_path: Optional[Path] = None) -> None:
+    conn = _connect(db_path)
+    try:
+        conn.execute("UPDATE outbox SET delivered_at=? WHERE id=?",
+                     (datetime.now(timezone.utc).isoformat(), outbox_id))
         conn.commit()
     finally:
         conn.close()

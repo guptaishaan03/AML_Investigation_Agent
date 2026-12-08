@@ -116,3 +116,40 @@ def verify_drift() -> List[str]:
     if count != ds["case_count"]:
         problems.append(f"dataset case count: manifest {ds['case_count']} != actual {count}")
     return problems
+
+
+def verify_rule_inventory() -> list:
+    """Rule-inventory governance (Hodgson): every rule that can fire
+    must be owned and in-date. Returns a list of problems ([] = clean):
+    a detector scenario with no inventory entry, an entry naming no
+    live rule, a missing owner/category, or a review date passed."""
+    import re
+    from datetime import date
+    problems = []
+    inv_path = ROOT / "config" / "rule_inventory.json"
+    if not inv_path.exists():
+        return ["rule inventory missing: config/rule_inventory.json"]
+    inv = {r["id"]: r for r in json.loads(inv_path.read_text())["rules"]}
+    live = set()
+    det_src = (ROOT / "agent" / "detection" / "detector.py").read_text()
+    live |= {f"detect.{s}" for s in set(re.findall(r'_alert\("([a-z_]+)"', det_src))}
+    pol = json.loads((ROOT / "policies" / "policy_v1.json").read_text())
+    live |= {f"policy.{g}" for g in
+             ("hard_escalation_rules", "strong_escalation_rules", "l1_review_rules", "close_rules")
+             if g in pol}
+    live |= {"calibration.movement_floor.pattern", "calibration.movement_floor.refund",
+             "calibration.movement_floor.crypto_outflow",
+             "reviewer.sar_structuring", "reviewer.sar_cash_geo",
+             "reviewer.sar_senior_exploitation", "reviewer.weak_exposure_downgrade",
+             "reviewer.evidence_mismatch_hold", "explanation.verified_doc_downgrade"}
+    for rid in sorted(live - set(inv)):
+        problems.append(f"rule {rid} can fire but has no inventory entry")
+    for rid in sorted(set(inv) - live):
+        problems.append(f"inventory entry {rid} names no live rule")
+    today = date.today().isoformat()
+    for rid, r in inv.items():
+        if not r.get("owner") or not r.get("category"):
+            problems.append(f"rule {rid} lacks an owner or category")
+        if r.get("review_date", "") < today:
+            problems.append(f"rule {rid} review date {r.get('review_date')} has passed")
+    return problems

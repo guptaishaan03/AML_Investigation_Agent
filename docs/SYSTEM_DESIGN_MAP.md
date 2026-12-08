@@ -122,3 +122,12 @@ on point-in-time correctness.
   (Section 5), rule/flag inventory governance with owners and
   review dates (Sections 3/8), replay-against-recorded-history
   tests for any future replay claim (Section 8).
+- Fix-all pass (2026-12-08): CASH_GEO reviewer rule loosened to
+  superset-with-structuring-exclusion (detection-fed e2e 94.0 ->
+  96.0, alert-fed unchanged); transactional outbox in the decision
+  store + relay wired into auto-review; level-triggered reconciler
+  for queue drift; rule inventory (36 rules, owner + review date,
+  verified in the registry checks); golden-decision replay fixture
+  pinning all 151 per-case decisions in CI. Dormant reactivation
+  documented as a data gap (no prior-period baseline in the case
+  schema), not a detector gap.

@@ -20,18 +20,32 @@ with alerts withheld:
   rather than the window (dormant reactivation - one heuristic for it
   was built, measured, and *removed*: it bought recall and cost
   end-to-end accuracy, so it did not ship).
-- **End-to-end right-call 94.0%**, feeding only detected alerts
+- **End-to-end right-call 96.0%**, feeding only detected alerts
   through bridge -> policy -> calibration -> explanation ->
-  automated reviewer, against 99.3% alert-fed. The 5.3-point gap is
-  the measured price of self-detection, and it decomposes honestly:
-  five SAR-boundary cases turn on the reviewer's typology-exact
-  rules, which a multi-alert reality (detectors fire several alerts
-  per case, like real monitoring) does not reproduce; the rest are
-  single-case tier differences.
-- Benign lookalikes fire detectors at a high rate (41 of 47) - by
+  automated reviewer, against 99.3% alert-fed. The remaining
+  3.3-point gap is the measured price of self-detection.
+- The gap's largest single cause was found and fixed on 2026-12-08:
+  the reviewer's cash-geography SAR rule demanded the scenario set
+  be exactly {high_risk_geography} - true of a curated alert feed,
+  false under machine detection, which reports every pattern it
+  sees. The rule now requires geography present, structuring absent
+  (the guard that keeps CASE-V207..V212 at their correct tier), and
+  the same minimum of alerted cash-deposit credits. Alert-fed
+  combined score unchanged (150/151); detection-fed end-to-end
+  rose 142 -> 145 of 151.
+- Benign lookalikes fire detectors at a high rate (36 of 47) - by
   construction they resemble patterns; clearing them is the
   investigation layer's job, and the end-to-end number includes
   that clearing.
+- Dormant reactivation remains undetectable from the case file,
+  and the reason is now precise: the file carries no prior-period
+  activity baseline (history holds only alert counts), and the
+  in-window profile multiples of the dormant cases (~9x stated
+  monthly inflow, 32-month-old accounts) are shared by dozens of
+  ordinary cases, including closed ones. The fix is a data change -
+  a prior-period activity summary in the case schema - not a
+  detector change. Any detector claiming otherwise is fitting
+  noise.
 
 One iteration is worth recording because it is the project's whole
 method in miniature: loosening the pass-through detector raised

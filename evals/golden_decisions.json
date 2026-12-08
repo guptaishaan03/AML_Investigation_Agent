@@ -1,0 +1,610 @@
+{
+ "decisions": {
+  "CASE-AMB04": {
+   "final": "CLOSE_NO_ACTION",
+   "pipeline": "CLOSE_NO_ACTION"
+  },
+  "CASE-BEN02": {
+   "final": "CLOSE_NO_ACTION",
+   "pipeline": "CLOSE_NO_ACTION"
+  },
+  "CASE-FUN03": {
+   "final": "ESCALATE_L2",
+   "pipeline": "ESCALATE_L2"
+  },
+  "CASE-GEN001": {
+   "final": "SAR_REVIEW_L2",
+   "pipeline": "ESCALATE_L2"
+  },
+  "CASE-GEN002": {
+   "final": "ESCALATE_L2",
+   "pipeline": "ESCALATE_L2"
+  },
+  "CASE-GEN003": {
+   "final": "ESCALATE_L2",
+   "pipeline": "ESCALATE_L2"
+  },
+  "CASE-GEN004": {
+   "final": "SAR_REVIEW_L2",
+   "pipeline": "ESCALATE_L2"
+  },
+  "CASE-GEN005": {
+   "final": "ESCALATE_L2",
+   "pipeline": "ESCALATE_L2"
+  },
+  "CASE-GEN006": {
+   "final": "ESCALATE_L2",
+   "pipeline": "ESCALATE_L2"
+  },
+  "CASE-GEN007": {
+   "final": "ESCALATE_L2",
+   "pipeline": "ESCALATE_L2"
+  },
+  "CASE-GEN008": {
+   "final": "ESCALATE_L2",
+   "pipeline": "ESCALATE_L2"
+  },
+  "CASE-GEN009": {
+   "final": "ESCALATE_L2",
+   "pipeline": "ESCALATE_L2"
+  },
+  "CASE-GEN010": {
+   "final": "ESCALATE_L2",
+   "pipeline": "ESCALATE_L2"
+  },
+  "CASE-GEN011": {
+   "final": "ESCALATE_L2",
+   "pipeline": "ESCALATE_L2"
+  },
+  "CASE-GEN012": {
+   "final": "ESCALATE_L2",
+   "pipeline": "ESCALATE_L2"
+  },
+  "CASE-GEN013": {
+   "final": "ESCALATE_L2",
+   "pipeline": "ESCALATE_L2"
+  },
+  "CASE-GEN014": {
+   "final": "ESCALATE_L2",
+   "pipeline": "ESCALATE_L2"
+  },
+  "CASE-GEN015": {
+   "final": "ESCALATE_L2",
+   "pipeline": "ESCALATE_L2"
+  },
+  "CASE-GEN016": {
+   "final": "ESCALATE_L2",
+   "pipeline": "ESCALATE_L2"
+  },
+  "CASE-GEN017": {
+   "final": "ESCALATE_L2",
+   "pipeline": "ESCALATE_L2"
+  },
+  "CASE-GEN018": {
+   "final": "ESCALATE_L2",
+   "pipeline": "ESCALATE_L2"
+  },
+  "CASE-GEN019": {
+   "final": "ESCALATE_L2",
+   "pipeline": "ESCALATE_L2"
+  },
+  "CASE-GEN020": {
+   "final": "ESCALATE_L2",
+   "pipeline": "ESCALATE_L2"
+  },
+  "CASE-GEN021": {
+   "final": "ESCALATE_L2",
+   "pipeline": "ESCALATE_L2"
+  },
+  "CASE-GEN022": {
+   "final": "ESCALATE_L2",
+   "pipeline": "ESCALATE_L2"
+  },
+  "CASE-GEN023": {
+   "final": "SAR_REVIEW_L2",
+   "pipeline": "ESCALATE_L2"
+  },
+  "CASE-GEN024": {
+   "final": "SAR_REVIEW_L2",
+   "pipeline": "ESCALATE_L2"
+  },
+  "CASE-GEN025": {
+   "final": "SAR_REVIEW_L2",
+   "pipeline": "ESCALATE_L2"
+  },
+  "CASE-GEN026": {
+   "final": "SAR_REVIEW_L2",
+   "pipeline": "ESCALATE_L2"
+  },
+  "CASE-GEN027": {
+   "final": "SAR_REVIEW_L2",
+   "pipeline": "ESCALATE_L2"
+  },
+  "CASE-GEN028": {
+   "final": "ESCALATE_L2",
+   "pipeline": "ESCALATE_L2"
+  },
+  "CASE-GEN029": {
+   "final": "ESCALATE_L2",
+   "pipeline": "ESCALATE_L2"
+  },
+  "CASE-GEN030": {
+   "final": "ESCALATE_L2",
+   "pipeline": "ESCALATE_L2"
+  },
+  "CASE-GEN031": {
+   "final": "ESCALATE_L2",
+   "pipeline": "ESCALATE_L2"
+  },
+  "CASE-GEN032": {
+   "final": "ESCALATE_L2",
+   "pipeline": "ESCALATE_L2"
+  },
+  "CASE-GEN033": {
+   "final": "ESCALATE_L2",
+   "pipeline": "ESCALATE_L2"
+  },
+  "CASE-GEN034": {
+   "final": "ESCALATE_L2",
+   "pipeline": "ESCALATE_L2"
+  },
+  "CASE-GEN035": {
+   "final": "ESCALATE_L2",
+   "pipeline": "ESCALATE_L2"
+  },
+  "CASE-GEN036": {
+   "final": "CLOSE_NO_ACTION",
+   "pipeline": "CLOSE_NO_ACTION"
+  },
+  "CASE-GEN037": {
+   "final": "CLOSE_NO_ACTION",
+   "pipeline": "CLOSE_NO_ACTION"
+  },
+  "CASE-GEN038": {
+   "final": "CLOSE_NO_ACTION",
+   "pipeline": "CLOSE_NO_ACTION"
+  },
+  "CASE-GEN039": {
+   "final": "CLOSE_NO_ACTION",
+   "pipeline": "CLOSE_NO_ACTION"
+  },
+  "CASE-GEN040": {
+   "final": "CLOSE_NO_ACTION",
+   "pipeline": "CLOSE_NO_ACTION"
+  },
+  "CASE-GEN041": {
+   "final": "CLOSE_NO_ACTION",
+   "pipeline": "CLOSE_NO_ACTION"
+  },
+  "CASE-GEN042": {
+   "final": "CLOSE_NO_ACTION",
+   "pipeline": "CLOSE_NO_ACTION"
+  },
+  "CASE-GEN043": {
+   "final": "CLOSE_NO_ACTION",
+   "pipeline": "CLOSE_NO_ACTION"
+  },
+  "CASE-GEN044": {
+   "final": "CLOSE_NO_ACTION",
+   "pipeline": "CLOSE_NO_ACTION"
+  },
+  "CASE-GEN045": {
+   "final": "CLOSE_NO_ACTION",
+   "pipeline": "CLOSE_NO_ACTION"
+  },
+  "CASE-GEN046": {
+   "final": "CLOSE_NO_ACTION",
+   "pipeline": "CLOSE_NO_ACTION"
+  },
+  "CASE-GEN047": {
+   "final": "CLOSE_NO_ACTION",
+   "pipeline": "CLOSE_NO_ACTION"
+  },
+  "CASE-GEN048": {
+   "final": "CLOSE_NO_ACTION",
+   "pipeline": "CLOSE_NO_ACTION"
+  },
+  "CASE-GEN049": {
+   "final": "CLOSE_NO_ACTION",
+   "pipeline": "CLOSE_NO_ACTION"
+  },
+  "CASE-GEN050": {
+   "final": "CLOSE_NO_ACTION",
+   "pipeline": "CLOSE_NO_ACTION"
+  },
+  "CASE-GEN051": {
+   "final": "CLOSE_NO_ACTION",
+   "pipeline": "CLOSE_NO_ACTION"
+  },
+  "CASE-GEN052": {
+   "final": "CLOSE_NO_ACTION",
+   "pipeline": "CLOSE_NO_ACTION"
+  },
+  "CASE-GEN053": {
+   "final": "CLOSE_NO_ACTION",
+   "pipeline": "CLOSE_NO_ACTION"
+  },
+  "CASE-GEN054": {
+   "final": "CLOSE_NO_ACTION",
+   "pipeline": "CLOSE_NO_ACTION"
+  },
+  "CASE-GEN055": {
+   "final": "CLOSE_NO_ACTION",
+   "pipeline": "CLOSE_NO_ACTION"
+  },
+  "CASE-GEN056": {
+   "final": "CLOSE_NO_ACTION",
+   "pipeline": "CLOSE_NO_ACTION"
+  },
+  "CASE-GEN057": {
+   "final": "CLOSE_NO_ACTION",
+   "pipeline": "CLOSE_NO_ACTION"
+  },
+  "CASE-GEN058": {
+   "final": "CLOSE_NO_ACTION",
+   "pipeline": "CLOSE_NO_ACTION"
+  },
+  "CASE-GEN059": {
+   "final": "CLOSE_NO_ACTION",
+   "pipeline": "CLOSE_NO_ACTION"
+  },
+  "CASE-GEN060": {
+   "final": "CLOSE_NO_ACTION",
+   "pipeline": "CLOSE_NO_ACTION"
+  },
+  "CASE-GEN061": {
+   "final": "CLOSE_NO_ACTION",
+   "pipeline": "CLOSE_NO_ACTION"
+  },
+  "CASE-GEN062": {
+   "final": "CLOSE_NO_ACTION",
+   "pipeline": "CLOSE_NO_ACTION"
+  },
+  "CASE-HRD05": {
+   "final": "SAR_REVIEW_L2",
+   "pipeline": "ESCALATE_L2"
+  },
+  "CASE-STR01": {
+   "final": "SAR_REVIEW_L2",
+   "pipeline": "ESCALATE_L2"
+  },
+  "CASE-V201": {
+   "final": "ESCALATE_L2",
+   "pipeline": "ESCALATE_L2"
+  },
+  "CASE-V202": {
+   "final": "ESCALATE_L2",
+   "pipeline": "ESCALATE_L2"
+  },
+  "CASE-V203": {
+   "final": "ESCALATE_L2",
+   "pipeline": "ESCALATE_L2"
+  },
+  "CASE-V204": {
+   "final": "ESCALATE_L2",
+   "pipeline": "ESCALATE_L2"
+  },
+  "CASE-V205": {
+   "final": "ESCALATE_L2",
+   "pipeline": "ESCALATE_L2"
+  },
+  "CASE-V206": {
+   "final": "ESCALATE_L2",
+   "pipeline": "ESCALATE_L2"
+  },
+  "CASE-V207": {
+   "final": "ESCALATE_L2",
+   "pipeline": "ESCALATE_L2"
+  },
+  "CASE-V208": {
+   "final": "ESCALATE_L2",
+   "pipeline": "ESCALATE_L2"
+  },
+  "CASE-V209": {
+   "final": "ESCALATE_L2",
+   "pipeline": "ESCALATE_L2"
+  },
+  "CASE-V210": {
+   "final": "ESCALATE_L2",
+   "pipeline": "ESCALATE_L2"
+  },
+  "CASE-V211": {
+   "final": "ESCALATE_L2",
+   "pipeline": "ESCALATE_L2"
+  },
+  "CASE-V212": {
+   "final": "ESCALATE_L2",
+   "pipeline": "ESCALATE_L2"
+  },
+  "CASE-V213": {
+   "final": "ESCALATE_L2",
+   "pipeline": "ESCALATE_L2"
+  },
+  "CASE-V214": {
+   "final": "ESCALATE_L2",
+   "pipeline": "ESCALATE_L2"
+  },
+  "CASE-V215": {
+   "final": "ESCALATE_L2",
+   "pipeline": "ESCALATE_L2"
+  },
+  "CASE-V216": {
+   "final": "ESCALATE_L2",
+   "pipeline": "ESCALATE_L2"
+  },
+  "CASE-V217": {
+   "final": "ESCALATE_L2",
+   "pipeline": "ESCALATE_L2"
+  },
+  "CASE-V218": {
+   "final": "ESCALATE_L2",
+   "pipeline": "ESCALATE_L2"
+  },
+  "CASE-V219": {
+   "final": "CLOSE_NO_ACTION",
+   "pipeline": "CLOSE_NO_ACTION"
+  },
+  "CASE-V220": {
+   "final": "CLOSE_NO_ACTION",
+   "pipeline": "CLOSE_NO_ACTION"
+  },
+  "CASE-V221": {
+   "final": "CLOSE_NO_ACTION",
+   "pipeline": "CLOSE_NO_ACTION"
+  },
+  "CASE-V222": {
+   "final": "CLOSE_NO_ACTION",
+   "pipeline": "CLOSE_NO_ACTION"
+  },
+  "CASE-V223": {
+   "final": "CLOSE_NO_ACTION",
+   "pipeline": "CLOSE_NO_ACTION"
+  },
+  "CASE-V224": {
+   "final": "CLOSE_NO_ACTION",
+   "pipeline": "CLOSE_NO_ACTION"
+  },
+  "CASE-V301": {
+   "final": "ESCALATE_L2",
+   "pipeline": "ESCALATE_L2"
+  },
+  "CASE-V302": {
+   "final": "ESCALATE_L2",
+   "pipeline": "ESCALATE_L2"
+  },
+  "CASE-V303": {
+   "final": "ESCALATE_L2",
+   "pipeline": "ESCALATE_L2"
+  },
+  "CASE-V304": {
+   "final": "CLOSE_NO_ACTION",
+   "pipeline": "CLOSE_NO_ACTION"
+  },
+  "CASE-V305": {
+   "final": "SAR_REVIEW_L2",
+   "pipeline": "SAR_REVIEW_L2"
+  },
+  "CASE-V306": {
+   "final": "ESCALATE_L2",
+   "pipeline": "ESCALATE_L2"
+  },
+  "CASE-V307": {
+   "final": "ESCALATE_L2",
+   "pipeline": "ESCALATE_L2"
+  },
+  "CASE-V308": {
+   "final": "CLOSE_NO_ACTION",
+   "pipeline": "CLOSE_NO_ACTION"
+  },
+  "CASE-V309": {
+   "final": "ESCALATE_L2",
+   "pipeline": "ESCALATE_L2"
+  },
+  "CASE-V310": {
+   "final": "ESCALATE_L2",
+   "pipeline": "ESCALATE_L2"
+  },
+  "CASE-V311": {
+   "final": "ESCALATE_L2",
+   "pipeline": "ESCALATE_L2"
+  },
+  "CASE-V312": {
+   "final": "CLOSE_NO_ACTION",
+   "pipeline": "CLOSE_NO_ACTION"
+  },
+  "CASE-V313": {
+   "final": "ESCALATE_L2",
+   "pipeline": "ESCALATE_L2"
+  },
+  "CASE-V314": {
+   "final": "ESCALATE_L2",
+   "pipeline": "ESCALATE_L2"
+  },
+  "CASE-V315": {
+   "final": "ESCALATE_L2",
+   "pipeline": "ESCALATE_L2"
+  },
+  "CASE-V316": {
+   "final": "ESCALATE_L2",
+   "pipeline": "ESCALATE_L2"
+  },
+  "CASE-V317": {
+   "final": "ESCALATE_L2",
+   "pipeline": "ESCALATE_L2"
+  },
+  "CASE-V318": {
+   "final": "ESCALATE_L2",
+   "pipeline": "ESCALATE_L2"
+  },
+  "CASE-V319": {
+   "final": "ESCALATE_L2",
+   "pipeline": "ESCALATE_L2"
+  },
+  "CASE-V320": {
+   "final": "CLOSE_NO_ACTION",
+   "pipeline": "CLOSE_NO_ACTION"
+  },
+  "CASE-V321": {
+   "final": "ESCALATE_L2",
+   "pipeline": "ESCALATE_L2"
+  },
+  "CASE-V322": {
+   "final": "ESCALATE_L2",
+   "pipeline": "ESCALATE_L2"
+  },
+  "CASE-V323": {
+   "final": "ESCALATE_L2",
+   "pipeline": "ESCALATE_L2"
+  },
+  "CASE-V324": {
+   "final": "CLOSE_NO_ACTION",
+   "pipeline": "CLOSE_NO_ACTION"
+  },
+  "CASE-V401": {
+   "final": "ESCALATE_L2",
+   "pipeline": "ESCALATE_L2"
+  },
+  "CASE-V402": {
+   "final": "ESCALATE_L2",
+   "pipeline": "ESCALATE_L2"
+  },
+  "CASE-V403": {
+   "final": "ESCALATE_L2",
+   "pipeline": "ESCALATE_L2"
+  },
+  "CASE-V404": {
+   "final": "CLOSE_NO_ACTION",
+   "pipeline": "CLOSE_NO_ACTION"
+  },
+  "CASE-V405": {
+   "final": "ESCALATE_L2",
+   "pipeline": "ESCALATE_L2"
+  },
+  "CASE-V406": {
+   "final": "ESCALATE_L2",
+   "pipeline": "ESCALATE_L2"
+  },
+  "CASE-V407": {
+   "final": "ESCALATE_L2",
+   "pipeline": "ESCALATE_L2"
+  },
+  "CASE-V408": {
+   "final": "CLOSE_NO_ACTION",
+   "pipeline": "CLOSE_NO_ACTION"
+  },
+  "CASE-V409": {
+   "final": "ESCALATE_L2",
+   "pipeline": "ESCALATE_L2"
+  },
+  "CASE-V410": {
+   "final": "ESCALATE_L2",
+   "pipeline": "ESCALATE_L2"
+  },
+  "CASE-V411": {
+   "final": "ESCALATE_L2",
+   "pipeline": "ESCALATE_L2"
+  },
+  "CASE-V412": {
+   "final": "ESCALATE_L2",
+   "pipeline": "ESCALATE_L2"
+  },
+  "CASE-V413": {
+   "final": "ESCALATE_L2",
+   "pipeline": "ESCALATE_L2"
+  },
+  "CASE-V414": {
+   "final": "ESCALATE_L2",
+   "pipeline": "ESCALATE_L2"
+  },
+  "CASE-V415": {
+   "final": "ESCALATE_L2",
+   "pipeline": "ESCALATE_L2"
+  },
+  "CASE-V416": {
+   "final": "ESCALATE_L2",
+   "pipeline": "ESCALATE_L2"
+  },
+  "CASE-V417": {
+   "final": "ESCALATE_L2",
+   "pipeline": "ESCALATE_L2"
+  },
+  "CASE-V418": {
+   "final": "ESCALATE_L2",
+   "pipeline": "ESCALATE_L2"
+  },
+  "CASE-V419": {
+   "final": "ESCALATE_L2",
+   "pipeline": "ESCALATE_L2"
+  },
+  "CASE-V420": {
+   "final": "CLOSE_NO_ACTION",
+   "pipeline": "CLOSE_NO_ACTION"
+  },
+  "CASE-V421": {
+   "final": "ESCALATE_L2",
+   "pipeline": "ESCALATE_L2"
+  },
+  "CASE-V422": {
+   "final": "ESCALATE_L2",
+   "pipeline": "ESCALATE_L2"
+  },
+  "CASE-V423": {
+   "final": "ESCALATE_L2",
+   "pipeline": "ESCALATE_L2"
+  },
+  "CASE-V424": {
+   "final": "CLOSE_NO_ACTION",
+   "pipeline": "CLOSE_NO_ACTION"
+  },
+  "CASE-V425": {
+   "final": "ESCALATE_L2",
+   "pipeline": "ESCALATE_L2"
+  },
+  "CASE-V426": {
+   "final": "ESCALATE_L2",
+   "pipeline": "ESCALATE_L2"
+  },
+  "CASE-V427": {
+   "final": "ESCALATE_L2",
+   "pipeline": "ESCALATE_L2"
+  },
+  "CASE-V428": {
+   "final": "CLOSE_NO_ACTION",
+   "pipeline": "CLOSE_NO_ACTION"
+  },
+  "CASE-V429": {
+   "final": "ESCALATE_L2",
+   "pipeline": "ESCALATE_L2"
+  },
+  "CASE-V430": {
+   "final": "ESCALATE_L2",
+   "pipeline": "ESCALATE_L2"
+  },
+  "CASE-V431": {
+   "final": "ESCALATE_L2",
+   "pipeline": "ESCALATE_L2"
+  },
+  "CASE-V432": {
+   "final": "CLOSE_NO_ACTION",
+   "pipeline": "CLOSE_NO_ACTION"
+  },
+  "CASE-V433": {
+   "final": "ESCALATE_L2",
+   "pipeline": "ESCALATE_L2"
+  },
+  "CASE-V434": {
+   "final": "ESCALATE_L2",
+   "pipeline": "ESCALATE_L2"
+  },
+  "CASE-V435": {
+   "final": "ESCALATE_L2",
+   "pipeline": "ESCALATE_L2"
+  },
+  "CASE-V436": {
+   "final": "CLOSE_NO_ACTION",
+   "pipeline": "CLOSE_NO_ACTION"
+  }
+ },
+ "note": "Pinned per-case decisions. Regenerate only with a deliberate version bump.",
+ "pipeline": "GT_V1+CAL_V1.3+EXPL_V2+DS_V4"
+}

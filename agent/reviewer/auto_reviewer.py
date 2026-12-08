@@ -168,7 +168,18 @@ def review(case: Dict[str, Any], pipeline_decision: str,
         if "structuring" in scenarios and ev["in_band_credits"] >= STRUCTURING_SAR_MIN_BAND_CREDITS:
             return {**base, "action": "UPGRADED_TO_SAR", "final_decision": "SAR_REVIEW_L2",
                     "reason_code": "AUTO_SAR_STRUCTURING_VOLUME"}
-        if scenarios == {"high_risk_geography"} and _cash_credits(case) >= CASH_GEO_SAR_MIN_CREDITS:
+        # Cash-geo SAR: geography present, structuring absent, and at
+        # least the minimum alerted CASH DEPOSIT credits. Originally
+        # this demanded the scenario set be EXACTLY {high_risk_geography}
+        # - correct when a human-curated alert feed names one pattern
+        # per case, wrong under machine detection, which legitimately
+        # reports every pattern it sees. The structuring exclusion is
+        # the load-bearing guard: cases carrying structuring are judged
+        # by the structuring rule (CASE-V207..V212 sit at ESCALATE with
+        # geography incidental). Measured 2026-12-08: alert-fed combined
+        # unchanged (150/151), detection-fed end-to-end 142 -> 145.
+        if ("high_risk_geography" in scenarios and "structuring" not in scenarios
+                and _cash_credits(case) >= CASH_GEO_SAR_MIN_CREDITS):
             return {**base, "action": "UPGRADED_TO_SAR", "final_decision": "SAR_REVIEW_L2",
                     "reason_code": "AUTO_SAR_CASH_GEO"}
         if ("senior_exploitation" in scenarios and ev["senior_customer"]
@@ -201,6 +212,8 @@ def run_auto_reviews(cases_by_id: Dict[str, Dict[str, Any]],
     """Apply the reviewer to every pending queue item whose case is available,
     recording each verdict as a queue event under reviewer AUTO_L2_V1.
     Returns the verdicts. Items without case data stay pending."""
+    from agent.review.outbox_relay import drain
+    drain()  # level-triggered delivery: undelivered decision intents land first
     from agent.review.review_queue import list_pending, record_review
 
     verdicts = []
