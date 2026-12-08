@@ -10,10 +10,14 @@
  "checklist": "91/91 runs pass (justification item N-A until the LLM phase)",
  "note": "Measured on the frozen DS_V2 bench (evals/run_eval.py). The only wrong calls are 8 SAR-tier boundary cases, routed to the human review queue by design. Narrative quality is not yet scored - the LLM justification phase runs against a local model (evals/run_llm_eval.py).",
  "auto_review": {
-  "layer": "AUTO_REVIEW_V1",
+  "layer": "AUTO_REVIEW_V2",
   "combined_right_call_pct": 99.3,
   "sar_boundary_recovery": "8/8",
   "false_upgrades": 1,
+  "evidence_mismatches": 0,
+  "kappa_pipeline_vs_reviewer": 0.167,
+  "kappa_reviewer_vs_expected": 0.942,
+  "kappa_sar_class": null,
   "note": "On the 151-case DS_V4 bench: SAR-boundary recovery 8/8, 0 harmful downgrades, 0 evidence mismatches; sole remaining error is CASE-GEN025, the priced false upgrade."
  },
  "rag": {

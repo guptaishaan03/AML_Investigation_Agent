@@ -139,3 +139,13 @@ on point-in-time correctness.
   reads as -3 net - rejected on the table, not on instinct);
   evals/export_dispositions.py turns recorded verdicts into eval
   data (104 dispositions, layer_version stamped). (2026-12-08)
+- S3 reexamination, third research pass (2026-12-08): SR 11-7 model
+  risk (docs/VALIDATION.md - including the independence limit
+  stated plainly), Cohen's kappa with its degeneracy guard
+  (reviewer-vs-expected 0.942), maker-checker independence (the
+  cross-check now runs the reviewer's own dedup code), the
+  OVERRIDE appeal path in the queue, Little's-Law queue health,
+  and a designed acceptance-sampling audit plan whose
+  near-boundary stratum surfaces exactly the below-the-line cases
+  (V207..V212). Deming's anti-tampering rule recorded: thresholds
+  move on special-cause audit evidence, never on single misses.

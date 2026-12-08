@@ -30,3 +30,11 @@ def test_reviewer_never_acts_outside_its_declared_boundary():
         assert v["final_decision"] not in BOUNDARY["never"]
         checked += 1
     assert checked > 100  # the whole routed bench, not a sample
+
+
+def test_out_of_scope_input_is_returned_untouched():
+    from agent.reviewer.auto_reviewer import review
+    case = json.loads((ROOT / "evals" / "cases" / "CASE-GEN001.json").read_text())
+    v = review(case, "CLOSE_NO_ACTION", [], {})
+    assert v["action"] == "STILL_PENDING" and v["reason_code"] == "AUTO_OUT_OF_SCOPE"
+    assert v["final_decision"] == "CLOSE_NO_ACTION"  # untouched, never confirmed or upgraded

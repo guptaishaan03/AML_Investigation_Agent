@@ -190,3 +190,68 @@ def list_pending(db_path: Optional[Path] = None) -> List[Dict[str, Any]]:
     finally:
         conn.close()
     return [s for s in (get_state(q, db_path=db_path) for q in ids) if s and s["status"] == "PENDING"]
+
+
+OVERRIDE_REASON_CODES = {
+    "OVERRIDE_NEW_EVIDENCE",    # evidence the reviewer never saw
+    "OVERRIDE_RULE_ERROR",      # the rule itself misfired - feeds rule review
+    "OVERRIDE_POLICY_CALL",     # a human authority's judgment call
+}
+
+
+def record_override(queue_id: str, new_decision: str, reason_code: str,
+                    reviewer: str, note: str = "",
+                    db_path: Optional[Path] = None) -> Dict[str, Any]:
+    """Supersede a recorded verdict with a human authority's decision.
+
+    The appeal path (the Oversight-Board lesson): an auto-verdict that
+    cannot be overturned is a dead end, and a reversal that changes
+    nothing upstream is a pressure valve, not a correction. An
+    override is a first-class event appended to the same history - the
+    original verdict stays visible beneath it - and OVERRIDE_RULE_ERROR
+    overrides are the designed feed into rule review. Only a REVIEWED
+    item can be overridden, and only to a valid decision.
+    """
+    if reason_code not in OVERRIDE_REASON_CODES:
+        raise ValueError(f"unknown override reason_code {reason_code!r}")
+    if new_decision not in ESCALATE_SIDE | {"CLOSE_NO_ACTION"}:
+        raise ValueError(f"unknown decision {new_decision!r}")
+    if reason_code == "OVERRIDE_POLICY_CALL" and not note.strip():
+        raise ValueError("OVERRIDE_POLICY_CALL requires a note")
+    state = get_state(queue_id, db_path=db_path)
+    if state is None:
+        raise ValueError(f"queue item {queue_id} not found")
+    if state["status"] != "REVIEWED":
+        raise ValueError(f"queue item {queue_id} is {state['status']}, not REVIEWED - "
+                         "only a recorded verdict can be overridden")
+    conn = _connect(db_path)
+    try:
+        conn.execute(
+            "INSERT INTO review_events (queue_id, event_type, recorded_at, case_id, decision, payload_json)"
+            " VALUES (?, 'OVERRIDE', ?, ?, ?, ?)",
+            (queue_id, _now(), state["case_id"], new_decision,
+             json.dumps({"reason_code": reason_code, "reviewer": reviewer, "note": note,
+                         "supersedes": state["decision"]})))
+        conn.commit()
+    finally:
+        conn.close()
+    return get_state(queue_id, db_path=db_path)
+
+
+def pending_stats(db_path: Optional[Path] = None, max_wait_hours: float = 72.0) -> Dict[str, Any]:
+    """Queue health under Little's Law (L = lambda * W): depth alone
+    hides starvation, so report the oldest pending item's age and how
+    many items have waited past the maximum - the population a
+    priority scheme without aging silently abandons."""
+    items = list_pending(db_path=db_path)
+    now = datetime.now(timezone.utc)
+    ages = []
+    for it in items:
+        hist = it.get("history") or []
+        ts = hist[0]["at"] if hist else None
+        if ts:
+            ages.append((now - datetime.fromisoformat(ts)).total_seconds() / 3600.0)
+    return {"pending": len(items),
+            "oldest_age_hours": round(max(ages), 1) if ages else 0.0,
+            "over_max_wait": sum(1 for a in ages if a > max_wait_hours),
+            "max_wait_hours": max_wait_hours}

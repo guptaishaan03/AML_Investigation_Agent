@@ -94,18 +94,37 @@ def _is_senior(case: Dict[str, Any]) -> bool:
     return bool(m and int(m.group(1)) >= 75)
 
 
+def _dedup_independent(ledger: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
+    """The reviewer's private de-duplication: first occurrence of each
+    txn_id wins - the same declared semantics as the substrate, an
+    independent implementation (see evidence())."""
+    seen: set = set()
+    out = []
+    for t in ledger:
+        tid = t.get("txn_id")
+        if tid not in seen:
+            seen.add(tid)
+            out.append(t)
+    return out
+
+
 def evidence(case: Dict[str, Any], records: List[Dict[str, Any]],
              figures: Dict[str, float]) -> Dict[str, Any]:
     """The second-look evidence pack, computed from the case record.
 
-    All arithmetic runs on the de-duplicated ledger (the findings
-    substrate's semantics): a txn_id is one transaction, however many
-    times the raw feed repeats it."""
+    All arithmetic runs on the de-duplicated ledger: a txn_id is one
+    transaction, however many times the raw feed repeats it. The
+    de-duplication SEMANTICS are a declared shared decision (the
+    data-quality programme's rule), but the CODE is this module's own
+    (_dedup_independent below) - maker-checker independence (the
+    segregation-of-duties literature) demands the checker not import
+    the maker's arithmetic: a bug in the findings substrate's dedup
+    must not be able to move both sides of the cross-check together
+    and pass silently."""
     from agent.data_quality import flag_codes
-    from agent.findings.build_findings import dedup
 
     raw_ledger = case.get("ledger", [])
-    ledger = dedup(raw_ledger)
+    ledger = _dedup_independent(raw_ledger)
     seen: set = set()
     duplicate_ids = sorted({t["txn_id"] for t in raw_ledger
                             if t["txn_id"] in seen or seen.add(t["txn_id"])})
@@ -212,10 +231,8 @@ def review(case: Dict[str, Any], pipeline_decision: str,
 
 
 def _cash_credits(case: Dict[str, Any]) -> int:
-    from agent.findings.build_findings import dedup
-
     alerted_ids = {t for a in case.get("alerts", []) for t in a.get("alerted_txn_ids", [])}
-    return len([t for t in dedup(case.get("ledger", []))
+    return len([t for t in _dedup_independent(case.get("ledger", []))
                 if t.get("txn_id") in alerted_ids and t.get("direction") == "credit"
                 and t.get("counterparty") == "CASH DEPOSIT"])
 
