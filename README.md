@@ -14,7 +14,7 @@ probabilistic, correctness may not.*
 ## Measured results
 
 Frozen bench, 151 synthetic investigation cases (dataset v4 — including fifteen typologies derived from famous real-world cases: Deutsche Bank mirror trading, the Russian Laundromat, BCCI loan-backs, Crown cuckoo smurfing, Tornado Cash mixer flows, PPP-loan dissipation, and more), pipeline
-`GT_V1+CAL_V1.2+EXPL_V2+DS_V4`, scored with asymmetric costs (a missed escalation
+`GT_V1+CAL_V1.3+EXPL_V2+DS_V4`, scored with asymmetric costs (a missed escalation
 costs 4× an over-escalation) and a separate record-quality gate:
 
 | Metric | Result |

@@ -40,7 +40,7 @@ def get_case_record(case: Dict[str, Any]) -> Dict[str, Any]:
 
 def investigate(case: Dict[str, Any]) -> Dict[str, Any]:
     """The measured pipeline composition: policy engine, calibration
-    floor, explanation layer (GT_V1+CAL_V1.2+EXPL_V2)."""
+    floor, explanation layer (GT_V1+CAL_V1.3+EXPL_V2)."""
     sys.path.insert(0, str(ROOT / "evals"))
     from bridge import to_enriched
     from ..calibration.movement_floor import apply_movement_floor

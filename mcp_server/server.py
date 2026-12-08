@@ -123,7 +123,7 @@ class InvestigationResult(BaseModel):
 def investigate_case(case_id: str) -> InvestigationResult:
     """Run the full measured investigation pipeline on a bench case:
     policy engine, then the calibration floor, then the explanation
-    layer - the same composition the bench scores (GT_V1+CAL_V1.2+
+    layer - the same composition the bench scores (GT_V1+CAL_V1.3+
     EXPL_V2). Returns the final decision (the policy stack is the only
     decider), the engine's raw decision, and each layer's record.
     """

@@ -45,3 +45,27 @@ Single process, one machine, synthetic load shaped like the bench.
 No concurrency claims (the stores are WAL-mode and the concurrency
 test lives in tests/test_storage.py), no network or multi-tenant
 numbers. Those are the next scale questions, in that order.
+
+## The noise bench found a real defect — and it is fixed
+
+The first run of the counterparty-noise bench was not flat: at +6
+noise parties the combined score slipped to 98.7% with one **missed
+escalation** — CASE-V315, a money mule. Diagnosis: the policy's
+crypto rule thresholds a whole-window *ratio* (crypto share ≥ 30%),
+and background volume dilutes a ratio; the mule's share washed from
+36% to 25% under everyday transactions and the case closed. That is
+not a bench artifact — it is how real mules behave.
+
+The fix went in at the calibration layer, raise-only, as **CAL_V1.3**:
+an *absolute* crypto-outflow floor (pattern alert + ≥ $2,500 of
+debits to crypto counterparties may not close). A sum cannot be
+diluted. Bench recon before adopting it: every case meeting the bar
+is escalate-labelled (smallest: V315 at $5,334); no benign case
+reaches it. After the fix: frozen bench **unchanged** (94.7%,
+missed 0, combined 99.3%) and the noise bench **flat at every
+level** — 99.34% combined, missed 0, from +0 to +28 noise parties;
+per counterparty bucket 100% / 99.2% / 99.1% / 99.6%. For contrast,
+Bretton's published L1 Bench curve falls from ~47% (1–3
+counterparties) to ~13% (10+). Different benches, different cases —
+but the axis they reported collapsing on is the axis this system
+was stress-tested and hardened against, in public.

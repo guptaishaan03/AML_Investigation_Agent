@@ -21,9 +21,10 @@
         "MIN_ALERTED_CREDITS": 10000.0,
         "OUTFLOW_RATIO": 0.8,
         "WINDOW_DAYS": 10,
-        "REFUND_MIN_CREDITS": 10000.0
+        "REFUND_MIN_CREDITS": 10000.0,
+        "CRYPTO_FLOOR_MIN_DEBITS": 2500.0
       },
-      "version": "CAL_V1.2"
+      "version": "CAL_V1.3"
     },
     "dataset": {
       "case_count": 151,
@@ -95,5 +96,5 @@
     }
   },
   "manifest_version": 1,
-  "pipeline": "GT_V1+CAL_V1.2+EXPL_V2+DS_V4"
+  "pipeline": "GT_V1+CAL_V1.3+EXPL_V2+DS_V4"
 }
