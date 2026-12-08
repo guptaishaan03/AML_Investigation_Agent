@@ -1,5 +1,14 @@
 """Detection layer: find the patterns in a raw ledger, with no alerts given.
 
+Windows (DDIA Ch. 11 discipline - every detector declares its
+window): all detectors read the case's review window as given;
+span-sensitive detectors state their own bounds inline (14 days for
+the profile burst and the smurf span, 2 days for check-kiting
+float, 45 days for the large-value silence). Transactions are
+processed in event time: the de-duplicated ledger is sorted by
+(date, txn_id) before any detector runs, so a feed delivered out
+of order produces byte-identical alerts.
+
 Bretton's stated scope starts at the alert - their agents investigate
 alerts other systems generate. This layer is the part they do not do:
 deterministic detectors over the transaction ledger (+ customer
@@ -40,14 +49,16 @@ def detect(case: Dict[str, Any]) -> List[Dict[str, Any]]:
     scan, never silently absorbed here.
     """
     from agent.data_quality import flag_codes
-    if "CONFLICTING_TXN_ID" in flag_codes(case):
-        raise ValueError("corrupt input: conflicting transaction ids - "
+    corrupt = {"CONFLICTING_TXN_ID", "BAD_DATE", "INVALID_DIRECTION"} & set(flag_codes(case))
+    if corrupt:
+        raise ValueError(f"corrupt input: {sorted(corrupt)} - "
                          "run the data-quality scan and fix the feed first")
     seen, led = set(), []
     for t in case["ledger"]:
         if t["txn_id"] not in seen:
             seen.add(t["txn_id"])
             led.append(t)
+    led.sort(key=lambda t: (t["date"], t["txn_id"]))  # event-time order, always
     credits = [t for t in led if t["direction"] == "credit"]
     debits = [t for t in led if t["direction"] == "debit"]
     total_in = sum(t["amount"] for t in credits)

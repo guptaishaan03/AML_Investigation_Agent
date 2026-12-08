@@ -11,8 +11,15 @@ is never overwritten: both rows stay, which is what makes the
 replay auditable.
 
 This store is a derived cache, not the system of record: the
-append-only audit log remains authoritative, and this table can be
-dropped and rebuilt by replaying decisions at any time.
+append-only audit log remains authoritative. The table can be
+dropped safely - it rebuilds by RECOMPUTATION (the pipeline is
+deterministic, so re-deciding an input reproduces its row), not by
+log replay; that distinction is deliberate and stated plainly.
+
+Known boundary: the key trusts pipeline_version to change whenever
+decision-relevant code changes. The registry drift check guards the
+mirrored constants; the version string itself is a discipline, and
+this store is where that discipline pays off - or doesn't.
 """
 from __future__ import annotations
 

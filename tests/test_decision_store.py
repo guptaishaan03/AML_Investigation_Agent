@@ -28,3 +28,13 @@ def test_changed_input_is_a_new_decision(tmp_path):
     again = investigate(changed, store_path=store)
     assert again["replayed"] is False  # different input hash: computed fresh
     assert first["replayed"] is False
+
+
+def test_pipeline_versions_are_separate_decisions(tmp_path):
+    from agent.audit import decision_store
+    store = tmp_path / "decisions.db"
+    decision_store.put_decision("C1", "hash-a", "PIPE_V1", {"decision": "ESCALATE_L2"}, db_path=store)
+    decision_store.put_decision("C1", "hash-a", "PIPE_V2", {"decision": "CLOSE_NO_ACTION"}, db_path=store)
+    assert decision_store.get_decision("C1", "hash-a", "PIPE_V1", db_path=store)["decision"] == "ESCALATE_L2"
+    assert decision_store.get_decision("C1", "hash-a", "PIPE_V2", db_path=store)["decision"] == "CLOSE_NO_ACTION"
+    assert decision_store.get_decision("C1", "hash-b", "PIPE_V1", db_path=store) is None

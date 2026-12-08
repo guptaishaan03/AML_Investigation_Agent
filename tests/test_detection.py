@@ -51,3 +51,18 @@ def test_detection_fails_fast_on_corrupt_input():
     led = [_t("x", "credit", 100.0, "A"), _t("x", "credit", 999.0, "B")]
     with pytest.raises(ValueError):
         detect({"customer": {}, "ledger": led})
+
+
+def test_out_of_order_feed_gives_identical_alerts():
+    led = [_t(f"i{i}", "credit", 1800.0, f"PAYER {i}", date=f"2026-10-0{i+1}") for i in range(5)]
+    led.append(_t("o", "debit", 8600.0, "CRYPTO EXCHANGE ONRAMP", date="2026-10-07"))
+    case = {"customer": {}, "ledger": led}
+    shuffled = {"customer": {}, "ledger": list(reversed(led))}
+    assert detect(shuffled) == detect(case)
+
+
+def test_bad_date_fails_fast():
+    import pytest
+    led = [_t("x", "credit", 100.0, "A", date="not-a-date")]
+    with pytest.raises(ValueError):
+        detect({"customer": {}, "ledger": led})
