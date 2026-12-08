@@ -37,7 +37,7 @@ chase 100%. Narrative quality is not yet scored; the LLM phase
 
 Three systems-grade additions, each measured the same way as the core:
 
-- **Automated L2 reviewer** (`agent/reviewer/`, AUTO_REVIEW_V1) — there is
+- **Automated L2 reviewer** (`agent/reviewer/`, AUTO_REVIEW_V2) — there is
   no human review team behind this system, so the queue's second look is
   engineered: a stricter deterministic pass that re-derives the evidence
   pack (in-band credit volume, cash geography, senior-exploitation

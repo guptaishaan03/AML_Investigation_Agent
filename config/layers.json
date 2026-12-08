@@ -12,7 +12,7 @@
         "WEAK_MAX_EXPOSURE": 5000.0,
         "FIGURES_TOLERANCE_ABS": 1.0
       },
-      "version": "AUTO_REVIEW_V1"
+      "version": "AUTO_REVIEW_V2"
     },
     "calibration_floor": {
       "module": "agent/calibration/movement_floor.py",

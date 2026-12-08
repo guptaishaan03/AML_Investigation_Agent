@@ -1,7 +1,7 @@
 """Score the automated L2 reviewer on the frozen bench.
 
 Consumes evals/results/predictions-v5.jsonl (produced by run_eval.py) and the
-case files; applies AUTO_REVIEW_V1 to every routed (escalate-side) case and
+case files; applies AUTO_REVIEW_V2 to every routed (escalate-side) case and
 reports: exact-tier accuracy on the routed set, SAR-boundary recovery (the 8
 cases the pipeline left at ESCALATE_L2 that are truly SAR-tier), false SAR
 upgrades, harmful downgrades, and the combined pipeline+reviewer right-call

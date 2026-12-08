@@ -1,4 +1,4 @@
-"""Automated L2 reviewer (AUTO_REVIEW_V1): the engineered stand-in for the
+"""Automated L2 reviewer (AUTO_REVIEW_V2): the engineered stand-in for the
 human review queue.
 
 The pipeline routes escalate-side finals to a queue because the SAR call was
@@ -25,7 +25,7 @@ What the bench taught this layer (all measured, see the scorecard):
     (missed -1.0 vs over -0.25) prices that trade in its favour. GEN025 is
     reported as the rule's known cost in every scorecard.
 
-Capability additions (AUTO_REVIEW_V1, second pass):
+Capability additions (AUTO_REVIEW_V2, second pass):
   * Four-eyes cross-check: the reviewer recomputes the alerted total from
     the raw ledger and compares it with the pipeline's supplied figures.
     A disagreement beyond tolerance means the record itself cannot be
@@ -56,7 +56,21 @@ import re
 from pathlib import Path
 from typing import Any, Dict, List, Optional
 
-LAYER_VERSION = "AUTO_REVIEW_V1"
+LAYER_VERSION = "AUTO_REVIEW_V2"
+
+# The accountability boundary, declared in code (DMLS Ch. 11: a human
+# stays accountable for outcomes; automation acts only inside declared
+# limits). This reviewer may only refine an escalate-side decision -
+# confirm it, upgrade it to SAR tier, downgrade it one step to L1, or
+# leave it pending for a human. It may NEVER close a case, never mind
+# invent a decision for a case the pipeline closed. The invariant is
+# enforced by test over the whole bench, not just written here.
+BOUNDARY = {
+    "may_act_on": {"L1_REVIEW", "ESCALATE_L2", "SAR_REVIEW_L2"},
+    "actions": {"CONFIRMED", "UPGRADED_TO_SAR", "DOWNGRADED_TO_L1", "STILL_PENDING"},
+    "finals_within": {"L1_REVIEW", "ESCALATE_L2", "SAR_REVIEW_L2"},
+    "never": {"CLOSE_NO_ACTION"},
+}
 REVIEWER_ID = "AUTO_L2_V1"
 
 # Versioned thresholds (mirrored in config/layers.json; drift fails CI).
@@ -233,6 +247,6 @@ def run_auto_reviews(cases_by_id: Dict[str, Dict[str, Any]],
             continue
         record_review(item["queue_id"], verdict["action"], verdict["reason_code"],
                       reviewer=REVIEWER_ID, note=json.dumps(verdict["evidence"]),
-                      db_path=db_path)
+                      db_path=db_path, extra={"layer_version": LAYER_VERSION})
         verdicts.append({"case_id": item["case_id"], **verdict})
     return verdicts

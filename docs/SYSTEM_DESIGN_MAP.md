@@ -131,3 +131,11 @@ on point-in-time correctness.
   pinning all 151 per-case decisions in CI. Dormant reactivation
   documented as a data gap (no prior-period baseline in the case
   schema), not a detector gap.
+- S3 Reviewer: AUTO_REVIEW_V2 (the CASH_GEO change now carries the
+  version bump it always needed); the accountability boundary is
+  declared in code and enforced by a bench-wide invariant test;
+  evals/run_reviewer_shadow.py shadow-runs any candidate reviewer
+  and reconciles divergences (demo: raising the cash-geo bar to 6
+  reads as -3 net - rejected on the table, not on instinct);
+  evals/export_dispositions.py turns recorded verdicts into eval
+  data (104 dispositions, layer_version stamped). (2026-12-08)

@@ -32,7 +32,7 @@ REASON_CODES = {
     "DOCUMENTED_EXPLANATION",     # verified evidence closes it after all
     "DUPLICATE_OR_SYSTEM_ALERT",  # alert artefact, not a case
     "OTHER",                      # requires a note
-    # Machine reason codes (automated L2 reviewer, AUTO_REVIEW_V1). Only
+    # Machine reason codes (automated L2 reviewer, AUTO_REVIEW_V2). Only
     # events whose reviewer is AUTO_L2_V1 may carry these; the human UI
     # offers the human subset above.
     "AUTO_SAR_STRUCTURING_VOLUME",
@@ -131,7 +131,8 @@ def enqueue(case_id: str, final_decision: str, pipeline_record: Dict[str, Any],
 
 
 def record_review(queue_id: str, action: str, reason_code: str, reviewer: str,
-                  note: str = "", db_path: Optional[Path] = None) -> Dict[str, Any]:
+                  note: str = "", db_path: Optional[Path] = None,
+                  extra: Optional[Dict[str, Any]] = None) -> Dict[str, Any]:
     """Append a reviewer action. Raises ValueError on bad action/reason or a
     review of a case that is not pending."""
     if action not in ACTIONS:
@@ -152,7 +153,8 @@ def record_review(queue_id: str, action: str, reason_code: str, reviewer: str,
             "INSERT INTO review_events (queue_id, event_type, recorded_at, case_id, decision, payload_json)"
             " VALUES (?, ?, ?, ?, ?, ?)",
             (queue_id, action, _now(), state["case_id"], new_decision,
-             json.dumps({"reason_code": reason_code, "reviewer": reviewer, "note": note})))
+             json.dumps({"reason_code": reason_code, "reviewer": reviewer, "note": note,
+                         **(extra or {})})))
         conn.commit()
     finally:
         conn.close()

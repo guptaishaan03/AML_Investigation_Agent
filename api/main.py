@@ -418,7 +418,7 @@ def get_bench_queue() -> Dict[str, Any]:
 
 @app.post("/api/review-queue/auto-review")
 def post_auto_review() -> Dict[str, Any]:
-    """Run the automated L2 reviewer (AUTO_REVIEW_V1) over the bench review
+    """Run the automated L2 reviewer (AUTO_REVIEW_V2) over the bench review
     queue. This is the engineered replacement for a human review shift: every
     pending item with bench case data gets a verdict recorded as a queue
     event under reviewer AUTO_L2_V1. Items it cannot resolve stay pending."""
