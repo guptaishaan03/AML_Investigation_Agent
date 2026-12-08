@@ -180,10 +180,24 @@ def detect(case: Dict[str, Any]) -> List[Dict[str, Any]]:
     if len(loan_pairs) >= 4:
         alerts.append(_alert("loan_back", loan_pairs,
                              "deposits matched same-day by equal 'loans' to an affiliate lender"))
-    stranger_out = [t for t in debits if t["counterparty"] not in payers and t["amount"] >= 2000]
-    if stranger_out and credits and len(payers) >= 2:
+    # Overpayment/refund, tightened by the yield instrument: the first
+    # version (any >= $2,000 debit to a non-payer) fired on 97 of 151
+    # cases - an alert-fatigue machine whose 2/4 recall did not justify
+    # it. The typology's real shape is proportional: a large credit in
+    # from one party, then a substantial part of it paid out to a third
+    # party who never paid in. Require that proportion explicitly.
+    stranger_out = []
+    for d in debits:
+        if d["counterparty"] in payers or d["amount"] < 2000:
+            continue
+        prior = [c for c in credits if c["counterparty"] != d["counterparty"]
+                 and 0 <= (_d(d["date"]) - _d(c["date"])).days <= 10
+                 and c["amount"] >= 1.5 * d["amount"]]
+        if prior:
+            stranger_out.append(d)
+    if stranger_out and len(payers) >= 2:
         alerts.append(_alert("overpayment_refund", credits + stranger_out,
-                             "money paid out to a party that never paid in - refund-to-third-party shape"))
+                             "large credit in, then a substantial share paid to a third party who never paid in"))
     lender_in = [t for t in credits if ("LENDER" in t["counterparty"].upper()
                                          or "SBA" in t["counterparty"].upper()) and t["amount"] >= 50000]
     luxury = [t for t in debits if any(k in t["counterparty"].upper()

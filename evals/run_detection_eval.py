@@ -72,6 +72,21 @@ def main() -> None:
         e2e_rows.append({"case_id": case["case_id"], "expected": expected,
                          "e2e_decision": final, "ok": ok,
                          "planted": sorted(planted), "found": sorted(found)})
+    # Alert-quality instrument (Ewaschuk's rule: an alert class is
+    # judged by its disposition rate, and chronically non-actionable
+    # classes get deleted, not tuned forever): for each scenario,
+    # when it fired, how did the case end?
+    from collections import Counter
+    fired_rows = {}
+    for row in e2e_rows:
+        for s in row["found"]:
+            fired_rows.setdefault(s, Counter())[row["e2e_decision"]] += 1
+    print("detector yield (final decision when the scenario fired):")
+    for s in sorted(fired_rows):
+        c = fired_rows[s]
+        n = sum(c.values())
+        esc = sum(v for k, v in c.items() if k != "CLOSE_NO_ACTION")
+        print(f"  {s:28s} fired {n:3d}  escalate-side {esc:3d} ({esc / n * 100:.0f}%)  closed {c.get('CLOSE_NO_ACTION', 0)}")
     print("detection recall by scenario:")
     for s in sorted(recall):
         r = recall[s]

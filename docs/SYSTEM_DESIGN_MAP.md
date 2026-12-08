@@ -92,3 +92,33 @@ demanded. Full source list in the research notes.
   decision, changed inputs decide fresh, history never overwritten.
   The MCP server now routes through the one shared composition in
   the harness tools (its duplicate was deleted). (2026-12-08)
+
+## Second-pass research (2026-12-08) - what it changed
+New sources: Streaming Systems + the Dataflow paper (Akidau et
+al.); Treat, "You Cannot Have Exactly-Once Delivery"; Kleppmann,
+Beresford & Svingen (CACM 2019); Richardson's transactional
+outbox; Temporal's determinism discipline; Fowler/Young on event
+sourcing; Burns on level-triggered reconciliation; Software
+Engineering at Google (Hyrum's Law, the Beyonce Rule); Hodgson on
+toggle inventory; Ewaschuk on alerting philosophy; PwC's
+transaction-monitoring benchmark (base rates); Feast/Michelangelo
+on point-in-time correctness.
+- The exactly-once critique qualified Section 2's Stripe
+  principle: the decision store now documents WHY its
+  check-then-act is safe here (deterministic compute, INSERT OR
+  IGNORE, content-addressed keys) and what would break that
+  safety; an 8-thread race test pins one row, one decision.
+- Dataflow's retraction answer became the supersession chain:
+  late data produces a new decision row under a new input hash,
+  never an edit; list_decisions(case_id) reads the chain, and
+  investigate() states its completeness assumption on every
+  result.
+- Ewaschuk's disposition-rate rule became a yield instrument in
+  the detection eval; its first catch (the overpayment detector
+  firing on 97 of 151 cases) was tightened to the typology's
+  proportional shape: 10 fires, same recall, same end-to-end.
+- Named for later sections: transactional outbox + a
+  level-triggered reconciler for the decision->queue handoff
+  (Section 5), rule/flag inventory governance with owners and
+  review dates (Sections 3/8), replay-against-recorded-history
+  tests for any future replay claim (Section 8).

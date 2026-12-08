@@ -16,6 +16,19 @@ dropped safely - it rebuilds by RECOMPUTATION (the pipeline is
 deterministic, so re-deciding an input reproduces its row), not by
 log replay; that distinction is deliberate and stated plainly.
 
+Atomicity, stated precisely (the exactly-once critique - Treat;
+Kleppmann et al., CACM 2019): the lookup and the insert are not one
+transaction, and two concurrent calls for the same input can both
+compute. That race is harmless HERE, for three reasons that must
+stay true: the computation is deterministic (both racers produce
+the identical decision), the insert is INSERT OR IGNORE under the
+content-addressed primary key (one row ever exists per key), and
+keys are content addresses, not caller-chosen labels - so the
+classic failure, one key reused with a different payload silently
+replaying the first result, cannot occur: a different payload IS
+a different key. If any of the three stops being true, the store
+must move to insert-first-then-compute inside one transaction.
+
 Known boundary: the key trusts pipeline_version to change whenever
 decision-relevant code changes. The registry drift check guards the
 mirrored constants; the version string itself is a discipline, and
@@ -63,6 +76,24 @@ def _connect(db_path: Optional[Path] = None) -> sqlite3.Connection:
             conn.executescript(_SCHEMA)
             _INITIALIZED.add(key)
     return conn
+
+
+def list_decisions(case_id: str, db_path: Optional[Path] = None) -> list:
+    """The supersession chain for one case, oldest first. A late
+    transaction or a corrected feed produces a NEW row under a new
+    input hash - the Dataflow answer to changed answers: never
+    overwrite, supersede, so "why was this closed on Tuesday and
+    reopened on Friday?" is answerable from the store itself."""
+    conn = _connect(db_path)
+    try:
+        rows = conn.execute(
+            "SELECT input_hash, pipeline_version, decision_json, recorded_at "
+            "FROM decisions WHERE case_id=? ORDER BY recorded_at", (case_id,)).fetchall()
+        return [{"input_hash": r["input_hash"], "pipeline_version": r["pipeline_version"],
+                 "recorded_at": r["recorded_at"], "decision": json.loads(r["decision_json"])}
+                for r in rows]
+    finally:
+        conn.close()
 
 
 def get_decision(case_id: str, input_hash: str, pipeline_version: str,

@@ -38,3 +38,33 @@ def test_pipeline_versions_are_separate_decisions(tmp_path):
     assert decision_store.get_decision("C1", "hash-a", "PIPE_V1", db_path=store)["decision"] == "ESCALATE_L2"
     assert decision_store.get_decision("C1", "hash-a", "PIPE_V2", db_path=store)["decision"] == "CLOSE_NO_ACTION"
     assert decision_store.get_decision("C1", "hash-b", "PIPE_V1", db_path=store) is None
+
+
+def test_concurrent_retries_store_one_row_and_agree(tmp_path):
+    import threading
+    store = tmp_path / "decisions.db"
+    results = []
+    threads = [threading.Thread(target=lambda: results.append(investigate(CASE, store_path=store)))
+               for _ in range(8)]
+    for t in threads:
+        t.start()
+    for t in threads:
+        t.join()
+    assert len({r["decision"] for r in results}) == 1
+    from agent.audit import decision_store
+    chain = decision_store.list_decisions(CASE["case_id"], db_path=store)
+    assert len(chain) == 1  # one row per key, however many racers
+
+
+def test_supersession_chain_keeps_both_decisions(tmp_path):
+    import copy
+    store = tmp_path / "decisions.db"
+    investigate(CASE, store_path=store)
+    changed = copy.deepcopy(CASE)
+    changed["ledger"].append({"txn_id": "LATE-1", "date": "2026-10-20", "direction": "debit",
+                              "amount": 9900.0, "counterparty": "CRYPTO EXCHANGE ONRAMP",
+                              "description": "late-arriving transaction"})
+    investigate(changed, store_path=store)
+    from agent.audit import decision_store
+    chain = decision_store.list_decisions(CASE["case_id"], db_path=store)
+    assert len(chain) == 2 and chain[0]["input_hash"] != chain[1]["input_hash"]

@@ -69,7 +69,11 @@ def investigate(case: Dict[str, Any], store_path=None) -> Dict[str, Any]:
     floored, floor_rec = apply_movement_floor(case, raw)
     final, expl = apply_explanation_layer(enriched.get("documents", []), floored)
     result = {"decision": final, "engine_decision": raw, "reasons": reasons,
-              "floor": floor_rec, "explanation": expl}
+              "floor": floor_rec, "explanation": expl,
+              "input_completeness": "the case file is treated as the complete "
+                                    "review window (batch); a late transaction "
+                                    "changes the input hash and supersedes this "
+                                    "decision with a new one - it never edits it"}
     decision_store.put_decision(case["case_id"], key_hash, version, result,
                                 db_path=store_path)
     return {**result, "replayed": False}

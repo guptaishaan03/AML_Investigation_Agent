@@ -97,7 +97,7 @@
    "hit": 3
   }
  },
- "benign_fires": 41,
+ "benign_fires": 36,
  "benign_n": 47,
  "e2e_right": 142,
  "n": 151,
@@ -139,7 +139,6 @@
    "found": [
     "funnel_account",
     "money_mule",
-    "overpayment_refund",
     "profile_inconsistent_burst"
    ]
   },
@@ -153,7 +152,6 @@
    ],
    "found": [
     "high_risk_geography",
-    "overpayment_refund",
     "pass_through",
     "profile_inconsistent_burst",
     "structuring"
@@ -169,7 +167,6 @@
    ],
    "found": [
     "high_risk_geography",
-    "overpayment_refund",
     "pass_through",
     "profile_inconsistent_burst",
     "structuring"
@@ -185,7 +182,6 @@
    ],
    "found": [
     "high_risk_geography",
-    "overpayment_refund",
     "pass_through",
     "profile_inconsistent_burst",
     "structuring"
@@ -201,7 +197,6 @@
    ],
    "found": [
     "high_risk_geography",
-    "overpayment_refund",
     "pass_through",
     "profile_inconsistent_burst",
     "structuring"
@@ -217,7 +212,6 @@
    ],
    "found": [
     "high_risk_geography",
-    "overpayment_refund",
     "pass_through",
     "profile_inconsistent_burst",
     "structuring"
@@ -233,7 +227,6 @@
    ],
    "found": [
     "high_risk_geography",
-    "overpayment_refund",
     "pass_through",
     "profile_inconsistent_burst",
     "structuring"
@@ -250,7 +243,6 @@
    "found": [
     "funnel_account",
     "money_mule",
-    "overpayment_refund",
     "profile_inconsistent_burst"
    ]
   },
@@ -265,7 +257,6 @@
    "found": [
     "funnel_account",
     "money_mule",
-    "overpayment_refund",
     "profile_inconsistent_burst"
    ]
   },
@@ -279,7 +270,6 @@
    ],
    "found": [
     "money_mule",
-    "overpayment_refund",
     "pass_through"
    ]
   },
@@ -294,7 +284,6 @@
    "found": [
     "funnel_account",
     "money_mule",
-    "overpayment_refund",
     "profile_inconsistent_burst"
    ]
   },
@@ -309,7 +298,6 @@
    "found": [
     "funnel_account",
     "money_mule",
-    "overpayment_refund",
     "profile_inconsistent_burst"
    ]
   },
@@ -323,7 +311,6 @@
    ],
    "found": [
     "money_mule",
-    "overpayment_refund",
     "pass_through"
    ]
   },
@@ -336,7 +323,6 @@
     "pass_through"
    ],
    "found": [
-    "overpayment_refund",
     "profile_inconsistent_burst",
     "shell_layering"
    ]
@@ -350,7 +336,6 @@
     "pass_through"
    ],
    "found": [
-    "overpayment_refund",
     "profile_inconsistent_burst",
     "shell_layering"
    ]
@@ -364,7 +349,6 @@
     "pass_through"
    ],
    "found": [
-    "overpayment_refund",
     "profile_inconsistent_burst",
     "shell_layering"
    ]
@@ -378,7 +362,6 @@
     "pass_through"
    ],
    "found": [
-    "overpayment_refund",
     "profile_inconsistent_burst",
     "shell_layering"
    ]
@@ -392,7 +375,6 @@
     "pass_through"
    ],
    "found": [
-    "overpayment_refund",
     "profile_inconsistent_burst",
     "shell_layering"
    ]
@@ -406,7 +388,7 @@
     "profile_inconsistent_burst"
    ],
    "found": [
-    "overpayment_refund",
+    "large_wire",
     "profile_inconsistent_burst"
    ]
   },
@@ -419,7 +401,6 @@
     "profile_inconsistent_burst"
    ],
    "found": [
-    "overpayment_refund",
     "pass_through",
     "profile_inconsistent_burst"
    ]
@@ -433,7 +414,7 @@
     "profile_inconsistent_burst"
    ],
    "found": [
-    "overpayment_refund",
+    "large_wire",
     "profile_inconsistent_burst"
    ]
   },
@@ -446,7 +427,6 @@
     "profile_inconsistent_burst"
    ],
    "found": [
-    "overpayment_refund",
     "pass_through",
     "profile_inconsistent_burst"
    ]
@@ -460,7 +440,7 @@
     "profile_inconsistent_burst"
    ],
    "found": [
-    "overpayment_refund",
+    "large_wire",
     "profile_inconsistent_burst"
    ]
   },
@@ -515,7 +495,6 @@
    ],
    "found": [
     "high_risk_geography",
-    "overpayment_refund",
     "pass_through"
    ]
   },
@@ -597,7 +576,6 @@
     "dormant_reactivation"
    ],
    "found": [
-    "overpayment_refund",
     "pass_through",
     "profile_inconsistent_burst"
    ]
@@ -611,7 +589,6 @@
     "dormant_reactivation"
    ],
    "found": [
-    "overpayment_refund",
     "pass_through",
     "profile_inconsistent_burst"
    ]
@@ -625,7 +602,6 @@
     "dormant_reactivation"
    ],
    "found": [
-    "overpayment_refund",
     "pass_through",
     "profile_inconsistent_burst"
    ]
@@ -639,7 +615,6 @@
     "dormant_reactivation"
    ],
    "found": [
-    "overpayment_refund",
     "pass_through",
     "profile_inconsistent_burst"
    ]
@@ -667,7 +642,6 @@
    ],
    "found": [
     "high_risk_geography",
-    "overpayment_refund",
     "structuring"
    ]
   },
@@ -731,9 +705,7 @@
    "planted": [
     "pass_through"
    ],
-   "found": [
-    "overpayment_refund"
-   ]
+   "found": []
   },
   {
    "case_id": "CASE-GEN043",
@@ -743,9 +715,7 @@
    "planted": [
     "pass_through"
    ],
-   "found": [
-    "overpayment_refund"
-   ]
+   "found": []
   },
   {
    "case_id": "CASE-GEN044",
@@ -755,9 +725,7 @@
    "planted": [
     "pass_through"
    ],
-   "found": [
-    "overpayment_refund"
-   ]
+   "found": []
   },
   {
    "case_id": "CASE-GEN045",
@@ -767,9 +735,7 @@
    "planted": [
     "pass_through"
    ],
-   "found": [
-    "overpayment_refund"
-   ]
+   "found": []
   },
   {
    "case_id": "CASE-GEN046",
@@ -779,9 +745,7 @@
    "planted": [
     "pass_through"
    ],
-   "found": [
-    "overpayment_refund"
-   ]
+   "found": []
   },
   {
    "case_id": "CASE-GEN047",
@@ -938,7 +902,6 @@
     "profile_inconsistent_burst"
    ],
    "found": [
-    "overpayment_refund",
     "pass_through"
    ]
   },
@@ -975,7 +938,6 @@
     "profile_inconsistent_burst"
    ],
    "found": [
-    "overpayment_refund",
     "pass_through"
    ]
   },
@@ -1004,7 +966,6 @@
    ],
    "found": [
     "high_risk_geography",
-    "overpayment_refund",
     "pass_through",
     "profile_inconsistent_burst",
     "structuring"
@@ -1021,7 +982,6 @@
    "found": [
     "funnel_account",
     "money_mule",
-    "overpayment_refund",
     "profile_inconsistent_burst"
    ]
   },
@@ -1036,7 +996,6 @@
    "found": [
     "funnel_account",
     "money_mule",
-    "overpayment_refund",
     "profile_inconsistent_burst"
    ]
   },
@@ -1051,7 +1010,6 @@
    "found": [
     "funnel_account",
     "money_mule",
-    "overpayment_refund",
     "profile_inconsistent_burst"
    ]
   },
@@ -1066,7 +1024,6 @@
    "found": [
     "funnel_account",
     "money_mule",
-    "overpayment_refund",
     "profile_inconsistent_burst"
    ]
   },
@@ -1081,7 +1038,6 @@
    "found": [
     "funnel_account",
     "money_mule",
-    "overpayment_refund",
     "profile_inconsistent_burst"
    ]
   },
@@ -1096,7 +1052,6 @@
    "found": [
     "funnel_account",
     "money_mule",
-    "overpayment_refund",
     "profile_inconsistent_burst"
    ]
   },
@@ -1111,7 +1066,6 @@
    ],
    "found": [
     "high_risk_geography",
-    "overpayment_refund",
     "pass_through",
     "profile_inconsistent_burst",
     "structuring"
@@ -1192,7 +1146,6 @@
    ],
    "found": [
     "high_risk_geography",
-    "overpayment_refund",
     "pass_through",
     "profile_inconsistent_burst",
     "structuring"
@@ -1207,7 +1160,6 @@
     "pass_through"
    ],
    "found": [
-    "overpayment_refund",
     "profile_inconsistent_burst",
     "shell_layering"
    ]
@@ -1221,7 +1173,6 @@
     "pass_through"
    ],
    "found": [
-    "overpayment_refund",
     "pass_through",
     "profile_inconsistent_burst",
     "shell_layering"
@@ -1236,7 +1187,6 @@
     "pass_through"
    ],
    "found": [
-    "overpayment_refund",
     "profile_inconsistent_burst",
     "shell_layering"
    ]
@@ -1250,7 +1200,6 @@
     "pass_through"
    ],
    "found": [
-    "overpayment_refund",
     "pass_through",
     "profile_inconsistent_burst",
     "shell_layering"
@@ -1265,7 +1214,6 @@
     "pass_through"
    ],
    "found": [
-    "overpayment_refund",
     "pass_through",
     "profile_inconsistent_burst",
     "shell_layering"
@@ -1280,7 +1228,6 @@
     "pass_through"
    ],
    "found": [
-    "overpayment_refund",
     "pass_through",
     "profile_inconsistent_burst",
     "shell_layering"
@@ -1296,8 +1243,7 @@
    ],
    "found": [
     "funnel_account",
-    "money_mule",
-    "overpayment_refund"
+    "money_mule"
    ]
   },
   {
@@ -1310,8 +1256,7 @@
    ],
    "found": [
     "funnel_account",
-    "money_mule",
-    "overpayment_refund"
+    "money_mule"
    ]
   },
   {
@@ -1324,8 +1269,7 @@
    ],
    "found": [
     "funnel_account",
-    "money_mule",
-    "overpayment_refund"
+    "money_mule"
    ]
   },
   {
@@ -1338,8 +1282,7 @@
    ],
    "found": [
     "funnel_account",
-    "money_mule",
-    "overpayment_refund"
+    "money_mule"
    ]
   },
   {
@@ -1447,7 +1390,6 @@
     "shell_layering"
    ],
    "found": [
-    "overpayment_refund",
     "profile_inconsistent_burst",
     "round_tripping",
     "shell_layering"
@@ -1462,7 +1404,6 @@
     "shell_layering"
    ],
    "found": [
-    "overpayment_refund",
     "profile_inconsistent_burst",
     "round_tripping",
     "shell_layering"
@@ -1477,7 +1418,6 @@
     "shell_layering"
    ],
    "found": [
-    "overpayment_refund",
     "pass_through",
     "shell_layering"
    ]
@@ -1491,7 +1431,6 @@
     "trade_invoice_manipulation"
    ],
    "found": [
-    "overpayment_refund",
     "pass_through",
     "profile_inconsistent_burst",
     "trade_invoice_manipulation"
@@ -1506,7 +1445,6 @@
     "trade_invoice_manipulation"
    ],
    "found": [
-    "overpayment_refund",
     "pass_through",
     "profile_inconsistent_burst"
    ]
@@ -1520,7 +1458,6 @@
     "trade_invoice_manipulation"
    ],
    "found": [
-    "overpayment_refund",
     "pass_through",
     "profile_inconsistent_burst"
    ]
@@ -1548,7 +1485,6 @@
    "found": [
     "funnel_account",
     "money_mule",
-    "overpayment_refund",
     "profile_inconsistent_burst"
    ]
   },
@@ -1563,21 +1499,18 @@
    "found": [
     "funnel_account",
     "money_mule",
-    "overpayment_refund",
     "profile_inconsistent_burst"
    ]
   },
   {
    "case_id": "CASE-V315",
    "expected": "ESCALATE_L2",
-   "e2e_decision": "ESCALATE_L2",
-   "ok": true,
+   "e2e_decision": "CLOSE_NO_ACTION",
+   "ok": false,
    "planted": [
     "money_mule"
    ],
-   "found": [
-    "overpayment_refund"
-   ]
+   "found": []
   },
   {
    "case_id": "CASE-V316",
@@ -1590,7 +1523,6 @@
    "found": [
     "funnel_account",
     "money_mule",
-    "overpayment_refund",
     "profile_inconsistent_burst"
    ]
   },
@@ -1634,7 +1566,6 @@
    ],
    "found": [
     "casino_redemption",
-    "overpayment_refund",
     "pass_through",
     "round_tripping"
    ]
@@ -1664,7 +1595,6 @@
    "found": [
     "funnel_account",
     "money_mule",
-    "overpayment_refund",
     "profile_inconsistent_burst",
     "real_estate_placement"
    ]
@@ -1679,7 +1609,6 @@
    ],
    "found": [
     "money_mule",
-    "overpayment_refund",
     "profile_inconsistent_burst",
     "real_estate_placement",
     "shell_layering"
@@ -1694,7 +1623,6 @@
     "real_estate_placement"
    ],
    "found": [
-    "overpayment_refund",
     "pass_through",
     "profile_inconsistent_burst",
     "real_estate_placement",
@@ -1710,7 +1638,6 @@
     "real_estate_placement"
    ],
    "found": [
-    "overpayment_refund",
     "pass_through",
     "profile_inconsistent_burst",
     "real_estate_placement"
@@ -1719,8 +1646,8 @@
   {
    "case_id": "CASE-V401",
    "expected": "ESCALATE_L2",
-   "e2e_decision": "SAR_REVIEW_L2",
-   "ok": false,
+   "e2e_decision": "ESCALATE_L2",
+   "ok": true,
    "planted": [
     "cuckoo_smurfing"
    ],
@@ -1728,7 +1655,6 @@
     "cuckoo_smurfing",
     "funnel_account",
     "money_mule",
-    "overpayment_refund",
     "profile_inconsistent_burst"
    ]
   },
@@ -1744,7 +1670,6 @@
     "cuckoo_smurfing",
     "funnel_account",
     "money_mule",
-    "overpayment_refund",
     "profile_inconsistent_burst",
     "structuring"
    ]
@@ -1752,8 +1677,8 @@
   {
    "case_id": "CASE-V403",
    "expected": "ESCALATE_L2",
-   "e2e_decision": "SAR_REVIEW_L2",
-   "ok": false,
+   "e2e_decision": "ESCALATE_L2",
+   "ok": true,
    "planted": [
     "cuckoo_smurfing"
    ],
@@ -1761,7 +1686,6 @@
     "cuckoo_smurfing",
     "funnel_account",
     "money_mule",
-    "overpayment_refund",
     "profile_inconsistent_burst"
    ]
   },
@@ -1785,7 +1709,6 @@
    ],
    "found": [
     "loan_back",
-    "overpayment_refund",
     "pass_through",
     "profile_inconsistent_burst",
     "trade_invoice_manipulation"
@@ -1801,7 +1724,6 @@
    ],
    "found": [
     "loan_back",
-    "overpayment_refund",
     "pass_through",
     "profile_inconsistent_burst",
     "trade_invoice_manipulation"
@@ -1816,7 +1738,6 @@
     "loan_back"
    ],
    "found": [
-    "overpayment_refund",
     "pass_through",
     "profile_inconsistent_burst"
    ]
@@ -1845,8 +1766,7 @@
    "found": [
     "funnel_account",
     "hawala_settlement",
-    "money_mule",
-    "overpayment_refund"
+    "money_mule"
    ]
   },
   {
@@ -1860,8 +1780,7 @@
    "found": [
     "funnel_account",
     "hawala_settlement",
-    "money_mule",
-    "overpayment_refund"
+    "money_mule"
    ]
   },
   {
@@ -1874,7 +1793,6 @@
    ],
    "found": [
     "money_mule",
-    "overpayment_refund",
     "pass_through"
    ]
   },
@@ -1889,8 +1807,7 @@
    "found": [
     "funnel_account",
     "hawala_settlement",
-    "money_mule",
-    "overpayment_refund"
+    "money_mule"
    ]
   },
   {
@@ -1903,7 +1820,6 @@
    ],
    "found": [
     "crypto_mixer",
-    "overpayment_refund",
     "trade_invoice_manipulation"
    ]
   },
@@ -1917,7 +1833,6 @@
    ],
    "found": [
     "crypto_mixer",
-    "overpayment_refund",
     "trade_invoice_manipulation"
    ]
   },
@@ -1930,8 +1845,7 @@
     "crypto_mixer"
    ],
    "found": [
-    "crypto_mixer",
-    "overpayment_refund"
+    "crypto_mixer"
    ]
   },
   {
@@ -1944,7 +1858,6 @@
    ],
    "found": [
     "crypto_mixer",
-    "overpayment_refund",
     "trade_invoice_manipulation"
    ]
   },
@@ -2020,7 +1933,6 @@
    ],
    "found": [
     "check_kiting",
-    "overpayment_refund",
     "pass_through",
     "profile_inconsistent_burst"
    ]
@@ -2028,14 +1940,12 @@
   {
    "case_id": "CASE-V423",
    "expected": "ESCALATE_L2",
-   "e2e_decision": "ESCALATE_L2",
-   "ok": true,
+   "e2e_decision": "CLOSE_NO_ACTION",
+   "ok": false,
    "planted": [
     "check_kiting"
    ],
-   "found": [
-    "overpayment_refund"
-   ]
+   "found": []
   },
   {
    "case_id": "CASE-V424",
@@ -2178,7 +2088,6 @@
     "transshipment_intermediary"
    ],
    "found": [
-    "overpayment_refund",
     "pass_through",
     "profile_inconsistent_burst",
     "trade_invoice_manipulation",
