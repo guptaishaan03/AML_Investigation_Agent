@@ -167,3 +167,15 @@ on point-in-time correctness.
   whole-corpus-in-context as considered-and-rejected in
   docs/EMBEDDER_BAKEOFF.md; contextual retrieval found already
   satisfied by verbalise_case.
+- Section 5 (Storage & audit, 2026-12-08): the audit log was
+  append-only by module convention; it is now tamper-evident. Each
+  new row carries prev_hash + entry_hash (a hash chain over the
+  row's canonical content, chained inside the append transaction so
+  racing writers cannot fork it). verify_chain() walks the log:
+  altered content fails with the run_id named, a deleted row breaks
+  the next link, and pre-chain rows count as a legacy prefix (the
+  live log's 62 historical rows verify as legacy; the chain anchors
+  at the next append). storage_check now runs the chain proof with
+  the pragma/integrity battery. Principles: DDIA Ch. 3/12
+  (immutability, derived data), audit-trail integrity expectations
+  from SR 11-7.

@@ -55,6 +55,15 @@ def main() -> int:
             ok = False
         print(f"{name:20s} {status}  journal={r['journal_mode']}  tables={r['tables']}  "
               f"integrity={r['integrity']}  fk_violations={r['foreign_key_violations']}")
+    # The audit log additionally proves its history is untampered
+    # (hash chain, Section 5) whenever the file exists.
+    from agent.audit.audit_log import DEFAULT_DB, verify_chain
+    if DEFAULT_DB.exists():
+        chain = verify_chain()
+        print(f"{'audit chain':20s} {'OK' if chain['ok'] else 'PROBLEM'}  "
+              f"chained={chain['checked']}  legacy={chain['legacy_rows']}"
+              + ("" if chain["ok"] else f"  first_bad={chain['first_bad_run_id']} {chain['reason']}"))
+        ok = ok and chain["ok"]
     return 0 if ok else 1
 
 

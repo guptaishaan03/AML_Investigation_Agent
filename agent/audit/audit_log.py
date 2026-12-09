@@ -74,8 +74,30 @@ def _connect(db_path: Optional[Path] = None) -> sqlite3.Connection:
                 conn.execute("PRAGMA journal_mode=WAL")
                 conn.execute("PRAGMA synchronous=NORMAL")
                 conn.executescript(_SCHEMA)
+                # Hash-chain columns (Section 5): added by migration so
+                # existing logs keep working - their rows stay legacy
+                # (NULL hashes) and the chain anchors at the first new row.
+                cols = {r[1] for r in conn.execute("PRAGMA table_info(investigation_runs)")}
+                for col in ("prev_hash", "entry_hash"):
+                    if col not in cols:
+                        conn.execute(f"ALTER TABLE investigation_runs ADD COLUMN {col} TEXT")
+                conn.commit()
                 _INITIALIZED.add(key)
     return conn
+
+
+_CHAIN_FIELDS = ("recorded_at", "case_id", "customer_id", "input_hash",
+                 "policy_version", "decision", "reasons_json",
+                 "risk_signals_json", "behavior_signals_json", "llm_model",
+                 "justification_json", "validation_ok", "validation_errors_json")
+
+
+def _entry_hash(prev_hash: Optional[str], row: Dict[str, Any]) -> str:
+    """Hash of one audit row chained to its predecessor: editing,
+    deleting or inserting history breaks every later link."""
+    canonical = json.dumps({f: row.get(f) for f in _CHAIN_FIELDS},
+                           sort_keys=True, default=str)
+    return hashlib.sha256(((prev_hash or "GENESIS") + canonical).encode("utf-8")).hexdigest()
 
 
 def input_hash(enriched_case: Dict[str, Any]) -> str:
@@ -110,19 +132,67 @@ def record_run(final_state: Dict[str, Any], db_path: Optional[Path] = None) -> i
     }
     conn = _connect(db_path)
     try:
+        # Chain to the current tail inside the same transaction: two
+        # racing appends serialise on the write lock, so the chain
+        # can never fork.
+        last = conn.execute(
+            "SELECT entry_hash FROM investigation_runs ORDER BY run_id DESC LIMIT 1").fetchone()
+        prev_hash = last[0] if last else None
+        row["prev_hash"] = prev_hash
+        row["entry_hash"] = _entry_hash(prev_hash, row)
         cur = conn.execute(
             "INSERT INTO investigation_runs (recorded_at, case_id, customer_id, input_hash,"
             " policy_version, decision, reasons_json, risk_signals_json, behavior_signals_json,"
-            " llm_model, justification_json, validation_ok, validation_errors_json)"
+            " llm_model, justification_json, validation_ok, validation_errors_json,"
+            " prev_hash, entry_hash)"
             " VALUES (:recorded_at, :case_id, :customer_id, :input_hash, :policy_version,"
             " :decision, :reasons_json, :risk_signals_json, :behavior_signals_json, :llm_model,"
-            " :justification_json, :validation_ok, :validation_errors_json)",
+            " :justification_json, :validation_ok, :validation_errors_json,"
+            " :prev_hash, :entry_hash)",
             row,
         )
         conn.commit()
         return int(cur.lastrowid)
     finally:
         conn.close()
+
+
+def verify_chain(db_path: Optional[Path] = None) -> Dict[str, Any]:
+    """Prove the audit log's history is untampered: every chained row
+    must hash to its recorded entry_hash and link to its predecessor.
+    Legacy rows (written before chaining) are counted, not failed;
+    the chain anchors at the first chained row."""
+    conn = _connect(db_path)
+    try:
+        rows = conn.execute(
+            "SELECT run_id, prev_hash, entry_hash, " + ", ".join(_CHAIN_FIELDS) +
+            " FROM investigation_runs ORDER BY run_id").fetchall()
+    finally:
+        conn.close()
+    legacy = chained = 0
+    prev: Optional[str] = None
+    anchored = False
+    for r in rows:
+        run_id, prev_hash, entry_hash = r[0], r[1], r[2]
+        if entry_hash is None:
+            if anchored:
+                return {"ok": False, "checked": chained, "legacy_rows": legacy,
+                        "first_bad_run_id": run_id,
+                        "reason": "unchained row after the chain started"}
+            legacy += 1
+            continue
+        anchored = True
+        row = dict(zip(_CHAIN_FIELDS, r[3:]))
+        if prev is not None and prev_hash != prev:
+            return {"ok": False, "checked": chained, "legacy_rows": legacy,
+                    "first_bad_run_id": run_id, "reason": "prev_hash does not link to predecessor"}
+        if _entry_hash(prev_hash, row) != entry_hash:
+            return {"ok": False, "checked": chained, "legacy_rows": legacy,
+                    "first_bad_run_id": run_id, "reason": "entry_hash mismatch - row content was altered"}
+        prev = entry_hash
+        chained += 1
+    return {"ok": True, "checked": chained, "legacy_rows": legacy,
+            "first_bad_run_id": None, "reason": None}
 
 
 def list_runs(case_id: Optional[str] = None, db_path: Optional[Path] = None) -> List[Dict[str, Any]]:
