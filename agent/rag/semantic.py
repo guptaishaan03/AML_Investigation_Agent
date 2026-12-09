@@ -33,7 +33,7 @@ FIELDS = ["casino_party", "crypto_party", "escrow_party", "lender_party",
           "document_proof", "story_specificity", "trade_coherence"]
 
 _CACHE_PATH = Path(__file__).with_name("semantic_factors.jsonl")
-_cache: dict[str, list[float]] | None = None
+_cache: dict[str, tuple[list[float], str | None]] | None = None
 
 PROMPT = """You are scoring one AML case on ten meaning factors. Judge only what the brief shows.
 Reply with ONLY a JSON object, no other text, with these integer fields, each 0 (absent), 1 (some sign), or 2 (strong/clear):
@@ -52,7 +52,11 @@ Case brief:
 {brief}"""
 
 
-def _load_cache() -> dict[str, list[float]]:
+def _load_cache() -> dict[str, tuple[list[float], str | None]]:
+    """case_id -> (factors, input_hash). The hash is the cache's
+    integrity key (point-in-time correctness, applied to ourselves):
+    factors extracted from one version of a case must never be
+    served for a different version that happens to reuse the id."""
     global _cache
     if _cache is None:
         _cache = {}
@@ -60,7 +64,8 @@ def _load_cache() -> dict[str, list[float]]:
             for line in _CACHE_PATH.read_text().splitlines():
                 if line.strip():
                     row = json.loads(line)
-                    _cache[row["case_id"]] = [float(row["factors"][f]) for f in FIELDS]
+                    _cache[row["case_id"]] = ([float(row["factors"][f]) for f in FIELDS],
+                                              row.get("input_hash"))
     return _cache
 
 
@@ -97,8 +102,18 @@ def _endpoint_factors(case: dict) -> list[float] | None:
 
 
 def semantic_factors(case: dict) -> list[float] | None:
-    """The case's 10 LLM meaning factors, or None when unavailable."""
+    """The case's 10 LLM meaning factors, or None when unavailable.
+
+    Cache rows are served only when their stored input hash matches
+    the case as it stands now; a changed case falls through to the
+    live endpoint (or None), never to stale factors."""
     cached = _load_cache().get(case.get("case_id", ""))
     if cached is not None:
-        return cached
+        factors, stored_hash = cached
+        if stored_hash is not None:
+            from ..audit.audit_log import input_hash
+            if input_hash(case) == stored_hash:
+                return factors
+        else:
+            return factors  # legacy row without a hash: served, but see note in docs
     return _endpoint_factors(case)

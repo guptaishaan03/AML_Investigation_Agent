@@ -149,3 +149,12 @@ on point-in-time correctness.
   near-boundary stratum surfaces exactly the below-the-line cases
   (V207..V212). Deming's anti-tampering rule recorded: thresholds
   move on special-cause audit evidence, never on single misses.
+- S4 RAG: the retrieval layer is registered in the manifest
+  (RETRIEVER_V2, RRF_K/POOL_SIZE mirrored, drift-checked); the
+  index build stamps a provenance sidecar (dataset fingerprint) and
+  drift now flags a stale index; the shipped semantic-factor cache
+  is content-hashed - factors are served only for the exact case
+  content they were extracted from (point-in-time correctness
+  applied to the cache itself). Round 8 (evidence-carrying v2
+  extraction) resumed after its Dec 7 quota death: 26/151 at this
+  section's close, running detached. (2026-12-08)

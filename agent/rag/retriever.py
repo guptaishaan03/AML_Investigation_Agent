@@ -78,6 +78,10 @@ def _confidence(precedents: List[Dict[str, Any]]) -> float:
     return round((sum(sims) / len(sims)) * (0.5 + 0.5 * agreement), 4)
 
 
+RETRIEVER_VERSION = "RETRIEVER_V2"  # fused fact+semantic+lexical architecture (bake-off rounds 5+7)
+RRF_K = 60        # reciprocal-rank-fusion constant, both fusion stages
+POOL_SIZE = 20    # candidates carried into fusion
+
 def retrieve_for_case(case: Dict[str, Any], db_path: Optional[Path] = None,
                       k_typology: int = 3, k_precedent: int = 5,
                       k_policy: int = 3) -> Dict[str, Any]:
@@ -177,14 +181,14 @@ def retrieve_for_case(case: Dict[str, Any], db_path: Optional[Path] = None,
         fact_rank = ranker.rank(query_facts, primary_scenario(case),
                                 exclude_doc_id=exclude)
         fused: Dict[str, float] = {}
-        for rank in (fact_rank[:20], [d["doc_id"] for d in wide]):
+        for rank in (fact_rank[:POOL_SIZE], [d["doc_id"] for d in wide]):
             for r, doc_id in enumerate(rank):
-                fused[doc_id] = fused.get(doc_id, 0.0) + 1.0 / (60 + r)
+                fused[doc_id] = fused.get(doc_id, 0.0) + 1.0 / (RRF_K + r)
         fused_ids = sorted(fused, key=lambda d: -fused[d])
-        fetched = {d["doc_id"]: d for d in fetch_docs(fused_ids[:20], db_path=db_path)}
+        fetched = {d["doc_id"]: d for d in fetch_docs(fused_ids[:POOL_SIZE], db_path=db_path)}
         wide_by_id = {d["doc_id"]: d for d in wide}
         fusion_pool = []
-        for doc_id in fused_ids[:20]:
+        for doc_id in fused_ids[:POOL_SIZE]:
             doc = dict(fetched.get(doc_id) or wide_by_id.get(doc_id) or {})
             if not doc:
                 continue

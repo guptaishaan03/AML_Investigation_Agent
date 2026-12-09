@@ -109,6 +109,24 @@ def verify_drift() -> List[str]:
         if _det.DETECTOR_VERSION != layers["detection"]["version"]:
             problems.append("detection DETECTOR_VERSION does not match manifest")
 
+    if "rag_retrieval" in layers:
+        from agent.rag import retriever as _ret
+        rag = layers["rag_retrieval"]
+        if _ret.RETRIEVER_VERSION != rag["version"]:
+            problems.append("rag_retrieval RETRIEVER_VERSION does not match manifest")
+        for key, expected in rag.get("parameters", {}).items():
+            if getattr(_ret, key, None) != expected:
+                problems.append(f"rag_retrieval parameter {key}: manifest {expected} != code {getattr(_ret, key, None)}")
+        # Staleness: an index built from an older dataset is derived
+        # data past its validity - detectable via its provenance stamp.
+        from agent.rag.store import DEFAULT_DB as _RAG_DB
+        if Path(_RAG_DB).exists():
+            meta_path = Path(_RAG_DB).with_suffix(".meta.json")
+            if not meta_path.exists():
+                problems.append("RAG index has no provenance stamp - rebuild with python -m agent.rag.build")
+            elif json.loads(meta_path.read_text()).get("dataset_fingerprint") != dataset_fingerprint():
+                problems.append("RAG index is stale (built from a different dataset) - rebuild with python -m agent.rag.build")
+
     ds = layers["dataset"]
     if dataset_fingerprint() != ds["fingerprint_sha256"]:
         problems.append("dataset changed since DS_V1 freeze (fingerprint mismatch) — bump dataset version and re-baseline scorecards")

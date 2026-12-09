@@ -98,6 +98,14 @@
       "version": "DETECT_V1",
       "role": "finds the patterns in a raw ledger; proposes alerts, never decides",
       "module": "agent/detection/detector.py"
+    },
+    "rag_retrieval": {
+      "module": "agent/rag/retriever.py",
+      "version": "RETRIEVER_V2",
+      "parameters": {
+        "RRF_K": 60,
+        "POOL_SIZE": 20
+      }
     }
   },
   "manifest_version": 1,
