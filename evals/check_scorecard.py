@@ -31,6 +31,21 @@ CHECKS = [
 ]
 
 
+def refresh_pipeline_string(summary: dict) -> bool:
+    """The gate owns the summary's top-level `pipeline` field: it is
+    re-stamped from the layer registry (the source of truth) on
+    every gate run. Before this, the field was written by nothing
+    and quietly went stale at CAL_V1.2 after the CAL_V1.3 bump -
+    the same orphan disease the auto_review block had, one level up.
+    Returns True when the stored string had drifted."""
+    sys.path.insert(0, str(ROOT))
+    from agent.registry import pipeline_version
+    current = pipeline_version()
+    drifted = summary.get("pipeline") != current
+    summary["pipeline"] = current
+    return drifted
+
+
 def check(summary: dict) -> list:
     failures = []
     for label, get, floor, absolute in CHECKS:
@@ -47,6 +62,9 @@ def check(summary: dict) -> list:
 
 def main() -> int:
     summary = json.loads(SUMMARY.read_text())
+    if refresh_pipeline_string(summary):
+        SUMMARY.write_text(json.dumps(summary, indent=1))
+        print(f"  pipeline string re-stamped from the registry: {summary['pipeline']}")
     failures = check(summary)
     for label, get, floor, _ in CHECKS:
         try:
