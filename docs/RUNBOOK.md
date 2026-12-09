@@ -46,6 +46,16 @@ one — it re-proves the system's invariants on every call.
    cases are arriving faster than the reviewer resolves them, or
    the reviewer's evidence cross-check is (correctly) refusing.
    Check the trace for AUTO_EVIDENCE_MISMATCH before assuming load.
+5. Input drift: `evals/run_drift_check.py` (or the scheduled
+   equivalent) reports a feature over PSI 0.25 against the live
+   feed's own recent baseline. Do NOT retune rules first — drift
+   is a data-contract question before it is a model question.
+   Check the upstream feed for a schema or population change
+   (docs/DATA_CONTRACT.md), and read the alarm by feature:
+   dq_flag_count moving means the feed's quality changed;
+   mean_log_amount or counterparty_count moving means the
+   population changed. Small batches inflate PSI — confirm on a
+   batch of hundreds before acting.
 
 ## Incident playbooks
 

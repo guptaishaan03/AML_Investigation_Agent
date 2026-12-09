@@ -252,3 +252,17 @@ on point-in-time correctness.
   numbers; it does not prove robustness to new scenario families.
   The live narration eval remains the section's open item, queued
   behind the Groq quota and Round 8.
+- Section 9 (Observability & SRE, 2026-12-08): the item parked
+  since Section 1 lands - input-distribution drift monitoring
+  (agent/drift.py): PSI per input feature (txn count, counterparty
+  count, mean log amount, credit share, alerted share, DQ flag
+  count) with the credit-industry verdict bands. The instrument is
+  verified, not assumed: PSI 0.0 on identical input, and an
+  engineered shift (amounts x3, counterparties merged) fires with
+  exactly the two intended features named. The holdout comparison
+  reads drift/watch for an explainable reason - cross-population
+  case mix on a small batch - and the caveat is written into the
+  scorecard block and the runbook (production compares the live
+  feed against its own history, in batches of hundreds; on a drift
+  alarm, check the data contract before touching any rule). The
+  runbook gains the drift playbook entry as alert 5.
