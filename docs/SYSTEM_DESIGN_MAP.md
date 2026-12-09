@@ -200,3 +200,16 @@ on point-in-time correctness.
   over all 151 bench cases. Per-role MCP tool scoping (Area 2.6 of
   the research) is the one named gap left open: the server is
   single-operator today; scoping lands with the first second role.
+- Section 7 (Context engineering, 2026-12-08): (i) tool results
+  entering the harness conversation were silently cut at 3000
+  chars mid-string - a corrupted figure (123456 read as 1234) the
+  model could cite in good faith and be violated for. _fit_result
+  now cuts on a value boundary, declares the truncation and the
+  full size in the message, and trace-logs it. (ii) Brief coverage
+  is now measured (evals/run_context_eval.py, owns the scorecard's
+  context block): 762/762 alerted transactions kept across the
+  bench, zero truncated components - the builder's caps are
+  headroom at bench scale, and the manifest flags exist for the
+  scale where they bind. (iii) The outcome-level A/B (builder
+  briefs vs naive briefs on live model scores) remains queued
+  behind the Groq quota, behind Round 8 - stated, not forgotten.

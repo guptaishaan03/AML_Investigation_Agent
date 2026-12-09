@@ -25,3 +25,10 @@
 {"case_id": "CASE-GEN001", "harness_version": "HARNESS_V2", "event": "tool_call", "tool": "scan_data_quality", "latency_s": 0.009, "result_sha256": "9ec4ac9c357d", "verdict": "accepted"}
 {"case_id": "CASE-GEN001", "harness_version": "HARNESS_V2", "event": "tool_retry", "tool": "scan_data_quality"}
 {"case_id": "CASE-GEN001", "harness_version": "HARNESS_V2", "event": "tool_call", "tool": "scan_data_quality", "latency_s": 0.006, "result_sha256": "9ec4ac9c357d", "verdict": "accepted"}
+{"case_id": "CASE-GEN001", "harness_version": "HARNESS_V2", "event": "result_truncated", "tool": "get_case_record", "full_chars": 8100, "kept_chars": 2998}
+{"case_id": "CASE-GEN001", "harness_version": "HARNESS_V2", "event": "tool_retry", "tool": "scan_data_quality"}
+{"case_id": "CASE-GEN001", "harness_version": "HARNESS_V2", "event": "tool_call", "tool": "scan_data_quality", "latency_s": 0.003, "result_sha256": "9ec4ac9c357d", "verdict": "accepted"}
+{"case_id": "CASE-GEN001", "harness_version": "HARNESS_V2", "event": "result_truncated", "tool": "get_case_record", "full_chars": 8100, "kept_chars": 2998}
+{"case_id": "CASE-GEN001", "harness_version": "HARNESS_V2", "event": "tool_retry", "tool": "scan_data_quality"}
+{"case_id": "CASE-GEN001", "harness_version": "HARNESS_V2", "event": "tool_call", "tool": "scan_data_quality", "latency_s": 0.0, "result_sha256": "9ec4ac9c357d", "verdict": "accepted"}
+{"case_id": "CASE-GEN001", "harness_version": "HARNESS_V2", "event": "result_truncated", "tool": "get_case_record", "full_chars": 8100, "kept_chars": 2998}

@@ -227,6 +227,31 @@ class Harness:
         return {"accepted": True}
 
 
+RESULT_CHAR_BUDGET = 3000
+
+
+def _fit_result(result: Any, h: "Harness", tool: str) -> str:
+    """Fit a tool result into the conversation under a char budget.
+
+    Truncation is BOUNDARY-AWARE and DECLARED (Section 7): the cut
+    lands on a value boundary (the last comma before the budget), a
+    visible marker states the full size, and the event is trace-
+    logged. The previous behaviour - a silent mid-string cut - could
+    hand the model a corrupted figure (123456 read as 1234) that it
+    would then cite in good faith and be violated for."""
+    text = json.dumps(result, default=str)
+    if len(text) <= RESULT_CHAR_BUDGET:
+        return text
+    cut = text.rfind(",", 0, RESULT_CHAR_BUDGET)
+    if cut < RESULT_CHAR_BUDGET // 2:
+        cut = RESULT_CHAR_BUDGET
+    h._log({"event": "result_truncated", "tool": tool,
+            "full_chars": len(text), "kept_chars": cut,
+            "harness_version": HARNESS_VERSION})
+    return (text[:cut] + f" ... [truncated by the harness: full result "
+            f"{len(text)} chars - work from the record, not from memory]")
+
+
 def run_investigation(case: Dict[str, Any],
                       transport: Callable[[List[Dict[str, Any]], List[Dict[str, Any]]],
                                           Dict[str, Any]],
@@ -261,7 +286,7 @@ def run_investigation(case: Dict[str, Any],
             messages.append({"role": "assistant", "content": f"[tool call: {call['name']}]"})
             messages.append({"role": "user",
                              "content": f"Tool {call['name']} returned: "
-                                        f"{json.dumps(result, default=str)[:3000]}"})
+                                        f"{_fit_result(result, h, call['name'])}"})
     from collections import Counter
     outcome = {"case_id": h.case_id, "status": "DONE" if h.done else "FAILED",
                "decision": h.decision, "summary": h.summary,
