@@ -1,0 +1,8 @@
+{
+ "seed": 20261209,
+ "cases": 36,
+ "right": 36,
+ "right_pct": 100.0,
+ "missed_escalations": 0,
+ "failures": []
+}

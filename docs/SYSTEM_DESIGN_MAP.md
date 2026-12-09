@@ -237,3 +237,18 @@ on point-in-time correctness.
   - citations already verify against the FULL result, so the gap
   is the model's reading tail, not verification; aggregation-grade
   narrator evals (RULER) join the Groq queue behind Round 8.
+- Section 8 (Evals & CI gates, 2026-12-08): the two missing
+  instruments from the Step-3 plan are built. (i) Twin-pair
+  adversarial tests: 35 bench cases exist where a verified
+  document is the ONLY thing holding the decision down; 10 pairs
+  are pinned (tests/test_twin_pairs.py) - reclassifying the same
+  document as an asserted note, changing nothing else, must raise
+  the decision by exactly the measured amount. (ii) A fresh unseen
+  holdout (evals/run_holdout.py): the DS_V4 builders under a new
+  seed (20261209), 36 cases the system was never tuned against -
+  scored 36/36, missed 0. Stated limit: the holdout shares the
+  bench's scenario families (new values, same typologies), so it
+  proves the system is not overfit to the frozen cases' specific
+  numbers; it does not prove robustness to new scenario families.
+  The live narration eval remains the section's open item, queued
+  behind the Groq quota and Round 8.
