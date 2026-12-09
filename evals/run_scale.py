@@ -91,11 +91,11 @@ def run_scale(n: int) -> dict:
             review_ms.append((time.time() - t1) * 1000)
     wall = time.time() - t_all
 
-    from agent.review.review_queue import enqueue
+    from agent.review.review_queue import enqueue_many
     db = tmp / "queue.db"
     t0 = time.time()
-    for case in cases[:routed]:
-        enqueue(case["case_id"], "ESCALATE_L2", {"source": "scale-run"}, db_path=db)
+    enqueue_many([(case["case_id"], "ESCALATE_L2", {"source": "scale-run"})
+                  for case in cases[:routed]], db_path=db)
     enqueue_s = time.time() - t0
 
     result = {

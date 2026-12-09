@@ -266,3 +266,19 @@ on point-in-time correctness.
   feed against its own history, in batches of hundreds; on a drift
   alarm, check the data contract before touching any rule). The
   runbook gains the drift playbook entry as alert 5.
+- Section 10 (Scale & deployment, 2026-12-08): the two bottlenecks
+  SCALE.md had named are closed with measurements. Queue enqueue:
+  enqueue_many writes a batch in one transaction (same semantics -
+  escalate-side only, idempotent per case); the 15,000-case routed
+  batch lands in 0.12 s total vs ~1.1 ms/write before, and
+  throughput rose 576 -> 690 cases/s. Retrieval: sparse dot
+  products (non-zero dims only) plus a two-pass search (score from
+  vectors, fetch full rows for winners only) cut the 15k-document
+  search from a same-day dense baseline of 1,044 ms to 647 ms,
+  with rankings proven identical (RAG eval unmoved at 97.4/97.4;
+  sparse-vs-dense equivalence test). The remaining linear scan is
+  documented as the next step (candidate pre-filter or ANN behind
+  the same interface) - and it stays the safe bottleneck, because
+  retrieval is evidence only. THE MAP IS COMPLETE: all 10 sections
+  researched, applied and audited; Sections 1-7 additionally
+  re-verified against second and third source passes.

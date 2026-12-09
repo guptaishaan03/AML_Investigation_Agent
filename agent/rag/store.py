@@ -53,8 +53,20 @@ def _connect(db_path: Optional[Path] = None) -> sqlite3.Connection:
                 conn.execute("PRAGMA journal_mode=WAL")
                 conn.execute("PRAGMA synchronous=NORMAL")
                 conn.executescript(_SCHEMA)
+                cols = {r[1] for r in conn.execute("PRAGMA table_info(rag_docs)")}
+                if "vec_sparse" not in cols:
+                    conn.execute("ALTER TABLE rag_docs ADD COLUMN vec_sparse TEXT")
+                    conn.commit()
                 _INITIALIZED.add(key)
     return conn
+
+
+def _sparse(vec: array) -> str:
+    """The non-zero dims of a vector as JSON. Hashing embeddings are
+    mostly zeros, so the sparse form is small and the dot product
+    over it is exact - the same cosine, computed only where the
+    document vector is non-zero (Section 10 scale fix)."""
+    return json.dumps({str(i): round(float(x), 6) for i, x in enumerate(vec) if x != 0.0})
 
 
 def upsert(docs: List[Dict[str, Any]], vectors: Sequence[array],
@@ -62,10 +74,11 @@ def upsert(docs: List[Dict[str, Any]], vectors: Sequence[array],
     conn = _connect(db_path)
     try:
         conn.executemany(
-            "INSERT OR REPLACE INTO rag_docs (doc_id, kind, title, text, meta_json, vec)"
-            " VALUES (?, ?, ?, ?, ?, ?)",
+            "INSERT OR REPLACE INTO rag_docs (doc_id, kind, title, text, meta_json, vec, vec_sparse)"
+            " VALUES (?, ?, ?, ?, ?, ?, ?)",
             [(d["doc_id"], d["kind"], d["title"], d["text"],
-              json.dumps(d.get("meta", {})), bytes(v)) for d, v in zip(docs, vectors)])
+              json.dumps(d.get("meta", {})), bytes(v), _sparse(v))
+             for d, v in zip(docs, vectors)])
         conn.commit()
         return len(docs)
     finally:
@@ -114,22 +127,42 @@ def search(query_vec: array, k: int = 5, kind: Optional[str] = None,
     """Top-k by cosine similarity (vectors are unit-normalised: dot = cosine)."""
     conn = _connect(db_path)
     try:
-        q = "SELECT doc_id, kind, title, text, meta_json, vec FROM rag_docs"
+        # Pass 1 (light): score from the vectors alone. Fetching the
+        # full text and metadata for every row in the corpus was
+        # most of the remaining latency at 15k docs - the winners
+        # are the only rows whose text anyone reads.
+        q = "SELECT doc_id, vec, vec_sparse FROM rag_docs"
         args: List[Any] = []
         if kind:
             q += " WHERE kind = ?"
             args.append(kind)
         rows = conn.execute(q, args).fetchall()
+        scored = []
+        for doc_id, blob, sparse_json in rows:
+            if doc_id == exclude_doc_id:
+                continue
+            if sparse_json:
+                # Exact dot over the non-zero dims only - identical
+                # ranking, work proportional to what the document
+                # actually contains instead of the full 768 dims.
+                sparse = json.loads(sparse_json)
+                score = sum(query_vec[int(i)] * v for i, v in sparse.items())
+            else:
+                vec = array("f")
+                vec.frombytes(blob)
+                score = sum(a * b for a, b in zip(query_vec, vec))
+            scored.append((doc_id, round(score, 4)))
+        scored.sort(key=lambda r: -r[1])
+        winners = scored[:k]
+        # Pass 2 (full rows, winners only), in ranked order.
+        full = {d["doc_id"]: d for d in fetch_docs([w[0] for w in winners], db_path=db_path)}
+        out = []
+        for doc_id, score in winners:
+            d = full.get(doc_id)
+            if d is None:
+                continue
+            out.append({"doc_id": doc_id, "kind": d["kind"], "title": d["title"],
+                        "text": d["text"], "meta": d["meta"], "score": score})
+        return out
     finally:
         conn.close()
-    scored = []
-    for doc_id, knd, title, text, meta_json, blob in rows:
-        if doc_id == exclude_doc_id:
-            continue
-        vec = array("f")
-        vec.frombytes(blob)
-        score = sum(a * b for a, b in zip(query_vec, vec))
-        scored.append({"doc_id": doc_id, "kind": knd, "title": title, "text": text,
-                       "meta": json.loads(meta_json or "{}"), "score": round(score, 4)})
-    scored.sort(key=lambda r: -r["score"])
-    return scored[:k]

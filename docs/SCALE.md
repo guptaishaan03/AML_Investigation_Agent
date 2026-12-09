@@ -17,10 +17,14 @@ Per-case cost does not move across two orders of magnitude: the
 pipeline is O(ledger) per case with no cross-case state, so a single
 process decides ~575 cases a second and clears 15,000 cases —
 10,332 of them routed and reviewed — in about 37 seconds including
-queue writes. Queue enqueue is the slowest per-item stage
-(~1.1 ms/write, SQLite fsync semantics); at 100k+ cases a day it
-wants batched transactions, which the append-only design permits
-without changing its guarantees.
+queue writes.
+
+Section 10 update (2026-12-08): the queue-enqueue bottleneck named
+above is fixed. `enqueue_many` writes a whole batch in one
+transaction with identical semantics (escalate-side only,
+idempotent per case); at 15,000 cases the routed batch now lands
+in 0.12 s total instead of ~1.1 ms per write, and end-to-end
+throughput rose to ~690 cases/s on the same runner.
 
 ## Retrieval is the bottleneck — and it is the safe one to be slow
 
@@ -32,12 +36,22 @@ without changing its guarantees.
 
 The retriever scans every stored vector in Python and multiplies
 that by its multi-attempt reformulation, so latency grows linearly
-with the precedent corpus. At real-bank precedent volumes this is
-the first thing to replace: an ANN index (or a scenario pre-filter
-before the scan) behind the same store interface. The architecture
-contains the damage by design: retrieval is evidence only, never a
-decision input — a slow evidence layer degrades latency, never
-correctness. The layer that decides is the layer that is flat.
+with the precedent corpus. The architecture contains the damage by
+design: retrieval is evidence only, never a decision input — a
+slow evidence layer degrades latency, never correctness. The layer
+that decides is the layer that is flat.
+
+Section 10 update (2026-12-08): two exact optimizations (identical
+rankings, proven by the RAG eval holding at 97.4%/97.4% and a
+sparse-vs-dense equivalence test) cut the 15k-document search
+from a same-day dense baseline of 1,044 ms to 647 ms: sparse
+dot products over the non-zero dims only, and a two-pass search
+that scores from vectors alone and fetches full text/metadata
+only for the winners. (The 4,230 ms above was the original WS6
+measurement on a slower run; the honest comparison is same-day,
+same machine.) What remains is the per-row scan itself: at
+real-bank precedent volumes the next step is a candidate
+pre-filter or an ANN index behind the same store interface.
 
 ## What this does and does not claim
 

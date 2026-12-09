@@ -130,6 +130,36 @@ def enqueue(case_id: str, final_decision: str, pipeline_record: Dict[str, Any],
         conn.close()
 
 
+def enqueue_many(items: List[tuple], db_path: Optional[Path] = None) -> List[str]:
+    """Batch enqueue (Section 10 scale fix): one connection, one
+    transaction, one commit for the whole batch - the per-item
+    enqueue's commit-per-case was the slowest stage at scale
+    (~1.1 ms/write of pure fsync and connection overhead). Same
+    semantics as enqueue(): escalate-side only, idempotent per case.
+    Items are (case_id, final_decision, pipeline_record) tuples;
+    returns the queue ids actually present after the batch."""
+    conn = _connect(db_path)
+    try:
+        wanted = [(f"Q-{cid}", cid, dec, rec) for cid, dec, rec in items
+                  if dec in ESCALATE_SIDE]
+        if not wanted:
+            return []
+        marks = ",".join("?" for _ in wanted)
+        existing = {r[0] for r in conn.execute(
+            f"SELECT queue_id FROM review_events WHERE event_type = 'ENQUEUED' "
+            f"AND queue_id IN ({marks})", [w[0] for w in wanted]).fetchall()}
+        now = _now()
+        conn.executemany(
+            "INSERT INTO review_events (queue_id, event_type, recorded_at, case_id, decision, payload_json)"
+            " VALUES (?, 'ENQUEUED', ?, ?, ?, ?)",
+            [(qid, now, cid, dec, json.dumps(rec, default=str))
+             for qid, cid, dec, rec in wanted if qid not in existing])
+        conn.commit()
+        return [w[0] for w in wanted]
+    finally:
+        conn.close()
+
+
 def record_review(queue_id: str, action: str, reason_code: str, reviewer: str,
                   note: str = "", db_path: Optional[Path] = None,
                   extra: Optional[Dict[str, Any]] = None) -> Dict[str, Any]:
