@@ -70,7 +70,7 @@
     },
     "context_builder": {
       "module": "agent/context/builder.py",
-      "version": "CTX_V2",
+      "version": "CTX_V3",
       "parameters": {
         "CHARS_PER_TOKEN": 3.74,
         "BUDGET_SAFETY": 1.2,

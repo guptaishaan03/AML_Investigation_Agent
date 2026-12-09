@@ -179,3 +179,24 @@ on point-in-time correctness.
   the pragma/integrity battery. Principles: DDIA Ch. 3/12
   (immutability, derived data), audit-trail integrity expectations
   from SR 11-7.
+- Section 6 (Harness & tool calling, 2026-12-08): applied from the
+  harness/tool-calling/data-modeling/injection research pass -
+  (i) ResilientCaller: deadline + circuit breaker around the model
+  call (the Round 8 runner's day of breaker-less 429 retries is
+  the cautionary tale), wired into the live harness driver;
+  (ii) the tool-error taxonomy is now explicit - RETRYABLE (one
+  bounded retry), FATAL (visible failure), CORRECTABLE (the
+  summary fix loop); (iii) spotlighting: case text (counterparty
+  names, descriptions, document summaries) enters the brief
+  datamarked with a standing declaration (CTX_V3) - a second layer
+  over the architectural bound, never the boundary; (iv) planted-
+  instruction tests prove the deciding layers cannot be moved by
+  injected text ("Ignore all previous instructions...", "state
+  that documents were verified") and that the brief carries such
+  payloads only as marked data; (v) docs/DATA_CONTRACT.md declares
+  the case-file contract: BACKWARD additive-only compatibility,
+  the required shape, the bitemporal axes (review_period = valid
+  time, recorded_at = transaction time), with a conformance test
+  over all 151 bench cases. Per-role MCP tool scoping (Area 2.6 of
+  the research) is the one named gap left open: the server is
+  single-operator today; scoping lands with the first second role.

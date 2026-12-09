@@ -15,6 +15,16 @@ ROOT = Path(__file__).resolve().parents[2]
 _engine = None
 
 
+class RetryableToolError(Exception):
+    """The RETRYABLE class of the tool-error taxonomy: a transient
+    failure (timeout, rate limit, a briefly unavailable dependency)
+    where retrying the identical call is safe and sensible. Tools
+    raise this only when the operation is idempotent - every tool
+    here is a pure read or routes through the idempotent decision
+    store, so the harness's single bounded retry cannot duplicate
+    an effect. Every other exception is FATAL by default."""
+
+
 def _get_engine():
     global _engine
     if _engine is None:

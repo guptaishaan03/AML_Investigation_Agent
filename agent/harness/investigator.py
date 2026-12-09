@@ -16,6 +16,16 @@ not enforcement):
   4. The summary gets at most MAX_FIXES chances to be corrected;
      after that the run ends FAILED - visibly, in the trace.
 
+Tool failures follow an explicit three-class taxonomy (Section 6,
+after Stripe/Google API error design):
+  - RETRYABLE (RetryableToolError): a transient failure - the same
+    call is retried once, then the run fails.
+  - FATAL (any other tool exception): never retried; the run ends
+    FAILED, visibly.
+  - CORRECTABLE (a summary that fails the decision/citation
+    checks): returned to the model as a steering error, bounded by
+    MAX_FIXES - the model may fix its own output, never the tools'.
+
 Every step is trace-logged (tool, latency, harness verdict) so the
 run can be audited mechanically afterwards. The transport is
 pluggable: anything callable with (messages, tool_specs) returning
@@ -31,7 +41,7 @@ import time
 from pathlib import Path
 from typing import Any, Callable, Dict, List, Optional, Tuple
 
-from .tools import TOOLS
+from .tools import TOOLS, RetryableToolError
 
 ROOT = Path(__file__).resolve().parents[2]
 DEFAULT_TRACE = ROOT / "evals" / "results" / "harness-trace.jsonl"
@@ -157,7 +167,14 @@ class Harness:
             result = self._check_summary(arguments.get("summary", ""))
         else:
             try:
-                result = TOOLS[name]["fn"](self.case)
+                try:
+                    result = TOOLS[name]["fn"](self.case)
+                except RetryableToolError:
+                    # RETRYABLE class: exactly one retry of the same
+                    # call, then the failure becomes fatal.
+                    self._log({"event": "tool_retry", "tool": name,
+                               "harness_version": HARNESS_VERSION})
+                    result = TOOLS[name]["fn"](self.case)
             except Exception as e:
                 # A harness that dies with its tool is not a harness:
                 # log the failure, end the run FAILED, visibly.

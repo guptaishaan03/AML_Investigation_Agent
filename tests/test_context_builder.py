@@ -54,4 +54,4 @@ def test_manifest_carries_the_brief_hash():
     case = json.loads((ROOT / "evals" / "cases" / "CASE-GEN001.json").read_text())
     brief, manifest = build_brief(case)
     assert manifest["brief_sha256"] == hashlib.sha256(brief.encode()).hexdigest()[:12]
-    assert manifest["builder_version"] == "CTX_V2"
+    assert manifest["builder_version"] == "CTX_V3"
