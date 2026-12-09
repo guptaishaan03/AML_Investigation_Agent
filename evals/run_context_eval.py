@@ -25,9 +25,17 @@ def main() -> int:
     truncated_cases = 0
     worst = []
     total_alerted = total_kept = 0
+    shares = []
     for case in cases:
         brief, manifest = build_brief(case)
         comps = {c["name"]: c for c in manifest["components"]}
+        # Distractor share (Chroma's Context Rot, 2025): coverage
+        # alone says nothing about how much of the brief is NOT the
+        # alerted evidence - the non-alerted token share is the
+        # distractor load the narrator reads under.
+        total_tokens = sum(c["est_tokens"] for c in manifest["components"]) or 1
+        txn_tokens = comps.get("alerted_transactions", {}).get("est_tokens", 0)
+        shares.append(1.0 - txn_tokens / total_tokens)
         txn = comps.get("alerted_transactions", {})
         alerted_ids = {t for a in case.get("alerts", []) for t in a.get("alerted_txn_ids", [])}
         kept_lines = brief.count("\n  credit ") + brief.count("\n  debit ")
@@ -42,6 +50,7 @@ def main() -> int:
         "alerted_txns_kept_in_brief": total_kept,
         "alerted_coverage_pct": round(100.0 * total_kept / max(total_alerted, 1), 1),
         "cases_with_truncated_component": truncated_cases,
+        "non_alerted_token_share_pct": round(100.0 * sum(shares) / max(len(shares), 1), 1),
         "builder_version": manifest["builder_version"],
     }
     print(json.dumps(block, indent=1))

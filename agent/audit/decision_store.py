@@ -82,7 +82,7 @@ def _connect(db_path: Optional[Path] = None) -> sqlite3.Connection:
         if key not in _INITIALIZED:
             conn.execute("PRAGMA journal_mode=WAL")
             conn.execute("PRAGMA busy_timeout=5000")
-            conn.execute("PRAGMA synchronous=NORMAL")
+            conn.execute("PRAGMA synchronous=FULL")
             conn.execute("PRAGMA foreign_keys=ON")
             conn.executescript(_SCHEMA)
             _INITIALIZED.add(key)

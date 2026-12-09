@@ -101,24 +101,24 @@ def get_rag_context(case: Dict[str, Any]) -> Dict[str, Any]:
 
 TOOLS = {
     "scan_data_quality": {
-        "fn": scan_data_quality,
+        "fn": scan_data_quality, "risk": "low",
         "description": "Scan the case's data for quality problems (duplicate or conflicting "
                        "transaction ids, missing fields, bad amounts/dates, name variants, "
                        "dangling alert references). Run this first: know the data's state "
                        "before trusting any figure from it.",
     },
     "get_case_record": {
-        "fn": get_case_record,
+        "fn": get_case_record, "risk": "low",
         "description": "Get the computed case record: deterministic aggregates over the "
                        "flagged transactions. These are the only figures you may cite.",
     },
     "investigate": {
-        "fn": investigate,
+        "fn": investigate, "risk": "low",
         "description": "Run the deterministic policy pipeline. Its decision is final - "
                        "your summary must agree with it exactly.",
     },
     "get_rag_context": {
-        "fn": get_rag_context,
+        "fn": get_rag_context, "risk": "low",
         "description": "Get the evidence pack: matching typologies and decided precedents. "
                        "Evidence for the record; it does not decide anything.",
     },

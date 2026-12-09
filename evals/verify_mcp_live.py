@@ -43,6 +43,13 @@ async def main() -> int:
             assert all(a.read_only_hint for n, a in ann.items() if n != "run_auto_review"), \
                 "every other tool must declare read-only"
             print("annotations on the wire: all 8 tools declared; mutating tool honestly marked")
+            import sys as _sys
+            _sys.path.insert(0, ".")
+            from mcp_server.server import TOOL_RISK
+            assert set(TOOL_RISK) == names, "every wire tool must carry a risk label"
+            assert [n for n, r in TOOL_RISK.items() if r == "high"] == ["run_auto_review"], \
+                "run_auto_review must stay the only high-risk tool"
+            print("risk labels: all 8 tools labelled; run_auto_review is the only high")
             assert "list_cases" in names
 
             t0 = time.time()

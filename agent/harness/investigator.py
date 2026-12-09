@@ -132,6 +132,7 @@ class Harness:
         self.trace_path = trace_path or DEFAULT_TRACE
         self.step_idx = 0
         self.violations: List[str] = []
+        self.warnings: List[str] = []
         self.fixes = 0
         self.decision: Optional[str] = None
         self.allowed_figures: set = set()
@@ -206,6 +207,12 @@ class Harness:
         return result
 
     def _check_summary(self, summary: str) -> Dict[str, Any]:
+        # HARD vs SOFT assertions (DSPy Assertions, Singhvi et al.):
+        # decision and citation failures are hard - they fail the
+        # run through the bounded fix loop. Quality nits are soft -
+        # they are logged as warnings and the run continues; a thin
+        # summary must never consume the hard budget or fail an AML
+        # run whose decision and figures are right.
         problems = []
         if self.decision and self.decision not in summary:
             problems.append(f"summary does not state the pipeline decision {self.decision}")
@@ -223,8 +230,15 @@ class Harness:
             return {"accepted": False, "problems": problems,
                     "instruction": "Fix the summary and submit again. Cite only figures "
                                    "from the case record; state the decision exactly."}
+        warnings = []
+        if len(summary.strip()) < 40:
+            warnings.append("thin summary (under 40 chars): decision and figures "
+                            "check out, but the narration carries little evidence")
+        for w in warnings:
+            self.warnings.append(f"summary: {w}")
+            self._log({"event": "warning", "kind": "summary_soft", "detail": w})
         self.summary = summary
-        return {"accepted": True}
+        return {"accepted": True, "warnings": warnings}
 
 
 RESULT_CHAR_BUDGET = 3000
@@ -290,7 +304,7 @@ def run_investigation(case: Dict[str, Any],
     from collections import Counter
     outcome = {"case_id": h.case_id, "status": "DONE" if h.done else "FAILED",
                "decision": h.decision, "summary": h.summary,
-               "violations": h.violations, "fixes_used": h.fixes,
+               "violations": h.violations, "warnings": h.warnings, "fixes_used": h.fixes,
                "accounting": {
                    "turns_used": h.turns_used,
                    "tool_latency_s_total": round(h.tool_latency_s, 3),

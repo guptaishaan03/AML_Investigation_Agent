@@ -213,3 +213,27 @@ on point-in-time correctness.
   scale where they bind. (iii) The outcome-level A/B (builder
   briefs vs naive briefs on live model scores) remains queued
   behind the Groq quota, behind Round 8 - stated, not forgotten.
+- Re-verification of Sections 5-7 (2026-12-08, fresh sources:
+  Schneier & Kelsey 1998, RFC 6962, SEC 17a-4, SQLite WAL docs,
+  QLDB end-of-support, OpenAI agent guide, Google Agents,
+  SWE-agent, DSPy Assertions, METR, Chroma Context Rot, Breunig,
+  RULER, MemGPT, LangChain context ops, OpenAI prompt caching):
+  (S5) the unkeyed hash chain's threat model is now stated in code
+  and answered with an anchored chain head exported off the DB -
+  a full re-hash forgery fails against the anchor (tested,
+  including a simulated complete rewrite); audit + decision stores
+  moved to synchronous=FULL per SQLite's own WAL durability docs
+  (the queue and RAG index stay NORMAL: both are rebuildable, one
+  by the reconciler, one by re-indexing); audit rows now carry an
+  actor, hashed in under chain v2 (v1 rows still verify).
+  (S6) summary checks split hard vs soft (DSPy): decision/citation
+  failures consume the fix budget; a thin summary only warns.
+  Every tool now carries a risk label (OpenAI guide); the live MCP
+  verification asserts run_auto_review stays the only high-risk
+  tool. (S7) the context eval gains the distractor companion to
+  the coverage headline: 43.7% of the average brief is
+  non-alerted content. Named and deferred, on the record: per-tool
+  semantic result shaping with a re-fetch path (SWE-agent/MemGPT)
+  - citations already verify against the FULL result, so the gap
+  is the model's reading tail, not verification; aggregation-grade
+  narrator evals (RULER) join the Groq queue behind Round 8.

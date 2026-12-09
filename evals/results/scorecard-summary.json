@@ -38,6 +38,7 @@
   "alerted_txns_kept_in_brief": 762,
   "alerted_coverage_pct": 100.0,
   "cases_with_truncated_component": 0,
+  "non_alerted_token_share_pct": 43.7,
   "builder_version": "CTX_V3"
  }
 }

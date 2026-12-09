@@ -54,6 +54,19 @@ TRACE = ROOT / "evals" / "results" / "mcp-calls.jsonl"
 CASES = ROOT / "evals" / "cases"
 
 
+
+# Per-tool risk labels (OpenAI's agent guide: rate every tool by
+# read/write, reversibility, permissions, impact). Only
+# run_auto_review writes, and it writes append-only verdicts behind
+# a confirm guard - "high" here means "the one to watch", and the
+# live verification asserts it stays the only one.
+TOOL_RISK = {
+    "list_cases": "low", "investigate_case": "low",
+    "get_case_record": "low", "get_rag_context": "low",
+    "scan_data_quality": "low", "detect_alerts": "low",
+    "get_scorecard": "low", "run_auto_review": "high",
+}
+
 def _traced(tool: str, case_id: str, fn) -> Dict[str, Any]:
     t0 = time.time()
     try:
