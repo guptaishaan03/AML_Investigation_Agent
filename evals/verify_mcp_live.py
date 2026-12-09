@@ -35,6 +35,14 @@ async def main() -> int:
             tools = await s.list_tools()
             names = {t.name for t in tools.tools}
             print(f"tools on the wire: {sorted(names)}")
+            # Annotations are declared for every tool (MCP spec: hints
+            # for hosts, never the enforcement - the confirm guard is).
+            ann = {t.name: t.annotations for t in tools.tools}
+            assert all(a is not None for a in ann.values()), "every tool must carry annotations"
+            assert ann["run_auto_review"].read_only_hint is False, "the mutating tool must not claim read-only"
+            assert all(a.read_only_hint for n, a in ann.items() if n != "run_auto_review"), \
+                "every other tool must declare read-only"
+            print("annotations on the wire: all 8 tools declared; mutating tool honestly marked")
             assert "list_cases" in names
 
             t0 = time.time()

@@ -32,7 +32,8 @@ from typing import Any, Dict
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
-from mcp.server.mcpserver import MCPServer  # noqa: E402
+from mcp.server.mcpserver import MCPServer
+from mcp.types import ToolAnnotations  # noqa: E402
 from pydantic import BaseModel  # noqa: E402
 
 MCP_SERVER_VERSION = "MCP_V2"
@@ -80,7 +81,7 @@ def _load_case(case_id: str) -> Dict[str, Any]:
 _engine = None
 
 
-@server.tool()
+@server.tool(annotations=ToolAnnotations(read_only_hint=True, destructive_hint=False, idempotent_hint=True, open_world_hint=False))
 def list_cases() -> Dict[str, Any]:
     """List the bench cases this server can work, with their scenarios.
     Discovery first: a host should never have to guess a case id."""
@@ -105,7 +106,7 @@ class InvestigationResult(BaseModel):
     replayed: bool = False
 
 
-@server.tool()
+@server.tool(annotations=ToolAnnotations(read_only_hint=True, destructive_hint=False, idempotent_hint=True, open_world_hint=False))
 def investigate_case(case_id: str) -> InvestigationResult:
     """Run the full measured investigation pipeline on a bench case:
     policy engine, then the calibration floor, then the explanation
@@ -127,7 +128,7 @@ def investigate_case(case_id: str) -> InvestigationResult:
     return _traced("investigate_case", case_id, go)
 
 
-@server.tool()
+@server.tool(annotations=ToolAnnotations(read_only_hint=True, destructive_hint=False, idempotent_hint=True, open_world_hint=False))
 def get_case_record(case_id: str) -> Dict[str, Any]:
     """The deterministic case record: aggregates over the flagged
     transactions, computed from the ledger (never narrated)."""
@@ -137,7 +138,7 @@ def get_case_record(case_id: str) -> Dict[str, Any]:
     return _traced("get_case_record", case_id, go)
 
 
-@server.tool()
+@server.tool(annotations=ToolAnnotations(read_only_hint=True, destructive_hint=False, idempotent_hint=True, open_world_hint=False))
 def get_rag_context(case_id: str) -> Dict[str, Any]:
     """The evidence pack for a case: matching typologies and decided
     precedents with their decisions. Evidence only - never a decision
@@ -156,7 +157,7 @@ def get_rag_context(case_id: str) -> Dict[str, Any]:
     return _traced("get_rag_context", case_id, go)
 
 
-@server.tool()
+@server.tool(annotations=ToolAnnotations(read_only_hint=False, destructive_hint=False, idempotent_hint=True, open_world_hint=False))
 def run_auto_review(confirm: bool = False) -> Dict[str, Any]:
     """Run the automated L2 reviewer over the bench review queue.
 
@@ -182,7 +183,7 @@ def run_auto_review(confirm: bool = False) -> Dict[str, Any]:
     return _traced("run_auto_review", "", go)
 
 
-@server.tool()
+@server.tool(annotations=ToolAnnotations(read_only_hint=True, destructive_hint=False, idempotent_hint=True, open_world_hint=False))
 def scan_data_quality(case_id: str) -> Dict[str, Any]:
     """The 10-class data-quality scan for one case: duplicate or
     conflicting transaction ids, missing fields, bad amounts or dates,
@@ -194,7 +195,7 @@ def scan_data_quality(case_id: str) -> Dict[str, Any]:
     return _traced("scan_data_quality", case_id, go)
 
 
-@server.tool()
+@server.tool(annotations=ToolAnnotations(read_only_hint=True, destructive_hint=False, idempotent_hint=True, open_world_hint=False))
 def detect_alerts(case_id: str) -> Dict[str, Any]:
     """Run the detection layer over a case's raw ledger: the patterns
     the system finds itself, with no alerts handed to it. Detection
@@ -209,7 +210,7 @@ def detect_alerts(case_id: str) -> Dict[str, Any]:
     return _traced("detect_alerts", case_id, go)
 
 
-@server.tool()
+@server.tool(annotations=ToolAnnotations(read_only_hint=True, destructive_hint=False, idempotent_hint=True, open_world_hint=False))
 def get_scorecard() -> Dict[str, Any]:
     """The current measured scorecard for the whole system (pipeline
     string, right-call, reviewer and RAG numbers as last measured)."""

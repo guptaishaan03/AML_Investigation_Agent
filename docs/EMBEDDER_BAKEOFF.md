@@ -186,3 +186,25 @@ Production verification: evals/run_rag_eval.py reproduces 147/151 =
 
 Remaining challenger: a judge fine-tuned on bench labels under the
 leakage-safe per-fold protocol. Its bar is now 97.4%.
+
+## Considered under the blog pass (2026-12-08) - not benchmarked, with reasons
+- **HyDE (Gao et al., ACL 2023)** - embed a hypothetical answer
+  instead of the query. Contraindicated here: it deliberately
+  smooths exact details into answer-shaped text, and this bench is
+  decided by exact details (verified document vs asserted note).
+  Rounds 1-2 already showed semantic smoothing losing on exactly
+  that axis. Revisit only if a future corpus is vocabulary-poor
+  rather than lookalike-rich.
+- **Contextual Retrieval (Anthropic, 2024)** - prepend situating
+  context to each chunk before indexing. Inspected: precedent
+  documents already open with scenario, customer profile, alerted
+  totals and documents (verbalise_case), i.e. the pattern is
+  satisfied in substance; typology cards are hand-written with
+  their context inline. No change made.
+- **Whole-corpus-in-context (Anthropic's <200K-token guidance)** -
+  rejected for this design, on the record: retrieval here is
+  selection, not fitting. The precedent mechanism's measured value
+  is choosing the few fact-similar cases out of 151; placing all
+  151 in every prompt would bury the decisive ones mid-context
+  (Liu et al., Lost in the Middle, 2024). Evidence packs are
+  returned best-first for the same reason.

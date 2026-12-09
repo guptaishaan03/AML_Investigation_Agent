@@ -158,3 +158,12 @@ on point-in-time correctness.
   applied to the cache itself). Round 8 (evidence-carrying v2
   extraction) resumed after its Dec 7 quota death: 26/151 at this
   section's close, running detached. (2026-12-08)
+- Blog-pass inspection (2026-12-08): MCP tools now carry spec
+  annotations (7 read-only + idempotent; run_auto_review honestly
+  marked mutating, idempotent, non-destructive), asserted on the
+  wire by the live verification. Enforcement stays server-side
+  (the confirm guard), per the spec's own warning that annotations
+  are untrusted hints. HyDE recorded as contraindicated and
+  whole-corpus-in-context as considered-and-rejected in
+  docs/EMBEDDER_BAKEOFF.md; contextual retrieval found already
+  satisfied by verbalise_case.
