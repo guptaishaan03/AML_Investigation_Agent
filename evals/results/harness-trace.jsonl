@@ -96,3 +96,13 @@
 {"case_id": "CASE-GEN001", "harness_version": "HARNESS_V2", "event": "tool_retry", "tool": "scan_data_quality"}
 {"case_id": "CASE-GEN001", "harness_version": "HARNESS_V2", "event": "tool_call", "tool": "scan_data_quality", "latency_s": 0.017, "result_sha256": "9ec4ac9c357d", "verdict": "accepted"}
 {"case_id": "CASE-GEN001", "harness_version": "HARNESS_V2", "event": "result_truncated", "tool": "get_case_record", "full_chars": 8100, "kept_chars": 2998}
+{"case_id": "CASE-GEN001", "harness_version": "HARNESS_V2", "event": "warning", "kind": "summary_soft", "detail": "thin summary (under 40 chars): decision and figures check out, but the narration carries little evidence"}
+{"case_id": "CASE-GEN001", "harness_version": "HARNESS_V2", "event": "tool_call", "tool": "submit_summary", "latency_s": 0.068, "result_sha256": "e06f3e2c56d2", "verdict": "accepted"}
+{"case_id": "CASE-GEN001", "harness_version": "HARNESS_V2", "event": "tool_retry", "tool": "scan_data_quality"}
+{"case_id": "CASE-GEN001", "harness_version": "HARNESS_V2", "event": "tool_call", "tool": "scan_data_quality", "latency_s": 0.0, "result_sha256": "9ec4ac9c357d", "verdict": "accepted"}
+{"case_id": "CASE-GEN001", "harness_version": "HARNESS_V2", "event": "result_truncated", "tool": "get_case_record", "full_chars": 8100, "kept_chars": 2998}
+{"case_id": "CASE-GEN001", "harness_version": "HARNESS_V2", "event": "warning", "kind": "summary_soft", "detail": "thin summary (under 40 chars): decision and figures check out, but the narration carries little evidence"}
+{"case_id": "CASE-GEN001", "harness_version": "HARNESS_V2", "event": "tool_call", "tool": "submit_summary", "latency_s": 0.011, "result_sha256": "e06f3e2c56d2", "verdict": "accepted"}
+{"case_id": "CASE-GEN001", "harness_version": "HARNESS_V2", "event": "tool_retry", "tool": "scan_data_quality"}
+{"case_id": "CASE-GEN001", "harness_version": "HARNESS_V2", "event": "tool_call", "tool": "scan_data_quality", "latency_s": 0.0, "result_sha256": "9ec4ac9c357d", "verdict": "accepted"}
+{"case_id": "CASE-GEN001", "harness_version": "HARNESS_V2", "event": "result_truncated", "tool": "get_case_record", "full_chars": 8100, "kept_chars": 2998}

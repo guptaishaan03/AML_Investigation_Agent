@@ -8,7 +8,7 @@
  "over_escalations": 0,
  "specificity_pct": 100.0,
  "checklist": "91/91 runs pass (justification item N-A until the LLM phase)",
- "note": "Measured on the frozen DS_V2 bench (evals/run_eval.py). The only wrong calls are 8 SAR-tier boundary cases, routed to the human review queue by design. Narrative quality is not yet scored - the LLM justification phase runs against a local model (evals/run_llm_eval.py).",
+ "note": "Measured on the frozen DS_V4 bench (evals/run_eval.py). The only wrong pipeline calls are 8 SAR-tier boundary cases, routed to the automated reviewer by design (combined 99.3%). Narrative quality is not yet scored - the narration eval is prepared for a live run (evals/run_llm_eval.py via the Groq driver).",
  "auto_review": {
   "layer": "AUTO_REVIEW_V2",
   "combined_right_call_pct": 99.3,
@@ -24,8 +24,8 @@
   "embedder": "hashing-768 (offline, deterministic; endpoint embedder pluggable via AML_EMBED_ENDPOINT)",
   "documents": 193,
   "typology_hit_at_3_pct": 97.4,
-  "precedent_class_agreement_pct": 97.4,
-  "note": "Fact fusion over mechanical facts + LLM semantic factors (round 7): 147/151. Mechanical-only fusion was 96.7%, text alone 90.7%. Semantic factors come from the shipped cache (agent/rag/semantic_factors.jsonl) or a configured LLM endpoint; decisions never use retrieval."
+  "precedent_class_agreement_pct": 98.7,
+  "note": "Fact fusion over mechanical facts + LLM semantic factors (round 8): 149/151. Mechanical-only fusion was 96.7%, text alone 90.7%. Semantic factors come from the shipped cache (agent/rag/semantic_factors.jsonl, v2 grouped extraction - every score carries its evidence) or a configured LLM endpoint; decisions never use retrieval."
  },
  "detection": {
   "scenario_recall_pct": 67.3,
