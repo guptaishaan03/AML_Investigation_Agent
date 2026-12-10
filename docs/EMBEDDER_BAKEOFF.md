@@ -208,3 +208,38 @@ leakage-safe per-fold protocol. Its bar is now 97.4%.
   151 in every prompt would bury the decisive ones mid-context
   (Liu et al., Lost in the Middle, 2024). Evidence packs are
   returned best-first for the same reason.
+
+## Round 8 — grouped extraction with evidence (ADOPTED, 2026-12-09)
+
+Round 7's extraction was one call asking for all ten factors at
+once, returning bare numbers - a score you cannot check is a score
+you have to trust. Round 8 splits the call into three grouped
+calls per case (parties / language / evidence), and every factor
+comes back as {"score": 0-2, "why": "short evidence"}: each number
+now carries the sentence it was read from, so a wrong factor can be
+caught by reading, not by faith. Scored under the exact S3
+protocol (`evals/score_semantic_v2.py`):
+
+| Arm | Precedent agreement |
+|---|---|
+| F3 mechanical facts only | 146/151 = 96.7% |
+| S3 single-call LLM factors (round 7) | 147/151 = 97.4% |
+| **S4 grouped LLM factors with evidence** | **149/151 = 98.7%** |
+
+Two cases over S3 is inside this bench's noise band (~2 points at
+n=151), so the honest claim is matches-or-beats - and the adoption
+case never rested on the delta: it rests on the evidence. The
+shipped cache (`agent/rag/semantic_factors.jsonl`) is regenerated
+from the v2 extraction, hash-stamped per case, and production
+agreement moved to 98.7% with typology hit@3 unmoved at 97.4%.
+
+Disclosures, because this round's run was not clean: extraction
+ran on Groq's free tier and died repeatedly on 429s across
+2026-12-07..09, resuming from its cache each time. The model was
+switched mid-run from gpt-oss-120b to gpt-oss-20b after repeated
+quota deaths; the per-call trace (`semantic-trace-v2.jsonl`)
+records the model on every call - 67 calls on the 120b, 394 on the
+20b - so the shipped factors are a disclosed mixture, not a
+single-model artefact. The result stands as measured; a clean
+single-model re-run is the obvious future check, and it is owed
+by quota, not by doubt about the protocol.

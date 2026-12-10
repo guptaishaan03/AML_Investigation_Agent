@@ -8,11 +8,14 @@ documents prove or only claim, how specific is the story, does the
 activity fit the customer's trade. The LLM never sees outcomes and
 never touches decisions; its scores are matching factors only.
 
-Bench record (docs/EMBEDDER_BAKEOFF.md, round 7): mechanical facts +
-these factors, fused with the text rank, scored 147/151 = 97.4%
-precedent agreement vs 96.7% for mechanical facts alone. A small
-embedding model's version of the same factors scored 94.7% and was
-rejected - only the LLM reading is used.
+Bench record (docs/EMBEDDER_BAKEOFF.md, rounds 7-8): mechanical
+facts + these factors, fused with the text rank, scored 147/151 =
+97.4% precedent agreement with a single-call extraction (round 7),
+and 149/151 = 98.7% with the grouped three-call extraction whose
+every score carries its evidence (round 8, adopted; the shipped
+cache is the v2 extraction). Mechanical facts alone score 96.7%.
+A small embedding model's version of the same factors scored
+94.7% and was rejected - only the LLM reading is used.
 
 Availability, in order: (1) the shipped extraction cache
 (semantic_factors.jsonl) by case_id - this is how the bench and the
