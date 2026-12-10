@@ -1,0 +1,111 @@
+{
+  "case_id": "CASE-V418",
+  "strength_tier": "moderate",
+  "counterparty_bucket": "2-3",
+  "customer": {
+    "type": "business",
+    "occupation": "Online equipment seller",
+    "stated_annual_income": 61000,
+    "expected_monthly_in": 5000,
+    "expected_monthly_out": 4800,
+    "account_opened": "2023-06-01",
+    "country": "US",
+    "risk_rating": "low"
+  },
+  "alerts": [
+    {
+      "scenario": "overpayment_refund",
+      "fired_at": "2026-10-27",
+      "alerted_txn_ids": [
+        "T01A",
+        "T01B",
+        "T02A",
+        "T02B"
+      ],
+      "rule_text": "Alert fired: overpayment_refund"
+    }
+  ],
+  "review_period": {
+    "start": "2026-10-01",
+    "end": "2026-10-31"
+  },
+  "ledger": [
+    {
+      "txn_id": "T01A",
+      "date": "2026-10-05",
+      "direction": "credit",
+      "amount": 10361.72,
+      "counterparty": "BUYER 01 LLC",
+      "description": "Payment for equipment"
+    },
+    {
+      "txn_id": "T01B",
+      "date": "2026-10-07",
+      "direction": "debit",
+      "amount": 6549.01,
+      "counterparty": "RAPID SETTLE LLC",
+      "description": "Refund of overpayment"
+    },
+    {
+      "txn_id": "T02A",
+      "date": "2026-10-12",
+      "direction": "credit",
+      "amount": 10223.07,
+      "counterparty": "BUYER 02 LLC",
+      "description": "Payment for equipment"
+    },
+    {
+      "txn_id": "T02B",
+      "date": "2026-10-14",
+      "direction": "debit",
+      "amount": 5999.93,
+      "counterparty": "RAPID SETTLE LLC",
+      "description": "Refund of overpayment"
+    },
+    {
+      "txn_id": "B01",
+      "date": "2026-10-03",
+      "direction": "debit",
+      "amount": 1785.03,
+      "counterparty": "RENT PAYMENT",
+      "description": "Ordinary activity"
+    },
+    {
+      "txn_id": "B02",
+      "date": "2026-10-07",
+      "direction": "debit",
+      "amount": 150.55,
+      "counterparty": "GROCERY STORE #44",
+      "description": "Ordinary activity"
+    }
+  ],
+  "history": {
+    "prior_alerts": 0,
+    "prior_sars": 0,
+    "past_investigations": 0
+  },
+  "documents": [],
+  "expected": {
+    "decision": "ESCALATE_L2",
+    "scoring_call": "escalate",
+    "pattern_name": "overpayment_refund",
+    "counterparties": [
+      {
+        "canonical_name": "RAPID SETTLE LLC",
+        "relationship": "third-party refund recipient",
+        "alerted_count": 2,
+        "alerted_total": 12548.94,
+        "full_count": 2,
+        "full_total": 12548.94,
+        "explainable": false
+      }
+    ],
+    "key_figures": {
+      "alerted_total": 33133.73,
+      "period_credit_total": 20584.79,
+      "period_debit_total": 14484.52,
+      "largest_txn": 10361.72
+    },
+    "planted_problems": []
+  }
+}

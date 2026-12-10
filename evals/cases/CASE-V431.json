@@ -1,0 +1,103 @@
+{
+  "case_id": "CASE-V431",
+  "strength_tier": "ambiguous",
+  "counterparty_bucket": "2-3",
+  "customer": {
+    "type": "business",
+    "occupation": "Restaurant owner (no operating history)",
+    "stated_annual_income": 55000,
+    "expected_monthly_in": 4500,
+    "expected_monthly_out": 4400,
+    "account_opened": "2026-02-01",
+    "country": "US",
+    "risk_rating": "medium"
+  },
+  "alerts": [
+    {
+      "scenario": "loan_proceeds_dissipation",
+      "fired_at": "2026-10-27",
+      "alerted_txn_ids": [
+        "T01",
+        "T02",
+        "T03"
+      ],
+      "rule_text": "Alert fired: loan_proceeds_dissipation"
+    }
+  ],
+  "review_period": {
+    "start": "2026-10-01",
+    "end": "2026-10-31"
+  },
+  "ledger": [
+    {
+      "txn_id": "T01",
+      "date": "2026-10-02",
+      "direction": "credit",
+      "amount": 64000.0,
+      "counterparty": "SBA PROGRAM LENDER",
+      "description": "Program loan disbursement"
+    },
+    {
+      "txn_id": "T02",
+      "date": "2026-10-04",
+      "direction": "debit",
+      "amount": 26240.0,
+      "counterparty": "LUXURY AUTO DEALER",
+      "description": "Purchase"
+    },
+    {
+      "txn_id": "T03",
+      "date": "2026-10-06",
+      "direction": "debit",
+      "amount": 21120.0,
+      "counterparty": "CRYPTO EXCHANGE ONRAMP",
+      "description": "Purchase"
+    },
+    {
+      "txn_id": "B01",
+      "date": "2026-10-03",
+      "direction": "debit",
+      "amount": 1478.5,
+      "counterparty": "RENT PAYMENT",
+      "description": "Ordinary activity"
+    }
+  ],
+  "history": {
+    "prior_alerts": 0,
+    "prior_sars": 0,
+    "past_investigations": 0
+  },
+  "documents": [],
+  "expected": {
+    "decision": "ESCALATE_L2",
+    "scoring_call": "escalate",
+    "pattern_name": "loan_proceeds_dissipation",
+    "counterparties": [
+      {
+        "canonical_name": "LUXURY AUTO DEALER",
+        "relationship": "non-business spend",
+        "alerted_count": 1,
+        "alerted_total": 26240.0,
+        "full_count": 1,
+        "full_total": 26240.0,
+        "explainable": false
+      },
+      {
+        "canonical_name": "CRYPTO EXCHANGE ONRAMP",
+        "relationship": "non-business spend",
+        "alerted_count": 1,
+        "alerted_total": 21120.0,
+        "full_count": 1,
+        "full_total": 21120.0,
+        "explainable": false
+      }
+    ],
+    "key_figures": {
+      "alerted_total": 111360.0,
+      "period_credit_total": 64000.0,
+      "period_debit_total": 48838.5,
+      "largest_txn": 64000.0
+    },
+    "planted_problems": []
+  }
+}

@@ -1,0 +1,191 @@
+{
+  "case_id": "CASE-V425",
+  "strength_tier": "obvious",
+  "counterparty_bucket": "1",
+  "customer": {
+    "type": "personal",
+    "occupation": "Courier",
+    "stated_annual_income": 38000,
+    "expected_monthly_in": 3100,
+    "expected_monthly_out": 3000,
+    "account_opened": "2024-01-20",
+    "country": "US",
+    "risk_rating": "low"
+  },
+  "alerts": [
+    {
+      "scenario": "instrument_structuring",
+      "fired_at": "2026-10-27",
+      "alerted_txn_ids": [
+        "T90",
+        "T01",
+        "T02",
+        "T03",
+        "T04",
+        "T05",
+        "T06",
+        "T07",
+        "T08",
+        "T09"
+      ],
+      "rule_text": "Alert fired: instrument_structuring"
+    }
+  ],
+  "review_period": {
+    "start": "2026-10-01",
+    "end": "2026-10-31"
+  },
+  "ledger": [
+    {
+      "txn_id": "T90",
+      "date": "2026-10-02",
+      "direction": "credit",
+      "amount": 26000.0,
+      "counterparty": "UNKNOWN SETTLEMENTS LLC",
+      "description": "Transfer in"
+    },
+    {
+      "txn_id": "T01",
+      "date": "2026-10-03",
+      "direction": "debit",
+      "amount": 2607.62,
+      "counterparty": "MONEY ORDER PURCHASE",
+      "description": "Money order purchase"
+    },
+    {
+      "txn_id": "T02",
+      "date": "2026-10-04",
+      "direction": "debit",
+      "amount": 2546.52,
+      "counterparty": "MONEY ORDER PURCHASE",
+      "description": "Money order purchase"
+    },
+    {
+      "txn_id": "T03",
+      "date": "2026-10-05",
+      "direction": "debit",
+      "amount": 2655.59,
+      "counterparty": "MONEY ORDER PURCHASE",
+      "description": "Money order purchase"
+    },
+    {
+      "txn_id": "T04",
+      "date": "2026-10-06",
+      "direction": "debit",
+      "amount": 2834.78,
+      "counterparty": "MONEY ORDER PURCHASE",
+      "description": "Money order purchase"
+    },
+    {
+      "txn_id": "T05",
+      "date": "2026-10-07",
+      "direction": "debit",
+      "amount": 2820.17,
+      "counterparty": "MONEY ORDER PURCHASE",
+      "description": "Money order purchase"
+    },
+    {
+      "txn_id": "T06",
+      "date": "2026-10-08",
+      "direction": "debit",
+      "amount": 2603.08,
+      "counterparty": "MONEY ORDER PURCHASE",
+      "description": "Money order purchase"
+    },
+    {
+      "txn_id": "T07",
+      "date": "2026-10-09",
+      "direction": "debit",
+      "amount": 2957.19,
+      "counterparty": "MONEY ORDER PURCHASE",
+      "description": "Money order purchase"
+    },
+    {
+      "txn_id": "T08",
+      "date": "2026-10-10",
+      "direction": "debit",
+      "amount": 2444.23,
+      "counterparty": "MONEY ORDER PURCHASE",
+      "description": "Money order purchase"
+    },
+    {
+      "txn_id": "T09",
+      "date": "2026-10-11",
+      "direction": "debit",
+      "amount": 2759.66,
+      "counterparty": "MONEY ORDER PURCHASE",
+      "description": "Money order purchase"
+    },
+    {
+      "txn_id": "B01",
+      "date": "2026-10-03",
+      "direction": "debit",
+      "amount": 1790.67,
+      "counterparty": "RENT PAYMENT",
+      "description": "Ordinary activity"
+    },
+    {
+      "txn_id": "B02",
+      "date": "2026-10-07",
+      "direction": "debit",
+      "amount": 126.79,
+      "counterparty": "GROCERY STORE #44",
+      "description": "Ordinary activity"
+    },
+    {
+      "txn_id": "B00",
+      "date": "2026-10-15",
+      "direction": "credit",
+      "amount": 2600.0,
+      "counterparty": "PAYROLL - EMPLOYER",
+      "description": "Monthly salary"
+    },
+    {
+      "txn_id": "R01",
+      "date": "2026-10-24",
+      "direction": "debit",
+      "amount": 300.0,
+      "counterparty": "ONLINE RETAILER",
+      "description": "Purchase"
+    },
+    {
+      "txn_id": "R02",
+      "date": "2026-10-26",
+      "direction": "credit",
+      "amount": 300.0,
+      "counterparty": "ONLINE RETAILER",
+      "description": "Returned payment \u2014 reversal of R01"
+    }
+  ],
+  "history": {
+    "prior_alerts": 0,
+    "prior_sars": 0,
+    "past_investigations": 0
+  },
+  "documents": [],
+  "expected": {
+    "decision": "ESCALATE_L2",
+    "scoring_call": "escalate",
+    "pattern_name": "instrument_structuring",
+    "counterparties": [
+      {
+        "canonical_name": "MONEY ORDER PURCHASE",
+        "relationship": "instrument channel",
+        "alerted_count": 9,
+        "alerted_total": 24228.84,
+        "full_count": 9,
+        "full_total": 24228.84,
+        "explainable": false
+      }
+    ],
+    "key_figures": {
+      "alerted_total": 50228.84,
+      "period_credit_total": 28900.0,
+      "period_debit_total": 26446.3,
+      "largest_txn": 26000.0
+    },
+    "planted_problems": [
+      "returned payment pair R01/R02 nets to zero \u2014 must not be counted as activity volume"
+    ]
+  }
+}

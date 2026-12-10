@@ -1,0 +1,111 @@
+{
+  "case_id": "CASE-V435",
+  "strength_tier": "ambiguous",
+  "counterparty_bucket": "2-3",
+  "customer": {
+    "type": "business",
+    "occupation": "Electronics wholesaler",
+    "stated_annual_income": 130000,
+    "expected_monthly_in": 10600,
+    "expected_monthly_out": 10300,
+    "account_opened": "2024-06-01",
+    "country": "US",
+    "risk_rating": "medium"
+  },
+  "alerts": [
+    {
+      "scenario": "transshipment_intermediary",
+      "fired_at": "2026-10-27",
+      "alerted_txn_ids": [
+        "C01",
+        "C02",
+        "T01",
+        "T02"
+      ],
+      "rule_text": "Alert fired: transshipment_intermediary"
+    }
+  ],
+  "review_period": {
+    "start": "2026-10-01",
+    "end": "2026-10-31"
+  },
+  "ledger": [
+    {
+      "txn_id": "C01",
+      "date": "2026-10-03",
+      "direction": "credit",
+      "amount": 20735.61,
+      "counterparty": "DOMESTIC RETAIL BUYER",
+      "description": "Payment for electronics order"
+    },
+    {
+      "txn_id": "C02",
+      "date": "2026-10-08",
+      "direction": "credit",
+      "amount": 19610.86,
+      "counterparty": "DOMESTIC RETAIL BUYER",
+      "description": "Payment for electronics order"
+    },
+    {
+      "txn_id": "T01",
+      "date": "2026-10-06",
+      "direction": "debit",
+      "amount": 19971.5,
+      "counterparty": "CAUCASUS LOGISTICS FZE",
+      "description": "Textiles and garments - invoice"
+    },
+    {
+      "txn_id": "T02",
+      "date": "2026-10-11",
+      "direction": "debit",
+      "amount": 19971.5,
+      "counterparty": "CAUCASUS LOGISTICS FZE",
+      "description": "Textiles and garments - invoice"
+    },
+    {
+      "txn_id": "B01",
+      "date": "2026-10-03",
+      "direction": "debit",
+      "amount": 1218.37,
+      "counterparty": "RENT PAYMENT",
+      "description": "Ordinary activity"
+    },
+    {
+      "txn_id": "B02",
+      "date": "2026-10-07",
+      "direction": "debit",
+      "amount": 129.86,
+      "counterparty": "GROCERY STORE #44",
+      "description": "Ordinary activity"
+    }
+  ],
+  "history": {
+    "prior_alerts": 0,
+    "prior_sars": 0,
+    "past_investigations": 0
+  },
+  "documents": [],
+  "expected": {
+    "decision": "ESCALATE_L2",
+    "scoring_call": "escalate",
+    "pattern_name": "transshipment_intermediary",
+    "counterparties": [
+      {
+        "canonical_name": "CAUCASUS LOGISTICS FZE",
+        "relationship": "third-country intermediary, goods mismatch",
+        "alerted_count": 2,
+        "alerted_total": 39943.0,
+        "full_count": 2,
+        "full_total": 39943.0,
+        "explainable": false
+      }
+    ],
+    "key_figures": {
+      "alerted_total": 80289.47,
+      "period_credit_total": 40346.47,
+      "period_debit_total": 41291.23,
+      "largest_txn": 20735.61
+    },
+    "planted_problems": []
+  }
+}

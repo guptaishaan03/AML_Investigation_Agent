@@ -1,0 +1,172 @@
+{
+  "case_id": "CASE-V402",
+  "strength_tier": "moderate",
+  "counterparty_bucket": "4-9",
+  "customer": {
+    "type": "personal",
+    "occupation": "VIP services host",
+    "stated_annual_income": 54000,
+    "expected_monthly_in": 4400,
+    "expected_monthly_out": 4300,
+    "account_opened": "2023-02-01",
+    "country": "US",
+    "risk_rating": "low"
+  },
+  "alerts": [
+    {
+      "scenario": "cuckoo_smurfing",
+      "fired_at": "2026-10-27",
+      "alerted_txn_ids": [
+        "T01",
+        "T02",
+        "T03",
+        "T04",
+        "T05",
+        "T06",
+        "T07",
+        "T08",
+        "T09"
+      ],
+      "rule_text": "Alert fired: cuckoo_smurfing"
+    }
+  ],
+  "review_period": {
+    "start": "2026-10-01",
+    "end": "2026-10-31"
+  },
+  "ledger": [
+    {
+      "txn_id": "T01",
+      "date": "2026-10-02",
+      "direction": "credit",
+      "amount": 9611.1,
+      "counterparty": "T. Nguyen",
+      "description": "Cash deposit - third party"
+    },
+    {
+      "txn_id": "T02",
+      "date": "2026-10-03",
+      "direction": "credit",
+      "amount": 9822.57,
+      "counterparty": "W. Zhang",
+      "description": "Cash deposit - third party"
+    },
+    {
+      "txn_id": "T03",
+      "date": "2026-10-04",
+      "direction": "credit",
+      "amount": 7689.13,
+      "counterparty": "K. Patel",
+      "description": "Cash deposit - third party"
+    },
+    {
+      "txn_id": "T04",
+      "date": "2026-10-05",
+      "direction": "credit",
+      "amount": 9066.01,
+      "counterparty": "S. Rossi",
+      "description": "Cash deposit - third party"
+    },
+    {
+      "txn_id": "T05",
+      "date": "2026-10-06",
+      "direction": "credit",
+      "amount": 8218.15,
+      "counterparty": "D. Kim",
+      "description": "Cash deposit - third party"
+    },
+    {
+      "txn_id": "T06",
+      "date": "2026-10-07",
+      "direction": "credit",
+      "amount": 7222.24,
+      "counterparty": "A. Haddad",
+      "description": "Cash deposit - third party"
+    },
+    {
+      "txn_id": "T07",
+      "date": "2026-10-08",
+      "direction": "credit",
+      "amount": 8551.77,
+      "counterparty": "J. O'Brien",
+      "description": "Cash deposit - third party"
+    },
+    {
+      "txn_id": "T08",
+      "date": "2026-10-09",
+      "direction": "credit",
+      "amount": 9788.96,
+      "counterparty": "L. Tran",
+      "description": "Cash deposit - third party"
+    },
+    {
+      "txn_id": "T09",
+      "date": "2026-10-10",
+      "direction": "credit",
+      "amount": 7729.78,
+      "counterparty": "M. Kaur",
+      "description": "Cash deposit - third party"
+    },
+    {
+      "txn_id": "T90",
+      "date": "2026-10-16",
+      "direction": "debit",
+      "amount": 76922.7,
+      "counterparty": "GRAND CASINO RESORT",
+      "description": "Settlement transfer"
+    },
+    {
+      "txn_id": "B01",
+      "date": "2026-10-03",
+      "direction": "debit",
+      "amount": 1279.69,
+      "counterparty": "RENT PAYMENT",
+      "description": "Ordinary activity"
+    },
+    {
+      "txn_id": "B02",
+      "date": "2026-10-07",
+      "direction": "debit",
+      "amount": 171.41,
+      "counterparty": "GROCERY STORE #44",
+      "description": "Ordinary activity"
+    },
+    {
+      "txn_id": "B00",
+      "date": "2026-10-15",
+      "direction": "credit",
+      "amount": 3800.0,
+      "counterparty": "PAYROLL - EMPLOYER",
+      "description": "Monthly salary"
+    }
+  ],
+  "history": {
+    "prior_alerts": 0,
+    "prior_sars": 0,
+    "past_investigations": 0
+  },
+  "documents": [],
+  "expected": {
+    "decision": "ESCALATE_L2",
+    "scoring_call": "escalate",
+    "pattern_name": "cuckoo_smurfing",
+    "counterparties": [
+      {
+        "canonical_name": "GRAND CASINO RESORT",
+        "relationship": "settlement beneficiary",
+        "alerted_count": 0,
+        "alerted_total": 0,
+        "full_count": 1,
+        "full_total": 76922.7,
+        "explainable": false
+      }
+    ],
+    "key_figures": {
+      "alerted_total": 77699.71,
+      "period_credit_total": 81499.71,
+      "period_debit_total": 78373.8,
+      "largest_txn": 76922.7
+    },
+    "planted_problems": []
+  }
+}

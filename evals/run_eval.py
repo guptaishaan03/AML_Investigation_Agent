@@ -95,8 +95,8 @@ def main() -> None:
                 db_path=qdb)
     pending = list_pending(db_path=qdb)
     sar_q = sum(1 for s in pending if s["decision"] == "SAR_REVIEW_L2")
-    print(f"review queue     {len(pending)} cases routed to humans ({sar_q} already SAR-tier, "
-          f"{len(pending) - sar_q} ESCALATE_L2 awaiting a human SAR call)")
+    print(f"review queue     {len(pending)} cases routed to the review queue ({sar_q} already SAR-tier, "
+          f"{len(pending) - sar_q} ESCALATE_L2 awaiting the automated reviewer's SAR call)")
     cl_pass = sum(1 for p in preds if p["checklist"]["pass"])
     print(f"checklist gate   {cl_pass}/{len(preds)} runs pass (justification item N-A until the LLM phase)")
     s = score_all(cases, preds)

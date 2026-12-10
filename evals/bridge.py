@@ -25,6 +25,23 @@ RULES = {
     "round_tripping": ("medium", 40, True),
     "dormant_reactivation": ("medium", 35, True),
     "large_wire": ("medium", 35, False),
+    # DS_V3 typologies (famous-case derived, evals/generator_v3.py)
+    "mirror_trading": ("high", 75, True),
+    "shell_layering": ("high", 75, True),
+    "money_mule": ("high", 75, True),
+    "trade_invoice_manipulation": ("medium", 40, True),
+    "casino_redemption": ("medium", 40, True),
+    "real_estate_placement": ("medium", 40, True),
+    # DS_V4 typologies (famous-case derived, evals/generator_v4.py)
+    "cuckoo_smurfing": ("high", 80, True),
+    "crypto_mixer": ("high", 80, True),
+    "instrument_structuring": ("high", 85, True),
+    "loan_back": ("medium", 40, True),
+    "hawala_settlement": ("medium", 40, True),
+    "overpayment_refund": ("medium", 40, True),
+    "check_kiting": ("medium", 40, True),
+    "loan_proceeds_dissipation": ("medium", 40, True),
+    "transshipment_intermediary": ("medium", 40, True),
 }
 RISK_MAP = {"low": "Low", "medium": "Medium", "high": "High"}
 

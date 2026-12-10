@@ -1,0 +1,20 @@
+{
+  "routed": 104,
+  "routed_exact": 103,
+  "boundary_won": 8,
+  "boundary_total": 8,
+  "false_upgrades": [
+    "CASE-GEN025"
+  ],
+  "harmful_downgrades": [],
+  "combined_right": 150,
+  "n": 151,
+  "actions": {
+    "CONFIRMED": 95,
+    "UPGRADED_TO_SAR": 9
+  },
+  "evidence_mismatches": [],
+  "known_costs": {
+    "CASE-GEN025": "evidence-identical to SAR-labelled HRG cases; priced by the asymmetric cost model"
+  }
+}

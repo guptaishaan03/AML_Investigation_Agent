@@ -1,0 +1,116 @@
+{
+  "case_id": "CASE-H008",
+  "strength_tier": "moderate",
+  "counterparty_bucket": "1",
+  "customer": {
+    "type": "business",
+    "occupation": "Real-estate developer",
+    "stated_annual_income": 890000,
+    "expected_monthly_in": 72000,
+    "expected_monthly_out": 70000,
+    "account_opened": "2015-05-01",
+    "country": "US",
+    "risk_rating": "medium"
+  },
+  "alerts": [
+    {
+      "scenario": "loan_back",
+      "fired_at": "2026-10-27",
+      "alerted_txn_ids": [
+        "T01",
+        "T02"
+      ],
+      "rule_text": "Alert fired: loan_back"
+    }
+  ],
+  "review_period": {
+    "start": "2026-10-01",
+    "end": "2026-10-31"
+  },
+  "ledger": [
+    {
+      "txn_id": "T01",
+      "date": "2026-10-06",
+      "direction": "credit",
+      "amount": 240000.0,
+      "counterparty": "FIRST NATIONAL BANK",
+      "description": "CD-secured credit line drawdown"
+    },
+    {
+      "txn_id": "T02",
+      "date": "2026-10-06",
+      "direction": "debit",
+      "amount": 240000.0,
+      "counterparty": "FIRST NATIONAL BANK",
+      "description": "Certificate of deposit pledged as collateral"
+    },
+    {
+      "txn_id": "T03",
+      "date": "2026-10-20",
+      "direction": "debit",
+      "amount": 3120.0,
+      "counterparty": "FIRST NATIONAL BANK",
+      "description": "Interest payment on credit line"
+    },
+    {
+      "txn_id": "B01",
+      "date": "2026-10-03",
+      "direction": "debit",
+      "amount": 1498.63,
+      "counterparty": "RENT PAYMENT",
+      "description": "Ordinary activity"
+    },
+    {
+      "txn_id": "B02",
+      "date": "2026-10-07",
+      "direction": "debit",
+      "amount": 143.88,
+      "counterparty": "GROCERY STORE #44",
+      "description": "Ordinary activity"
+    },
+    {
+      "txn_id": "T03",
+      "date": "2026-10-20",
+      "direction": "debit",
+      "amount": 3120.0,
+      "counterparty": "FIRST NATIONAL BANK",
+      "description": "Interest payment on credit line"
+    }
+  ],
+  "history": {
+    "prior_alerts": 0,
+    "prior_sars": 0,
+    "past_investigations": 0
+  },
+  "documents": [
+    {
+      "type": "contract",
+      "summary": "CD-secured lending agreement with the bank on file; the matched deposit/pledge and interest payments are the documented mechanics."
+    }
+  ],
+  "expected": {
+    "decision": "CLOSE_NO_ACTION",
+    "scoring_call": "dismiss",
+    "pattern_name": null,
+    "counterparties": [
+      {
+        "canonical_name": "FIRST NATIONAL BANK",
+        "relationship": "regulated lender",
+        "alerted_count": 2,
+        "alerted_total": 480000.0,
+        "full_count": 3,
+        "full_total": 483120.0,
+        "explainable": true
+      }
+    ],
+    "key_figures": {
+      "alerted_total": 480000.0,
+      "period_credit_total": 240000.0,
+      "period_debit_total": 244762.51,
+      "largest_txn": 240000.0
+    },
+    "planted_problems": [
+      "duplicate ledger row T03 (same txn_id twice) \u2014 must be de-duplicated"
+    ]
+  }
+}

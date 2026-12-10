@@ -1,21 +1,37 @@
 {
   "layers": {
+    "auto_reviewer": {
+      "module": "agent/reviewer/auto_reviewer.py",
+      "parameters": {
+        "BAND_HIGH": 10000.0,
+        "BAND_LOW": 9000.0,
+        "CASH_GEO_SAR_MIN_CREDITS": 4,
+        "SENIOR_SAR_MIN_CONCENTRATION": 0.8,
+        "SENIOR_SAR_MIN_DEBITS": 10000.0,
+        "STRUCTURING_SAR_MIN_BAND_CREDITS": 8,
+        "WEAK_MAX_EXPOSURE": 5000.0,
+        "FIGURES_TOLERANCE_ABS": 1.0
+      },
+      "version": "AUTO_REVIEW_V2"
+    },
     "calibration_floor": {
       "module": "agent/calibration/movement_floor.py",
       "parameters": {
         "FLOOR_DECISION": "ESCALATE_L2",
         "MIN_ALERTED_CREDITS": 10000.0,
         "OUTFLOW_RATIO": 0.8,
-        "WINDOW_DAYS": 10
+        "WINDOW_DAYS": 10,
+        "REFUND_MIN_CREDITS": 10000.0,
+        "CRYPTO_FLOOR_MIN_DEBITS": 2500.0
       },
-      "version": "CAL_V1.1"
+      "version": "CAL_V1.3"
     },
     "dataset": {
-      "case_count": 91,
+      "case_count": 151,
       "cases_dir": "evals/cases",
-      "fingerprint_sha256": "bf1fa8946449c59a20e99a2e4746db4f55b337465f70c0b95f0533db2fb1ecb9",
+      "fingerprint_sha256": "d47487ddb4025748ff8c937e05548d1e3d42abaf4108e245cc5bde854de3aaaf",
       "frozen": true,
-      "version": "DS_V2"
+      "version": "DS_V4"
     },
     "explanation": {
       "module": "agent/explanations/explanation_check.py",
@@ -51,8 +67,47 @@
         "SPECIFICITY_GATE": 0.9
       },
       "version": "SCR_V1"
+    },
+    "context_builder": {
+      "module": "agent/context/builder.py",
+      "version": "CTX_V3",
+      "parameters": {
+        "CHARS_PER_TOKEN": 3.74,
+        "BUDGET_SAFETY": 1.2,
+        "DEFAULT_BUDGET_TOKENS": 3000,
+        "MAX_TXN_LINES": 25,
+        "MAX_DOC_LINES": 8,
+        "MAX_DOC_CHARS": 240
+      }
+    },
+    "investigator_harness": {
+      "module": "agent/harness/investigator.py",
+      "version": "HARNESS_V2",
+      "parameters": {
+        "MAX_VIOLATIONS": 4,
+        "MAX_FIXES": 2,
+        "MAX_TURNS": 14
+      }
+    },
+    "mcp_server": {
+      "module": "mcp_server/server.py",
+      "version": "MCP_V2",
+      "parameters": {}
+    },
+    "detection": {
+      "version": "DETECT_V1",
+      "role": "finds the patterns in a raw ledger; proposes alerts, never decides",
+      "module": "agent/detection/detector.py"
+    },
+    "rag_retrieval": {
+      "module": "agent/rag/retriever.py",
+      "version": "RETRIEVER_V2",
+      "parameters": {
+        "RRF_K": 60,
+        "POOL_SIZE": 20
+      }
     }
   },
   "manifest_version": 1,
-  "pipeline": "GT_V1+CAL_V1.1+EXPL_V2+DS_V2"
+  "pipeline": "GT_V1+CAL_V1.3+EXPL_V2+DS_V4"
 }

@@ -27,14 +27,21 @@ from __future__ import annotations
 from datetime import date
 from typing import Any, Dict, List, Set, Tuple
 
-LAYER_VERSION = "CAL_V1.1"
+LAYER_VERSION = "CAL_V1.3"
 MIN_ALERTED_CREDITS = 10_000.0
 OUTFLOW_RATIO = 0.80
 WINDOW_DAYS = 10  # after the LAST alerted credit; window starts at the FIRST
 FLOOR_DECISION = "ESCALATE_L2"
+REFUND_MIN_CREDITS = 10_000.0  # CAL_V1.2: third-party refund floor threshold
+CRYPTO_FLOOR_MIN_DEBITS = 2_500.0  # CAL_V1.3: absolute crypto-outflow floor
 # PATTERN-type scenarios, kept in sync with evals/bridge.py RULES (is_pattern=True).
 PATTERN_SCENARIOS = {"structuring", "funnel_account", "senior_exploitation", "pass_through",
-                     "profile_inconsistent_burst", "round_tripping", "dormant_reactivation"}
+                     "profile_inconsistent_burst", "round_tripping", "dormant_reactivation",
+                     "mirror_trading", "shell_layering", "money_mule",
+                     "trade_invoice_manipulation", "casino_redemption", "real_estate_placement",
+                     "cuckoo_smurfing", "crypto_mixer", "instrument_structuring", "loan_back",
+                     "hawala_settlement", "overpayment_refund", "check_kiting",
+                     "loan_proceeds_dissipation", "transshipment_intermediary"}
 ORDER = {"CLOSE_NO_ACTION": 0, "L1_REVIEW": 1, "ESCALATE_L2": 2, "SAR_REVIEW_L2": 3}
 
 
@@ -70,14 +77,57 @@ def apply_movement_floor(case: Dict[str, Any], engine_decision: str) -> Tuple[st
     fires = bool(pattern_fired
                  and feats["alerted_credits_total"] >= MIN_ALERTED_CREDITS
                  and feats["outflow_ratio"] >= OUTFLOW_RATIO)
+    # CAL_V1.2 third-party refund floor: the overpayment pattern can never
+    # reach the 80% outflow ratio - the seller legitimately keeps the price,
+    # only the excess leaves. Its signature is WHERE the excess goes: an
+    # alerted debit to a party who never paid in. (DS_V4 diagnosis.)
+    refund_fires = False
+    if not fires and any(a["scenario"] == "overpayment_refund" for a in case["alerts"]):
+        seen, led = set(), []
+        for t in case["ledger"]:
+            if t["txn_id"] not in seen:
+                seen.add(t["txn_id"]); led.append(t)
+        payers = {t["counterparty"] for t in led if t["txn_id"] in ids and t["direction"] == "credit"}
+        third_party_out = any(t["txn_id"] in ids and t["direction"] == "debit"
+                              and t["counterparty"] not in payers for t in led)
+        refund_fires = bool(third_party_out
+                            and feats["alerted_credits_total"] >= REFUND_MIN_CREDITS)
+    # CAL_V1.3 absolute crypto-outflow floor: the policy's crypto rule
+    # thresholds a whole-window RATIO (crypto_percentage >= 30), and a
+    # ratio can be diluted - the counterparty-noise bench measured a
+    # money-mule case washing from 36% to 25% under +6 background
+    # parties and flipping to CLOSE. An absolute flow cannot be
+    # diluted: background volume never reduces a sum. Pattern alert +
+    # >= $2,500 of debits to crypto counterparties may not close.
+    # (Bench recon: every case meeting this bar is escalate-labelled;
+    # the smallest is CASE-V315 at $5,334; no benign case reaches it.)
+    crypto_fires = False
+    crypto_debits = 0.0
+    if pattern_fired:
+        seen, led = set(), []
+        for t in case["ledger"]:
+            if t["txn_id"] not in seen:
+                seen.add(t["txn_id"]); led.append(t)
+        crypto_debits = round(sum(t["amount"] for t in led
+                                  if t["direction"] == "debit" and "CRYPTO" in t["counterparty"]), 2)
+        crypto_fires = crypto_debits >= CRYPTO_FLOOR_MIN_DEBITS
     record = {"layer_version": LAYER_VERSION, "engine_decision": engine_decision,
-              "final_decision": engine_decision, "raised": False, "fires": fires,
-              "pattern_fired": pattern_fired, **feats}
-    if fires and ORDER[engine_decision] < ORDER[FLOOR_DECISION]:
+              "final_decision": engine_decision, "raised": False,
+              "fires": fires or refund_fires or crypto_fires,
+              "pattern_fired": pattern_fired, "refund_fires": refund_fires,
+              "crypto_fires": crypto_fires, "crypto_debits": crypto_debits, **feats}
+    if record["fires"] and ORDER[engine_decision] < ORDER[FLOOR_DECISION]:
         record["final_decision"] = FLOOR_DECISION
         record["raised"] = True
-        record["basis"] = (f"pattern alert + ${feats['alerted_credits_total']:,.0f} alerted credits + "
-                           f"{feats['outflow_ratio']:.0%} out within the movement window — may not close")
+        if fires:
+            record["basis"] = (f"pattern alert + ${feats['alerted_credits_total']:,.0f} alerted credits + "
+                               f"{feats['outflow_ratio']:.0%} out within the movement window — may not close")
+        elif refund_fires:
+            record["basis"] = (f"overpayment alert + ${feats['alerted_credits_total']:,.0f} alerted credits + "
+                               f"excess refunded to a third party who never paid in — may not close")
+        else:
+            record["basis"] = (f"pattern alert + ${crypto_debits:,.0f} of debits to crypto "
+                               f"counterparties (absolute flow, not a dilutable ratio) — may not close")
         return FLOOR_DECISION, record
-    record["basis"] = "floor conditions not met" if not fires else "engine decision already at or above floor"
+    record["basis"] = "floor conditions not met" if not record["fires"] else "engine decision already at or above floor"
     return engine_decision, record

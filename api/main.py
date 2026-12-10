@@ -51,27 +51,37 @@ def _load_customer_names() -> Dict[str, str]:
 def load_cases(limit: int = 5) -> List[Dict[str, Any]]:
     """Load up to `limit` cases from enriched_cases.jsonl, one per customer (no duplicate customer_id).
     Attach customer_name when available."""
-    # Read more lines so we have enough to deduplicate by customer_id
-    read_limit = max(limit * 3, 20)
+    # Scan the whole file (2.6k lines is cheap): cases cluster by customer,
+    # so a shallow read returns near-duplicates. Keep the first case per
+    # customer, then interleave aggregated-score bands so the picker shows a
+    # spread (quiet cases and loud ones), not just the first cluster.
     raw_cases: List[Dict[str, Any]] = []
     with ENRICHED_CASES_PATH.open("r") as f:
-        for i, line in enumerate(f):
-            if i >= read_limit:
-                break
+        for line in f:
             line = line.strip()
             if line:
                 raw_cases.append(json.loads(line))
 
-    # Keep first case per customer_id until we have `limit` unique customers
     seen_customer_ids: set = set()
-    cases: List[Dict[str, Any]] = []
+    unique: List[Dict[str, Any]] = []
     for c in raw_cases:
-        if len(cases) >= limit:
-            break
         cid = c.get("customer_id")
         if cid is not None and cid not in seen_customer_ids:
             seen_customer_ids.add(cid)
-            cases.append(c)
+            unique.append(c)
+
+    def _band(c: Dict[str, Any]) -> int:
+        score = (c.get("case_metadata") or {}).get("aggregated_score") or 0
+        return 0 if score < 200 else (1 if score < 450 else 2)
+
+    bands: Dict[int, List[Dict[str, Any]]] = {0: [], 1: [], 2: []}
+    for c in unique:
+        bands[_band(c)].append(c)
+    cases: List[Dict[str, Any]] = []
+    while len(cases) < limit and any(bands.values()):
+        for b in (0, 1, 2):
+            if bands[b] and len(cases) < limit:
+                cases.append(bands[b].pop(0))
 
     customer_names = _load_customer_names()
     for c in cases:
@@ -141,23 +151,171 @@ def _run_agent_stream(enriched_case: Dict[str, Any]):
             time.sleep(PROGRESS_STEP_DELAY_SECONDS)
 
         final = dict(state_snapshot)
-        result = {
-            "case_id": enriched_case.get("case_id"),
-            "customer_id": enriched_case.get("customer_id"),
-            "validation_ok": final.get("validation_ok", False),
-            "validation_errors": final.get("validation_errors", []),
-            "policy_decision": final.get("policy_decision"),
-            "llm_justification": final.get("llm_justification"),
-            "llm_justification_meta": final.get("llm_justification_meta"),
-            "risk_signals": final.get("risk_signals"),
-            "behavior_signals": final.get("behavior_signals"),
-        }
+        result = _result_payload(enriched_case, final)
         yield f"data: {json.dumps({'type': 'done', 'result': result})}\n\n"
     except Exception as e:
         yield f"data: {json.dumps({'type': 'error', 'detail': str(e)})}\n\n"
 
 
+def _case_record(enriched_case: Dict[str, Any]) -> Dict[str, Any]:
+    """The case record for the demo surface: deterministic aggregates over the
+    flagged transactions (computed, never narrated). Groups by counterparty
+    country and crypto flag - the counterparty dimensions these cases carry.
+    """
+    txns = enriched_case.get("flagged_transactions") or []
+    groups: Dict[str, Dict[str, Any]] = {}
+    total = 0.0
+    largest = 0.0
+    for t in txns:
+        amt = float(t.get("amount") or 0)
+        total += amt
+        largest = max(largest, amt)
+        key = f"{t.get('counterparty_country') or 'Unknown'}{' · crypto' if t.get('is_crypto') else ''}"
+        g = groups.setdefault(key, {"group": key, "count": 0, "total": 0.0})
+        g["count"] += 1
+        g["total"] = round(g["total"] + amt, 2)
+    return {
+        "flagged_count": len(txns),
+        "flagged_total": round(total, 2),
+        "largest_flagged": round(largest, 2),
+        "groups": sorted(groups.values(), key=lambda g: -g["total"]),
+    }
+
+
+def _result_payload(enriched_case: Dict[str, Any], final: Dict[str, Any]) -> Dict[str, Any]:
+    """The single run-response shape both /api/run and /api/run-stream return."""
+    payload = {
+        "case_id": enriched_case.get("case_id"),
+        "customer_id": enriched_case.get("customer_id"),
+        "validation_ok": final.get("validation_ok", False),
+        "validation_errors": final.get("validation_errors", []),
+        "policy_decision": final.get("policy_decision"),
+        "llm_justification": final.get("llm_justification"),
+        "llm_justification_meta": final.get("llm_justification_meta"),
+        "risk_signals": final.get("risk_signals"),
+        "behavior_signals": final.get("behavior_signals"),
+        "case_record": _case_record(enriched_case),
+    }
+    # Escalate-side finals join the human review queue (never blocks the response).
+    try:
+        decision = (final.get("policy_decision") or {}).get("decision")
+        if decision in ("L1_REVIEW", "ESCALATE_L2", "SAR_REVIEW_L2"):
+            from agent.review.review_queue import enqueue
+
+            enqueue(enriched_case.get("case_id"), decision,
+                    {"source": "api", "via": "run"})
+    except Exception:
+        pass
+    return payload
+
 app = FastAPI(title="AML Investigation Agent API")
+
+
+@app.get("/health")
+def health() -> Dict[str, Any]:
+    """Liveness: the process is up. (Readiness lives at /health/ready -
+    liveness must never depend on downstream state, or an orchestrator
+    will restart a healthy process for an unhealthy dependency.)"""
+    return {
+        "status": "ok",
+        "policy_file_present": POLICY_PATH.exists(),
+        "cases_file_present": ENRICHED_CASES_PATH.exists(),
+    }
+
+
+def _readiness_checks() -> Dict[str, Any]:
+    """Readiness = the system can still prove its invariants:
+    storage integrity, registry drift, the RAG index, and the
+    regression gate over the recorded scorecard."""
+    checks: Dict[str, Any] = {}
+    try:
+        from agent.storage_check import check_store
+        from agent.review.review_queue import DEFAULT_DB as QUEUE_DB
+        from agent.audit.audit_log import DEFAULT_DB as AUDIT_DB
+        stores = {}
+        for label, path in (("audit_log", AUDIT_DB), ("review_queue", QUEUE_DB)):
+            r = check_store(path)
+            stores[label] = bool(r.get("present") and r.get("integrity") == "ok"
+                                 and r.get("foreign_key_violations") == 0)
+        checks["storage"] = stores
+    except Exception as e:
+        checks["storage"] = {"error": f"{type(e).__name__}: {e}"}
+    try:
+        from agent.registry import verify_drift
+        drift = verify_drift()
+        checks["registry_drift"] = drift
+    except Exception as e:
+        checks["registry_drift"] = [f"check failed: {e}"]
+    from agent.rag.store import DEFAULT_DB as RAG_DB
+    checks["rag_index"] = RAG_DB.exists()
+    try:
+        import importlib.util
+        spec = importlib.util.spec_from_file_location(
+            "gate", BASE_DIR / "evals" / "check_scorecard.py")
+        gate = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(gate)
+        summary = json.loads((BASE_DIR / "evals" / "results" / "scorecard-summary.json").read_text())
+        checks["regression_gate"] = gate.check(summary)
+    except Exception as e:
+        checks["regression_gate"] = [f"check failed: {e}"]
+    ok = (all(checks.get("storage", {}).values()) if isinstance(checks.get("storage"), dict)
+          else False) and checks.get("registry_drift") == [] \
+        and bool(checks.get("rag_index")) and checks.get("regression_gate") == []
+    return {"ready": ok, "checks": checks}
+
+
+@app.get("/health/ready")
+def health_ready():
+    """Readiness probe: 200 only when every invariant check passes."""
+    from fastapi.responses import JSONResponse
+    result = _readiness_checks()
+    return JSONResponse(result, status_code=200 if result["ready"] else 503)
+
+
+@app.get("/metrics")
+def metrics():
+    """Prometheus exposition: live traffic series plus derived
+    invariant gauges (queue depth, drift, gate, storage)."""
+    from fastapi.responses import PlainTextResponse
+    from agent import observability as obs
+
+    def _queue_pending() -> float:
+        try:
+            from agent.review.review_queue import list_pending
+            bench_db = BASE_DIR / "evals" / "results" / "review_queue.db"
+            return float(len(list_pending(db_path=bench_db)))
+        except Exception:
+            return -1.0
+
+    def _drift() -> float:
+        try:
+            from agent.registry import verify_drift
+            return float(len(verify_drift()))
+        except Exception:
+            return -1.0
+
+    def _gate() -> float:
+        try:
+            return 1.0 if _readiness_checks()["checks"]["regression_gate"] == [] else 0.0
+        except Exception:
+            return -1.0
+
+    obs.gauge_fn("aml_review_queue_pending", "Bench review items awaiting a verdict", _queue_pending)
+    obs.gauge_fn("aml_registry_drift_problems", "Registry drift problems (0 = manifest matches code)", _drift)
+    obs.gauge_fn("aml_regression_gate_passing", "1 when every scorecard floor holds", _gate)
+    return PlainTextResponse(obs.render(), media_type="text/plain")
+
+
+@app.middleware("http")
+async def _metrics_middleware(request, call_next):
+    from agent import observability as obs
+    t0 = time.time()
+    response = await call_next(request)
+    route = request.url.path
+    obs.counter("aml_http_requests_total", "HTTP requests by route and status",
+                route=route, status=str(response.status_code))
+    obs.observe("aml_http_request_seconds", "HTTP request latency", time.time() - t0)
+    return response
 
 
 @app.get("/")
@@ -169,9 +327,13 @@ def root():
         "run": "POST /api/run",
         "frontend": "Open http://localhost:5173 for the UI",
     }
+import os as _os
+
+_CORS_ORIGINS = _os.environ.get(
+    "CORS_ORIGINS", "http://localhost:5173,http://127.0.0.1:5173,http://localhost:4173,http://127.0.0.1:4173").split(",")
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["http://localhost:5173", "http://127.0.0.1:5173"],
+    allow_origins=[o.strip() for o in _CORS_ORIGINS if o.strip()],
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
@@ -180,6 +342,15 @@ app.add_middleware(
 
 class RunRequest(BaseModel):
     enriched_case: Dict[str, Any]
+
+
+@app.get("/api/scorecard")
+def get_scorecard() -> Dict[str, Any]:
+    """The measured bench results (committed summary of the frozen DS_V2 run)."""
+    path = BASE_DIR / "evals" / "results" / "scorecard-summary.json"
+    if not path.exists():
+        raise HTTPException(status_code=500, detail="scorecard summary not found")
+    return json.loads(path.read_text())
 
 
 @app.get("/api/cases")
@@ -197,17 +368,7 @@ def run_case(req: RunRequest) -> Dict[str, Any]:
     """Run the LangGraph agent on the selected case. Returns the final output."""
     try:
         final_state = run_agent_on_case(req.enriched_case)
-        return {
-            "case_id": req.enriched_case.get("case_id"),
-            "customer_id": req.enriched_case.get("customer_id"),
-            "validation_ok": final_state.get("validation_ok", False),
-            "validation_errors": final_state.get("validation_errors", []),
-            "policy_decision": final_state.get("policy_decision"),
-            "llm_justification": final_state.get("llm_justification"),
-            "llm_justification_meta": final_state.get("llm_justification_meta"),
-            "risk_signals": final_state.get("risk_signals"),
-            "behavior_signals": final_state.get("behavior_signals"),
-        }
+        return _result_payload(req.enriched_case, final_state)
     except Exception as e:
         raise HTTPException(status_code=500, detail=str(e))
 
@@ -236,6 +397,87 @@ def post_review(queue_id: str, req: ReviewRequest) -> Dict[str, Any]:
         return record_review(queue_id, req.action, req.reason_code, req.reviewer, req.note)
     except ValueError as e:
         raise HTTPException(status_code=400, detail=str(e))
+
+
+@app.get("/api/bench-queue")
+def get_bench_queue() -> Dict[str, Any]:
+    """Pending items in the bench review queue (the frozen bench's
+    escalate-side finals), kept separate from the live demo queue above."""
+    from agent.review.review_queue import list_pending
+
+    bench_db = BASE_DIR / "evals" / "results" / "review_queue.db"
+    if not bench_db.exists():
+        raise HTTPException(status_code=503,
+                            detail="bench review queue not found - run evals/run_eval.py first")
+    pending = list_pending(db_path=bench_db)
+    return {"pending": [{"queue_id": i["queue_id"], "case_id": i["case_id"],
+                         "decision": i["decision"], "status": i["status"]}
+                        for i in pending],
+            "total": len(pending)}
+
+
+@app.post("/api/review-queue/auto-review")
+def post_auto_review() -> Dict[str, Any]:
+    """Run the automated L2 reviewer (AUTO_REVIEW_V2) over the bench review
+    queue. This is the engineered replacement for a human review shift: every
+    pending item with bench case data gets a verdict recorded as a queue
+    event under reviewer AUTO_L2_V1. Items it cannot resolve stay pending."""
+    from agent.reviewer.auto_reviewer import run_auto_reviews
+
+    bench_db = BASE_DIR / "evals" / "results" / "review_queue.db"
+    if not bench_db.exists():
+        raise HTTPException(status_code=503,
+                            detail="bench review queue not found - run evals/run_eval.py first")
+    cases = {}
+    for path in (BASE_DIR / "evals" / "cases").glob("*.json"):
+        case = json.loads(path.read_text())
+        cases[case["case_id"]] = case
+    preds = {}
+    pred_path = BASE_DIR / "evals" / "results" / "predictions-v5.jsonl"
+    for line in pred_path.read_text().splitlines():
+        if line.strip():
+            pred = json.loads(line)
+            preds[pred["case_id"]] = pred
+    verdicts = run_auto_reviews(cases, preds, db_path=bench_db)
+    from agent.review.review_queue import list_pending
+
+    # Attach the RAG evidence pack to each verdict for the record. The
+    # reviewer's rules never see it (doctrine: retrieval is evidence,
+    # not a decision input) - it answers "what does the case law say?"
+    try:
+        from agent.rag.build import build_index
+        from agent.rag.retriever import retrieve_for_case
+        from agent.rag.store import count as rag_count
+
+        if rag_count() == 0:
+            build_index()
+        for v in verdicts:
+            pack = retrieve_for_case(cases[v["case_id"]])
+            v["rag_context"] = {"confidence": pack["confidence"],
+                                "attempts_used": pack["attempts_used"],
+                                "typologies": pack["typologies"],
+                                "precedents": pack["precedents"]}
+    except Exception:
+        pass
+    return {"reviewed": len(verdicts), "verdicts": verdicts,
+            "still_pending": len(list_pending(db_path=bench_db))}
+
+
+@app.get("/api/rag/context/{case_id}")
+def get_rag_context(case_id: str) -> Dict[str, Any]:
+    """The RAG evidence pack for one bench case: typology cards, precedent
+    cases (leave-one-out), policy clauses, and the retrieval attempts log.
+    Evidence for the record - never an input to any decision."""
+    from agent.rag.build import build_index
+    from agent.rag.retriever import retrieve_for_case
+    from agent.rag.store import count as rag_count
+
+    case_path = BASE_DIR / "evals" / "cases" / f"{case_id}.json"
+    if not case_path.exists():
+        raise HTTPException(status_code=404, detail=f"bench case {case_id} not found")
+    if rag_count() == 0:
+        build_index()
+    return retrieve_for_case(json.loads(case_path.read_text()))
 
 
 @app.post("/api/run-stream")

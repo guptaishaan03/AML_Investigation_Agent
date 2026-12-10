@@ -63,3 +63,43 @@ def test_features_ignore_duplicate_rows():
     led = [T("T1", "2026-10-05", "credit", 20000), T("T1", "2026-10-05", "credit", 20000)]
     feats = movement_features(led, {"T1"})
     assert feats["alerted_credits_total"] == 20000
+
+
+def test_refund_floor_fires_on_third_party_refund():
+    # Overpayment: credits in from buyers, excess out to a party who never paid.
+    led = [T("T1", "2026-10-05", "credit", 12000, "BUYER A"),
+           T("T2", "2026-10-07", "debit", 8000, "SETTLE LLC"),
+           T("T3", "2026-10-12", "credit", 11000, "BUYER B"),
+           T("T4", "2026-10-14", "debit", 7500, "SETTLE LLC")]
+    final, rec = apply_movement_floor(_case(led, scenario="overpayment_refund", alerted=("T1", "T2", "T3", "T4")), "CLOSE_NO_ACTION")
+    assert rec["refund_fires"] and final == "ESCALATE_L2"
+
+
+def test_refund_floor_silent_when_refund_returns_to_payer():
+    led = [T("T1", "2026-10-05", "credit", 12000, "BUYER A"),
+           T("T2", "2026-10-07", "debit", 4500, "BUYER A")]
+    final, rec = apply_movement_floor(_case(led, scenario="overpayment_refund", alerted=("T1", "T2")), "CLOSE_NO_ACTION")
+    assert not rec["fires"] and final == "CLOSE_NO_ACTION"
+
+
+def _crypto_case(debits, scenario="money_mule"):
+    return {"case_id": "T-CRYPTO", "ledger": [
+        {"txn_id": "a", "date": "2026-10-01", "direction": "credit", "amount": 3000.0,
+         "counterparty": "STRANGER", "description": ""},
+        {"txn_id": "b", "date": "2026-10-02", "direction": "debit", "amount": debits,
+         "counterparty": "CRYPTO EXCHANGE ONRAMP", "description": ""}],
+        "alerts": [{"scenario": scenario, "alerted_txn_ids": ["a"]}]}
+
+
+def test_crypto_floor_raises_a_diluted_mule():
+    from agent.calibration.movement_floor import apply_movement_floor
+    final, rec = apply_movement_floor(_crypto_case(3000.0), "CLOSE_NO_ACTION")
+    assert final == "ESCALATE_L2" and rec["crypto_fires"] is True and rec["raised"] is True
+
+
+def test_crypto_floor_needs_the_absolute_bar_and_a_pattern():
+    from agent.calibration.movement_floor import apply_movement_floor
+    final, rec = apply_movement_floor(_crypto_case(2000.0), "CLOSE_NO_ACTION")
+    assert final == "CLOSE_NO_ACTION" and rec["crypto_fires"] is False
+    final, rec = apply_movement_floor(_crypto_case(9000.0, scenario="large_wire"), "CLOSE_NO_ACTION")
+    assert final == "CLOSE_NO_ACTION" and rec["crypto_fires"] is False

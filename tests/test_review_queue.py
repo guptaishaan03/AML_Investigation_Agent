@@ -12,11 +12,15 @@ from agent.review.review_queue import enqueue, get_state, list_pending, record_r
 
 
 def test_only_escalate_side_is_queued(tmp_path):
+    # Semantics updated in the storage pass (product-v2): L1_REVIEW is a
+    # review work item (the API has always treated it as queueable, and the
+    # automated reviewer downgrades INTO it), so it queues. Only the
+    # dismiss-side CLOSE_NO_ACTION stays out.
     db = tmp_path / "q.db"
     assert enqueue("C1", "CLOSE_NO_ACTION", {}, db_path=db) is None
-    assert enqueue("C2", "L1_REVIEW", {}, db_path=db) is None
+    assert enqueue("C2", "L1_REVIEW", {}, db_path=db) == "Q-C2"
     assert enqueue("C3", "ESCALATE_L2", {}, db_path=db) == "Q-C3"
-    assert [s["case_id"] for s in list_pending(db_path=db)] == ["C3"]
+    assert [s["case_id"] for s in list_pending(db_path=db)] == ["C2", "C3"]
 
 
 def test_enqueue_idempotent(tmp_path):

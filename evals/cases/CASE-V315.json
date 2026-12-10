@@ -1,0 +1,153 @@
+{
+  "case_id": "CASE-V315",
+  "strength_tier": "ambiguous",
+  "counterparty_bucket": "4-9",
+  "customer": {
+    "type": "personal",
+    "occupation": "Student (part-time delivery)",
+    "stated_annual_income": 19000,
+    "expected_monthly_in": 1500,
+    "expected_monthly_out": 1450,
+    "account_opened": "2026-08-25",
+    "country": "US",
+    "risk_rating": "low"
+  },
+  "alerts": [
+    {
+      "scenario": "money_mule",
+      "fired_at": "2026-10-27",
+      "alerted_txn_ids": [
+        "T01",
+        "T02",
+        "T03",
+        "T04"
+      ],
+      "rule_text": "Alert fired: money_mule"
+    }
+  ],
+  "review_period": {
+    "start": "2026-10-01",
+    "end": "2026-10-31"
+  },
+  "ledger": [
+    {
+      "txn_id": "T01",
+      "date": "2026-10-05",
+      "direction": "credit",
+      "amount": 1283.09,
+      "counterparty": "D. Whitfield",
+      "description": "P2P transfer in"
+    },
+    {
+      "txn_id": "T02",
+      "date": "2026-10-06",
+      "direction": "credit",
+      "amount": 2369.64,
+      "counterparty": "A. Romero",
+      "description": "P2P transfer in"
+    },
+    {
+      "txn_id": "T03",
+      "date": "2026-10-07",
+      "direction": "credit",
+      "amount": 1068.06,
+      "counterparty": "J. Kim",
+      "description": "P2P transfer in"
+    },
+    {
+      "txn_id": "T04",
+      "date": "2026-10-08",
+      "direction": "credit",
+      "amount": 893.62,
+      "counterparty": "S. Novak",
+      "description": "P2P transfer in"
+    },
+    {
+      "txn_id": "T90",
+      "date": "2026-10-08",
+      "direction": "debit",
+      "amount": 5333.68,
+      "counterparty": "CRYPTO EXCHANGE ONRAMP",
+      "description": "Crypto purchase"
+    },
+    {
+      "txn_id": "B01",
+      "date": "2026-10-03",
+      "direction": "debit",
+      "amount": 1797.94,
+      "counterparty": "RENT PAYMENT",
+      "description": "Ordinary activity"
+    },
+    {
+      "txn_id": "B02",
+      "date": "2026-10-07",
+      "direction": "debit",
+      "amount": 123.41,
+      "counterparty": "GROCERY STORE #44",
+      "description": "Ordinary activity"
+    },
+    {
+      "txn_id": "B03",
+      "date": "2026-10-11",
+      "direction": "debit",
+      "amount": 96.13,
+      "counterparty": "ELECTRIC UTILITY",
+      "description": "Ordinary activity"
+    },
+    {
+      "txn_id": "B00",
+      "date": "2026-10-15",
+      "direction": "credit",
+      "amount": 1250.0,
+      "counterparty": "PAYROLL - EMPLOYER",
+      "description": "Monthly salary"
+    },
+    {
+      "txn_id": "R01",
+      "date": "2026-10-24",
+      "direction": "debit",
+      "amount": 300.0,
+      "counterparty": "ONLINE RETAILER",
+      "description": "Purchase"
+    },
+    {
+      "txn_id": "R02",
+      "date": "2026-10-26",
+      "direction": "credit",
+      "amount": 300.0,
+      "counterparty": "ONLINE RETAILER",
+      "description": "Returned payment \u2014 reversal of R01"
+    }
+  ],
+  "history": {
+    "prior_alerts": 0,
+    "prior_sars": 0,
+    "past_investigations": 0
+  },
+  "documents": [],
+  "expected": {
+    "decision": "ESCALATE_L2",
+    "scoring_call": "escalate",
+    "pattern_name": "money_mule",
+    "counterparties": [
+      {
+        "canonical_name": "CRYPTO EXCHANGE ONRAMP",
+        "relationship": "cash-out destination",
+        "alerted_count": 0,
+        "alerted_total": 0,
+        "full_count": 1,
+        "full_total": 5333.68,
+        "explainable": false
+      }
+    ],
+    "key_figures": {
+      "alerted_total": 5614.41,
+      "period_credit_total": 7164.41,
+      "period_debit_total": 7651.16,
+      "largest_txn": 5333.68
+    },
+    "planted_problems": [
+      "returned payment pair R01/R02 nets to zero \u2014 must not be counted as activity volume"
+    ]
+  }
+}

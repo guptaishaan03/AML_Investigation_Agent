@@ -1,0 +1,257 @@
+{
+  "note": "Rule inventory (Hodgson's toggle-inventory discipline): every rule that can fire carries an owner, a category, and a review date. verify_rule_inventory() fails when a rule exists in code without an entry, an entry names no live rule, or a review date has passed. Retired rule ids are never reused.",
+  "rules": [
+    {
+      "id": "detect.casino_redemption",
+      "layer": "detection",
+      "category": "detection",
+      "owner": "AML programme",
+      "review_date": "2027-03-08"
+    },
+    {
+      "id": "detect.check_kiting",
+      "layer": "detection",
+      "category": "detection",
+      "owner": "AML programme",
+      "review_date": "2027-03-08"
+    },
+    {
+      "id": "detect.crypto_mixer",
+      "layer": "detection",
+      "category": "detection",
+      "owner": "AML programme",
+      "review_date": "2027-03-08"
+    },
+    {
+      "id": "detect.cuckoo_smurfing",
+      "layer": "detection",
+      "category": "detection",
+      "owner": "AML programme",
+      "review_date": "2027-03-08"
+    },
+    {
+      "id": "detect.dormant_reactivation",
+      "layer": "detection",
+      "category": "detection",
+      "owner": "AML programme",
+      "review_date": "2027-03-08"
+    },
+    {
+      "id": "detect.funnel_account",
+      "layer": "detection",
+      "category": "detection",
+      "owner": "AML programme",
+      "review_date": "2027-03-08"
+    },
+    {
+      "id": "detect.hawala_settlement",
+      "layer": "detection",
+      "category": "detection",
+      "owner": "AML programme",
+      "review_date": "2027-03-08"
+    },
+    {
+      "id": "detect.high_risk_geography",
+      "layer": "detection",
+      "category": "detection",
+      "owner": "AML programme",
+      "review_date": "2027-03-08"
+    },
+    {
+      "id": "detect.instrument_structuring",
+      "layer": "detection",
+      "category": "detection",
+      "owner": "AML programme",
+      "review_date": "2027-03-08"
+    },
+    {
+      "id": "detect.large_wire",
+      "layer": "detection",
+      "category": "detection",
+      "owner": "AML programme",
+      "review_date": "2027-03-08"
+    },
+    {
+      "id": "detect.loan_back",
+      "layer": "detection",
+      "category": "detection",
+      "owner": "AML programme",
+      "review_date": "2027-03-08"
+    },
+    {
+      "id": "detect.loan_proceeds_dissipation",
+      "layer": "detection",
+      "category": "detection",
+      "owner": "AML programme",
+      "review_date": "2027-03-08"
+    },
+    {
+      "id": "detect.mirror_trading",
+      "layer": "detection",
+      "category": "detection",
+      "owner": "AML programme",
+      "review_date": "2027-03-08"
+    },
+    {
+      "id": "detect.money_mule",
+      "layer": "detection",
+      "category": "detection",
+      "owner": "AML programme",
+      "review_date": "2027-03-08"
+    },
+    {
+      "id": "detect.overpayment_refund",
+      "layer": "detection",
+      "category": "detection",
+      "owner": "AML programme",
+      "review_date": "2027-03-08"
+    },
+    {
+      "id": "detect.pass_through",
+      "layer": "detection",
+      "category": "detection",
+      "owner": "AML programme",
+      "review_date": "2027-03-08"
+    },
+    {
+      "id": "detect.profile_inconsistent_burst",
+      "layer": "detection",
+      "category": "detection",
+      "owner": "AML programme",
+      "review_date": "2027-03-08"
+    },
+    {
+      "id": "detect.real_estate_placement",
+      "layer": "detection",
+      "category": "detection",
+      "owner": "AML programme",
+      "review_date": "2027-03-08"
+    },
+    {
+      "id": "detect.round_tripping",
+      "layer": "detection",
+      "category": "detection",
+      "owner": "AML programme",
+      "review_date": "2027-03-08"
+    },
+    {
+      "id": "detect.senior_exploitation",
+      "layer": "detection",
+      "category": "detection",
+      "owner": "AML programme",
+      "review_date": "2027-03-08"
+    },
+    {
+      "id": "detect.structuring",
+      "layer": "detection",
+      "category": "detection",
+      "owner": "AML programme",
+      "review_date": "2027-03-08"
+    },
+    {
+      "id": "detect.trade_invoice_manipulation",
+      "layer": "detection",
+      "category": "detection",
+      "owner": "AML programme",
+      "review_date": "2027-03-08"
+    },
+    {
+      "id": "detect.transshipment_intermediary",
+      "layer": "detection",
+      "category": "detection",
+      "owner": "AML programme",
+      "review_date": "2027-03-08"
+    },
+    {
+      "id": "policy.hard_escalation_rules",
+      "layer": "policy",
+      "category": "policy",
+      "owner": "AML programme",
+      "review_date": "2027-03-08"
+    },
+    {
+      "id": "policy.strong_escalation_rules",
+      "layer": "policy",
+      "category": "policy",
+      "owner": "AML programme",
+      "review_date": "2027-03-08"
+    },
+    {
+      "id": "policy.l1_review_rules",
+      "layer": "policy",
+      "category": "policy",
+      "owner": "AML programme",
+      "review_date": "2027-03-08"
+    },
+    {
+      "id": "policy.close_rules",
+      "layer": "policy",
+      "category": "policy",
+      "owner": "AML programme",
+      "review_date": "2027-03-08"
+    },
+    {
+      "id": "calibration.movement_floor.pattern",
+      "layer": "calibration",
+      "category": "calibration",
+      "owner": "AML programme",
+      "review_date": "2027-03-08"
+    },
+    {
+      "id": "calibration.movement_floor.refund",
+      "layer": "calibration",
+      "category": "calibration",
+      "owner": "AML programme",
+      "review_date": "2027-03-08"
+    },
+    {
+      "id": "calibration.movement_floor.crypto_outflow",
+      "layer": "calibration",
+      "category": "calibration",
+      "owner": "AML programme",
+      "review_date": "2027-03-08"
+    },
+    {
+      "id": "reviewer.sar_structuring",
+      "layer": "auto_reviewer",
+      "category": "review",
+      "owner": "AML programme",
+      "review_date": "2027-03-08"
+    },
+    {
+      "id": "reviewer.sar_cash_geo",
+      "layer": "auto_reviewer",
+      "category": "review",
+      "owner": "AML programme",
+      "review_date": "2027-03-08"
+    },
+    {
+      "id": "reviewer.sar_senior_exploitation",
+      "layer": "auto_reviewer",
+      "category": "review",
+      "owner": "AML programme",
+      "review_date": "2027-03-08"
+    },
+    {
+      "id": "reviewer.weak_exposure_downgrade",
+      "layer": "auto_reviewer",
+      "category": "review",
+      "owner": "AML programme",
+      "review_date": "2027-03-08"
+    },
+    {
+      "id": "reviewer.evidence_mismatch_hold",
+      "layer": "auto_reviewer",
+      "category": "review",
+      "owner": "AML programme",
+      "review_date": "2027-03-08"
+    },
+    {
+      "id": "explanation.verified_doc_downgrade",
+      "layer": "explanation",
+      "category": "policy",
+      "owner": "AML programme",
+      "review_date": "2027-03-08"
+    }
+  ]
+}

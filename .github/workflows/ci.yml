@@ -13,8 +13,30 @@ jobs:
         with:
           python-version: "3.11"
       - name: Install test deps
-        run: pip install pytest
+        run: |
+          pip install pytest
+          pip install -r api/requirements.txt httpx
       - name: Byte-compile all Python
         run: python -m compileall -q agent api config evals tests
-      - name: Run tests (dataset consistency, scorer gates, audit log)
+      - name: Run tests (dataset consistency, scorer gates, audit log, API contract)
         run: python -m pytest tests/ -q
+      - name: Run the eval suite and the regression gate
+        run: |
+          python evals/run_eval.py
+          python evals/run_auto_review.py
+          python -m agent.rag.build
+          python evals/run_rag_eval.py
+          python evals/check_scorecard.py
+
+  frontend:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - name: Build frontend (type-check + production bundle)
+        working-directory: frontend
+        run: |
+          npm ci
+          npm run build

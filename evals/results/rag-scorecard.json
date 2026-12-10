@@ -1,0 +1,11 @@
+{
+  "n": 151,
+  "typology_hit3_attempt1": 91,
+  "typology_hit3_all": 147,
+  "precedent_class_agreement": 147,
+  "attempts_used": {
+    "4": 37,
+    "2": 114
+  },
+  "embedder": "hashing-768"
+}

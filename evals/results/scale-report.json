@@ -1,0 +1,59 @@
+{
+ "151": {
+  "cases": 151,
+  "routed_to_review": 104,
+  "pipeline_wall_s": 0.26,
+  "pipeline_per_case_ms": {
+   "median": 1.54,
+   "p95": 1.93
+  },
+  "throughput_cases_per_s": 571.3,
+  "review_per_case_ms": {
+   "median": 0.15,
+   "p95": 0.25
+  },
+  "enqueue_wall_s_for_routed": 0.12,
+  "queue_db_mb": 0.03,
+  "peak_rss_mb": 19.1
+ },
+ "1500": {
+  "cases": 1500,
+  "routed_to_review": 1033,
+  "pipeline_wall_s": 2.59,
+  "pipeline_per_case_ms": {
+   "median": 1.51,
+   "p95": 2.14
+  },
+  "throughput_cases_per_s": 578.9,
+  "review_per_case_ms": {
+   "median": 0.15,
+   "p95": 0.24
+  },
+  "enqueue_wall_s_for_routed": 1.13,
+  "queue_db_mb": 0.18,
+  "peak_rss_mb": 28.3
+ },
+ "15000": {
+  "cases": 15000,
+  "routed_to_review": 10332,
+  "pipeline_wall_s": 21.74,
+  "pipeline_per_case_ms": {
+   "median": 1.09,
+   "p95": 1.94
+  },
+  "throughput_cases_per_s": 690.1,
+  "review_per_case_ms": {
+   "median": 0.12,
+   "p95": 0.22
+  },
+  "enqueue_wall_s_for_routed": 0.12,
+  "queue_db_mb": 1.66,
+  "peak_rss_mb": 120.4
+ },
+ "rag_retrieval": {
+  "note": "Median of 5 retrieve_for_case runs (CASE-GEN001) per index size; indexes built by replicating the 151 precedent documents.",
+  "193_docs_ms": 55,
+  "1650_docs_ms": 418,
+  "15150_docs_ms": 4230
+ }
+}

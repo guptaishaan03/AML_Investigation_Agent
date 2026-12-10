@@ -1,0 +1,143 @@
+{
+  "case_id": "CASE-V428",
+  "strength_tier": "moderate",
+  "counterparty_bucket": "1",
+  "customer": {
+    "type": "business",
+    "occupation": "Property manager (40 units)",
+    "stated_annual_income": 210000,
+    "expected_monthly_in": 17000,
+    "expected_monthly_out": 16500,
+    "account_opened": "2016-03-01",
+    "country": "US",
+    "risk_rating": "medium"
+  },
+  "alerts": [
+    {
+      "scenario": "instrument_structuring",
+      "fired_at": "2026-10-27",
+      "alerted_txn_ids": [
+        "T01",
+        "T02",
+        "T03",
+        "T04",
+        "T05"
+      ],
+      "rule_text": "Alert fired: instrument_structuring"
+    }
+  ],
+  "review_period": {
+    "start": "2026-10-01",
+    "end": "2026-10-31"
+  },
+  "ledger": [
+    {
+      "txn_id": "T01",
+      "date": "2026-10-04",
+      "direction": "debit",
+      "amount": 1823.54,
+      "counterparty": "MONEY ORDER PURCHASE",
+      "description": "Money order - utility payments for units"
+    },
+    {
+      "txn_id": "T02",
+      "date": "2026-10-08",
+      "direction": "debit",
+      "amount": 2638.3,
+      "counterparty": "MONEY ORDER PURCHASE",
+      "description": "Money order - utility payments for units"
+    },
+    {
+      "txn_id": "T03",
+      "date": "2026-10-12",
+      "direction": "debit",
+      "amount": 2346.96,
+      "counterparty": "MONEY ORDER PURCHASE",
+      "description": "Money order - utility payments for units"
+    },
+    {
+      "txn_id": "T04",
+      "date": "2026-10-16",
+      "direction": "debit",
+      "amount": 2188.06,
+      "counterparty": "MONEY ORDER PURCHASE",
+      "description": "Money order - utility payments for units"
+    },
+    {
+      "txn_id": "T05",
+      "date": "2026-10-20",
+      "direction": "debit",
+      "amount": 2718.7,
+      "counterparty": "MONEY ORDER PURCHASE",
+      "description": "Money order - utility payments for units"
+    },
+    {
+      "txn_id": "B01",
+      "date": "2026-10-03",
+      "direction": "debit",
+      "amount": 1226.55,
+      "counterparty": "RENT PAYMENT",
+      "description": "Ordinary activity"
+    },
+    {
+      "txn_id": "B02",
+      "date": "2026-10-07",
+      "direction": "debit",
+      "amount": 109.91,
+      "counterparty": "GROCERY STORE #44",
+      "description": "Ordinary activity"
+    },
+    {
+      "txn_id": "R01",
+      "date": "2026-10-24",
+      "direction": "debit",
+      "amount": 300.0,
+      "counterparty": "ONLINE RETAILER",
+      "description": "Purchase"
+    },
+    {
+      "txn_id": "R02",
+      "date": "2026-10-26",
+      "direction": "credit",
+      "amount": 300.0,
+      "counterparty": "ONLINE RETAILER",
+      "description": "Returned payment \u2014 reversal of R01"
+    }
+  ],
+  "history": {
+    "prior_alerts": 0,
+    "prior_sars": 0,
+    "past_investigations": 0
+  },
+  "documents": [
+    {
+      "type": "business_profile",
+      "summary": "Property management company; several utility providers accept only money orders, purchases documented per unit in the management ledger."
+    }
+  ],
+  "expected": {
+    "decision": "CLOSE_NO_ACTION",
+    "scoring_call": "dismiss",
+    "pattern_name": null,
+    "counterparties": [
+      {
+        "canonical_name": "MONEY ORDER PURCHASE",
+        "relationship": "documented payment channel",
+        "alerted_count": 5,
+        "alerted_total": 11715.56,
+        "full_count": 5,
+        "full_total": 11715.56,
+        "explainable": true
+      }
+    ],
+    "key_figures": {
+      "alerted_total": 11715.56,
+      "period_credit_total": 300.0,
+      "period_debit_total": 13352.02,
+      "largest_txn": 2718.7
+    },
+    "planted_problems": [
+      "returned payment pair R01/R02 nets to zero \u2014 must not be counted as activity volume"
+    ]
+  }
+}

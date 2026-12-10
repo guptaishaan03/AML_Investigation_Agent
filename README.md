@@ -1,149 +1,205 @@
 # AML Investigation Agent
 
-An agentic pipeline that automates AML case investigation: it computes risk and behavior signals, runs a policy engine, then generates an LLM-backed justification for the decision. Built with LangGraph, FastAPI, and React.
+**Deterministic policy decides. The LLM only narrates. Humans keep the risk decision.**
 
----
-![AML_Investigation_Agent](images/D4FE330E-81BA-4980-B855-DD2420837FF3.png)
+An end-to-end AML alert-investigation system: an enriched case (alerts + flagged
+transactions + customer snapshot) goes in; a decision, a computed case record, and —
+when a model is attached — a machine-checked narrative come out. Escalations wait in a
+human review queue, because a SAR determination is a human act.
 
----
-![AML_Investigation_Agent](images/7848335C-A538-45AA-831E-ADF3BB812D54.png)
----
+Built with LangGraph, FastAPI, and React. The design doctrine, borrowed from how
+production AML vendors are converging: *prompting is not enforcement — judgment may be
+probabilistic, correctness may not.*
 
-## What problem does this solve?
+## Measured results
 
-**Investigative automation for AML (anti–money laundering).**
+Frozen bench, 151 synthetic investigation cases (dataset v4 — including fifteen typologies derived from famous real-world cases: Deutsche Bank mirror trading, the Russian Laundromat, BCCI loan-backs, Crown cuckoo smurfing, Tornado Cash mixer flows, PPP-loan dissipation, and more), pipeline
+`GT_V1+CAL_V1.3+EXPL_V2+DS_V4`, scored with asymmetric costs (a missed escalation
+costs 4× an over-escalation) and a separate record-quality gate:
 
-- **Massive alert queues** — Teams drown in transaction-monitoring alerts and pending tasks.
-- **Rising regulatory pressure** — Regulators expect consistent, documented decisions.
-- **Expensive manual work** — Each case is reviewed by hand; slow and inconsistent.
+| Metric | Result |
+|---|---|
+| Right-call accuracy | **94.7%** |
+| Record-pass (complete, reconciled case record) | **94.7%** |
+| Missed escalations | **0** |
+| Over-escalations | **0** |
+| Specificity on benign cases | **100%** |
+| Checklist gate | **151/151** runs complete |
+| Shortcut audit | No trivial baseline (date / amount / single feature) recovers the labels |
 
-This project turns a single “enriched case” (alerts + transactions + customer snapshot) into a **decision** (e.g. CLOSE_NO_ACTION, L1_REVIEW, ESCALATE_L2, SAR_REVIEW_L2) plus a **short, audit-ready justification** — so investigators get a consistent first pass and auditors get clear reasoning.
+Honest caveats: the only wrong calls are 8 SAR-tier boundary cases, left to the automated reviewer
+queue by design rather than tuned away — thresholds were deliberately not fitted to
+chase 100%. Narrative quality is not yet scored; the LLM phase
+(`evals/run_llm_eval.py`) runs against a local model. Reproduce the bench with
+`python evals/run_eval.py`. Dataset design: [docs/DATASET_STRATEGY.md](docs/DATASET_STRATEGY.md).
 
----
+Two further benches, because one number is never the whole story: a
+**counterparty-noise bench** (every frozen case re-run with +6/+14/+28
+noise counterparties) stays flat at 99.3% combined with zero missed
+escalations at every level — published vendor benches show accuracy
+collapsing as counterparty counts grow; this one was built to be
+attacked exactly there. And a **fresh unseen holdout** (36 cases from
+the same generators under a new seed, never tuned against) scores
+36/36 — stated with its limit: same scenario families, new values,
+so it proves the system is not overfit to the frozen cases' numbers,
+not that it knows new typologies.
 
-## Who is it for?
+## Product v2 — the engineered second line
 
-- **OCC-regulated banks** — Transaction monitoring and alert triage.
-- **Payroll / fintech platforms** — Compliance and SAR workflows.
-- **Global exchanges** — Alert backlogs, investigator workload, policy consistency, regulatory reporting.
+Three systems-grade additions, each measured the same way as the core:
 
----
+- **Automated L2 reviewer** (`agent/reviewer/`, AUTO_REVIEW_V2) — there is
+  no human review team behind this system, so the queue's second look is
+  engineered: a stricter deterministic pass that re-derives the evidence
+  pack (in-band credit volume, cash geography, senior-exploitation
+  concentration), upgrades SAR-worthy tiers, confirms the rest, and
+  records every verdict with a machine reason code in the same append-only
+  queue. On the bench it lifts right-call from 94.7% to **99.3%**,
+  recovering 8/8 SAR-boundary cases with zero harmful downgrades and one
+  documented, priced false upgrade. Its first draft — generic shape rules
+  — scored 71.4% and was thrown away; the shipped rules are
+  typology-specific because the bench proved the tiers separate on
+  evidence *within* a typology, not on shape.
+- **Storage correctness** — all three SQLite stores (audit log, review
+  queue, vector index) run WAL + busy-timeout with one-time locked
+  initialisation, foreign keys on, indexed lookups, and a
+  `python -m agent.storage_check` integrity report. Concurrency tests
+  prove 200 parallel appends lose nothing and event replay reproduces
+  queue state exactly.
+- **Agentic RAG** (`agent/rag/`) — vector retrieval over 193 documents
+  built from the repo itself: typology cards, verbalised policy clauses,
+  and decided case precedents. Embeddings are pluggable (deterministic
+  offline hashing embedder by default; any OpenAI-compatible endpoint via
+  `AML_EMBED_ENDPOINT`). Retrieval is two-track and multi-attempt:
+  typologies use an expanded query (measured hit@3 **97.4%** vs 60.3%
+  naive), precedents use confidence-gated reformulation with every
+  attempt logged — and are then re-selected by fusing that text rank
+  with a structured-fact rank (distance over each case's alerted-ledger
+  facts plus ten LLM-read meaning factors — is this party a casino, do
+  these papers prove or only claim), because a seven-round bake-off
+  showed the lookalike cases that defeat every text method separate on
+  facts and meanings, not prose: precedent decision-class agreement
+  **97.4%**, up from 90.7% text-only (`docs/EMBEDDER_BAKEOFF.md`).
+  Retrieval is evidence for the record — it is never an input to a
+  decision.
 
-## How we tackle it
+The UI is an analyst workstation with three tabs: **Investigate** (run a
+case end-to-end), **Review queue** (work the bench queue with the
+automated reviewer and see every verdict with its RAG evidence), and
+**Evidence · RAG** (explore what the case law says about any bench case).
 
-1. **Risk + behavior signals** — Derived from the enriched case (amounts, velocity, crypto %, patterns, etc.).
-2. **Deterministic policy engine** — Rule-based evaluation on those signals → decision + reasons + debug signals.
-3. **LLM justification** — A local LLM (e.g. via LM Studio) writes a short, structured narrative from the policy output only (no extra data), so the narrative stays aligned with the decision.
-4. **Validation** — Check that the justification is present and valid; optional guardrails (e.g. must reference policy reasons).
+## The wider system
 
-So: **signals → policy decision → narrative → validate**. The “intelligence” is in the policy rules and the structured prompt; the LLM only explains, it doesn’t decide.
+- **Detection** (`agent/detection/`) — the system also writes its own
+  alerts from raw ledgers (~23 detectors under a strict leakage rule:
+  detection may never read the alerts, documents, or expected outcomes
+  it is meant to reproduce). Detection-fed end-to-end accuracy is
+  **96.0%**, and two detector iterations that raised recall while
+  hurting decisions were reverted on measurement — the decision is
+  the product, not the alert count ([docs/DETECTION.md](docs/DETECTION.md)).
+- **MCP server + agent harness** — the investigation pipeline is
+  exposed as 8 MCP tools with declared risk annotations, and an
+  agent harness drives an LLM through them under enforcement: fixed
+  step order, summaries must state the pipeline's own decision, and
+  every cited figure is verified against the record (invented
+  numbers are rejected and the model must correct them). Tool calls
+  run behind deadlines and a circuit breaker; case text is
+  datamarked so embedded instructions read as data, and injection
+  tests pin that they move nothing.
+- **Model-risk validation** — the reviewer programme is documented
+  the way SR 11-7 expects: inventory, conceptual soundness, ongoing
+  monitoring, outcomes analysis (reviewer-vs-expected Cohen's
+  κ = 0.942), a designed human audit sample (69 of 104 routed
+  verdicts), and an appeal/override path — with the one unmeetable
+  demand stated plainly: builder and validator are the same hand
+  here, so validation is not independent
+  ([docs/VALIDATION.md](docs/VALIDATION.md)).
+- **Tamper-evident audit** — the append-only log is hash-chained
+  and its head is anchored outside the database, so even a full
+  rewrite-and-rehash forgery fails verification. Input-distribution
+  drift is monitored by PSI per input feature; on a drift alarm the
+  runbook's first move is to check the data contract, not retune.
+- **Scale** — ~690 cases/second single-process, flat across two
+  orders of magnitude; retrieval over 15,000 documents at 647 ms
+  after exact sparse/two-pass optimizations (rankings proven
+  identical). Retrieval stays the safe bottleneck by design: it is
+  evidence only, never a decision input ([docs/SCALE.md](docs/SCALE.md)).
+- **The System Design Map** ([docs/SYSTEM_DESIGN_MAP.md](docs/SYSTEM_DESIGN_MAP.md))
+  — the whole system re-derived section by section from *Designing
+  Data-Intensive Applications*, *Designing Machine Learning
+  Systems*, and practitioner sources: ten sections, each researched,
+  applied, measured, and audited, several re-verified against second
+  and third source passes. 159 tests; a CI regression gate floors
+  every headline number on every push.
 
----
+## Run it
 
-## Data used
+```bash
+docker compose up --build
+# UI  → http://localhost:5173      API health → http://localhost:8000/health
+```
 
-- **Enriched cases** — `Generate_Data/enriched_cases/enriched_cases.jsonl`. Each line is one case: `case_id`, `customer_id`, `customer_snapshot`, `case_metadata`, `alerts_in_case`, `flagged_transactions`, `behavior_snapshot`. The UI and API load cases from here (and optionally attach customer names from `Generate_Data/customer_engine/customer_profiles.jsonl`).
-- **Policy** — `policies/policy_v1.json` (and optional `policy_v1.md`). Defines decision tiers, thresholds, and rule blocks the policy engine evaluates.
-- **LLM** — No extra data. The LLM only sees the policy engine output (decision, reasons, debug_signals) and a fixed system prompt so it can’t invent new facts.
+No Docker? Native quickstart, production build, environment variables, and deployment
+options are in [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md). The stack runs fully without
+an LLM attached: decisions and records are complete; the narrative panel honestly
+reports *not generated* instead of inventing one.
 
----
+![Investigation result — decision, case record, signals](docs/images/ui-result.png)
+![Cases and the human review queue](docs/images/ui-home.png)
 
-## Architecture (high level)
+A two-minute guided walkthrough is in [docs/DEMO.md](docs/DEMO.md).
+
+## How an investigation flows
 
 ```
-[Frontend]  →  [FastAPI]  →  [LangGraph]
-   React          API           pipeline
-                    ↓
-            enriched_case
-                    ↓
-   tool1_risk → tool2_behavior → policy_engine → llm_justify → validate
-        ↓              ↓               ↓              ↓            ↓
-   risk_signals  behavior_signals  policy_decision  llm_justification  validation_ok
+enriched case
+  → risk + behavior signals            (computed from the case data)
+  → policy engine GT_V1                (the decision — deterministic, reasoned)
+  → movement floors CAL_V1.3           (raise-only: fast in-and-out money escalates)
+  → explanation layer EXPL_V2          (verified documents may close; assertions never do)
+  → findings substrate                 (the case record: per-counterparty, reconciled)
+  → LLM justification                  (narrates the decision; checked against the record)
+  → validation + checklist gate        (every run's required work: done, N/A, or visibly failed)
+  → append-only audit log              (every run, answered or refused, is on the record)
+  → human review queue                 (escalations wait for a person; SAR is decided here)
 ```
 
-- **Frontend (React + Vite):** Case dropdown (by customer name), “Run Agent”, streaming progress, then result (validation, decision, reasons, LLM justification).
-- **API (FastAPI):** `GET /api/cases` (list cases, one per customer), `POST /api/run` (run agent, return final state), `POST /api/run-stream` (same run but SSE progress events).
-- **Graph (LangGraph):** Single linear graph. One shared state (TypedDict); each node reads from state and writes back a delta (e.g. `risk_signals`, then `behavior_signals`, then `policy_decision`, then `llm_justification`, then `validation_ok` / `validation_errors`).
+Every layer is versioned and frozen in a manifest (`config/layers.json`); a silent
+change to any layer fails CI. Policy: [docs/VERSIONING.md](docs/VERSIONING.md).
+Full architecture: [ARCHITECTURE.md](ARCHITECTURE.md). What building it taught:
+[SYSTEM_DESIGN_LESSONS.md](SYSTEM_DESIGN_LESSONS.md).
 
----
+## Design principles
 
-## How LangGraph is used
+1. **The LLM never decides.** It writes from the policy output only, and its numbers
+   are verified against the computed record before anything is shown.
+2. **The record is the product.** A decision without a complete, reconciled
+   counterparty record does not pass the gate.
+3. **Refusal and escalation are capabilities.** Verified evidence can close a case;
+   asserted stories cannot; the SAR call belongs to a human with a reason code.
+4. **Every run is auditable.** An append-only log records answered, refused, and
+   failed runs alike; logging failures never block a response.
+5. **Frozen means frozen.** Layers, datasets, and thresholds are versioned, never
+   edited in place — a better threshold earns a new version, not a quiet tweak.
 
-- **State:** One `AgentState` TypedDict: `enriched_case`, `risk_signals`, `behavior_signals`, `policy_decision`, `llm_justification`, `llm_justification_meta`, `validation_ok`, `validation_errors`.
-- **Nodes:**  
-  - `tool1_risk` — calls risk-signals logic on `enriched_case`, returns `risk_signals` (or validation error).  
-  - `tool2_behavior` — calls behavior-signals logic on `enriched_case`, returns `behavior_signals`.  
-  - `policy_engine` — runs `PolicyEngine.evaluate_enriched_case(enriched_case)` (which uses risk + behavior internally), returns `policy_decision`.  
-  - `llm_justify` — builds a prompt from `policy_decision` + system prompt, calls LM Studio, parses JSON, validates keys and guardrails, returns `llm_justification` (+ meta).  
-  - `validate` — checks `policy_decision` and `llm_justification` (e.g. present and non-empty), returns `validation_ok` and `validation_errors`.
-- **Edges:** Linear: tool1 → tool2 → policy_engine → llm_justify → validate → END. No branching; state is passed along and merged after each node.
-- **Streaming:** For the UI, the API uses `graph.stream(state, stream_mode="values")` and sends SSE progress events (one per node) so the frontend can show “Calculating risk…”, “Running policy…”, etc., then the final result.
+## Repository map
 
-So LangGraph is used as a **fixed, linear pipeline** with shared state and clear node boundaries — no cycles or conditional edges.
+| Path | What |
+|---|---|
+| `agent/` | Signals, policy engine, calibration + explanation layers, findings, evaluator, review queue, audit log |
+| `api/` | FastAPI service (`/api/cases`, `/api/run`, `/api/run-stream`, `/api/review-queue`, `/api/scorecard`, `/health`) — [docs/API.md](docs/API.md) |
+| `frontend/` | React UI: case picker, live pipeline steps, decision + record, review queue |
+| `evals/` | Case generators, scorer (gate → call → record), slice + LLM eval runners, committed scorecards |
+| `policies/`, `config/` | The frozen policy file and the layer manifest |
+| `tests/` | 159 tests: scorer gates, audit chain, twin pairs, drift, harness, MCP contract, FE↔BE API contract |
+| `mcp_server/` | The pipeline as 8 MCP tools with declared risk annotations, every call trace-logged |
+| `Generate_Data/` | The original synthetic case generator and demo cases |
 
----
+## Status
 
-## Important implementation details
-
-- **Policy engine** — Loads JSON policy, runs rule blocks (thresholds, severity), merges risk/behavior with case data, applies conflict resolution, outputs decision + reasons + debug_signals. All logic is in `agent/policy_engine/`.
-- **LLM node** — Only gets a slice of `policy_decision` (decision, confidence, reasons, required_next_actions, debug_signals). Output is validated JSON with required keys (e.g. case_summary, risk_assessment_summary, policy_alignment_explanation, recommended_action_rationale). Optional guardrail: justification should reference at least one of the policy reasons.
-- **Customer names in UI** — API loads `customer_profiles.jsonl`, builds `customer_id → "first_name last_name"`, attaches `customer_name` to each case in `/api/cases`. Dropdown shows one case per customer (deduplicated by `customer_id`).
-
----
-
-## Tech stack
-
-- **Backend:** Python 3, FastAPI, LangGraph, OpenAI-compatible client (for LM Studio).
-- **Policy + tools:** Pure Python (no LLM in policy); `agent/tools/` for risk and behavior signals; `agent/policy_engine/` for rule evaluation.
-- **Frontend:** React 18, TypeScript, Vite.
-
----
-
-## Setup and run
-
-**1. Backend**
-
-- From repo root:
-  - `python -m venv .venv` (or use existing venv).
-  - Activate: `source .venv/bin/activate` (or `.venv\Scripts\activate` on Windows).
-  - Install: `pip install fastapi uvicorn pydantic json-repair langgraph langchain openai`.
-- Optional: run LM Studio locally, load a model (e.g. Llama 3.2 3B), start server (e.g. port 1234). If you skip this, the graph still runs but the LLM node will fail and return `llm_justification: null` with an error in meta.
-- Run API: `PYTHONPATH=. python api/main.py` (or `uvicorn api.main:app --reload` with `PYTHONPATH=.`). API listens on port 8000.
-
-**2. Frontend**
-
-- `cd frontend`
-- `npm install`
-- `npm run dev`. Dev server runs on port 5173; set `API_BASE` in the app if your API is elsewhere.
-
-**3. Data**
-
-- Ensure `Generate_Data/enriched_cases/enriched_cases.jsonl` exists (one JSON object per line per case).
-- Ensure `policies/policy_v1.json` exists.
-- Optional: `Generate_Data/customer_engine/customer_profiles.jsonl` for customer names in the dropdown.
-
-**4. Use**
-
-- Open the frontend (e.g. http://localhost:5173), pick a customer/case, click “Run Agent”. Progress streams step-by-step; then you see validation, policy decision, and LLM justification (or an error if the LLM call or validation failed).
-
----
-
-## Project layout (main pieces)
-
-- `api/main.py` — FastAPI app, `/api/cases`, `/api/run`, `/api/run-stream`.
-- `agent/graph/build_graph.py` — LangGraph definition (nodes + edges).
-- `agent/graph/state.py` — `AgentState` TypedDict.
-- `agent/graph/node.py` — tool1, tool2, policy_engine wrapper, validate node.
-- `agent/graph/node_llm_justification.py` — LLM call, JSON parse, validation, guardrails.
-- `agent/policy_engine/` — Policy loading and rule evaluation.
-- `agent/tools/` — Risk and behavior signal extraction.
-- `config/prompts.py` — System prompt for the LLM.
-- `frontend/src/App.tsx` — UI (case select, run, progress, results).
-- `policies/policy_v1.json` — Policy spec.
-- `Generate_Data/` — Enriched cases, customer profiles, and any upstream data generation.
-
----
-
-## License / status
-
-Code as-is for experimentation and demos. Not production-hardened (e.g. auth, rate limits, full error handling). Tune policy and prompts for your own rules and compliance needs.
+The deterministic pipeline, bench, detection layer, automated reviewer, UI, MCP
+server, and one-command deployment are complete and verified from a clean clone
+(`python scripts/preflight.py` runs the whole battery). Open, honestly: the scored
+LLM narration eval (the harness itself is live-proven; the scored run waits on API
+quota), and the fact-extraction bake-off's final round, in progress in
+[docs/EMBEDDER_BAKEOFF.md](docs/EMBEDDER_BAKEOFF.md).

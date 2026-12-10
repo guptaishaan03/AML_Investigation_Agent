@@ -1,0 +1,209 @@
+{
+  "case_id": "CASE-V401",
+  "strength_tier": "obvious",
+  "counterparty_bucket": "10+",
+  "customer": {
+    "type": "personal",
+    "occupation": "VIP services host",
+    "stated_annual_income": 54000,
+    "expected_monthly_in": 4400,
+    "expected_monthly_out": 4300,
+    "account_opened": "2023-02-01",
+    "country": "US",
+    "risk_rating": "low"
+  },
+  "alerts": [
+    {
+      "scenario": "cuckoo_smurfing",
+      "fired_at": "2026-10-27",
+      "alerted_txn_ids": [
+        "T01",
+        "T02",
+        "T03",
+        "T04",
+        "T05",
+        "T06",
+        "T07",
+        "T08",
+        "T09",
+        "T10",
+        "T11",
+        "T12"
+      ],
+      "rule_text": "Alert fired: cuckoo_smurfing"
+    }
+  ],
+  "review_period": {
+    "start": "2026-10-01",
+    "end": "2026-10-31"
+  },
+  "ledger": [
+    {
+      "txn_id": "T01",
+      "date": "2026-10-02",
+      "direction": "credit",
+      "amount": 9172.63,
+      "counterparty": "T. Nguyen",
+      "description": "Cash deposit - third party"
+    },
+    {
+      "txn_id": "T02",
+      "date": "2026-10-03",
+      "direction": "credit",
+      "amount": 7221.15,
+      "counterparty": "W. Zhang",
+      "description": "Cash deposit - third party"
+    },
+    {
+      "txn_id": "T03",
+      "date": "2026-10-04",
+      "direction": "credit",
+      "amount": 7423.67,
+      "counterparty": "K. Patel",
+      "description": "Cash deposit - third party"
+    },
+    {
+      "txn_id": "T04",
+      "date": "2026-10-05",
+      "direction": "credit",
+      "amount": 9278.81,
+      "counterparty": "S. Rossi",
+      "description": "Cash deposit - third party"
+    },
+    {
+      "txn_id": "T05",
+      "date": "2026-10-06",
+      "direction": "credit",
+      "amount": 7470.28,
+      "counterparty": "D. Kim",
+      "description": "Cash deposit - third party"
+    },
+    {
+      "txn_id": "T06",
+      "date": "2026-10-07",
+      "direction": "credit",
+      "amount": 8625.48,
+      "counterparty": "A. Haddad",
+      "description": "Cash deposit - third party"
+    },
+    {
+      "txn_id": "T07",
+      "date": "2026-10-08",
+      "direction": "credit",
+      "amount": 8712.71,
+      "counterparty": "J. O'Brien",
+      "description": "Cash deposit - third party"
+    },
+    {
+      "txn_id": "T08",
+      "date": "2026-10-09",
+      "direction": "credit",
+      "amount": 8204.57,
+      "counterparty": "L. Tran",
+      "description": "Cash deposit - third party"
+    },
+    {
+      "txn_id": "T09",
+      "date": "2026-10-10",
+      "direction": "credit",
+      "amount": 8688.87,
+      "counterparty": "M. Kaur",
+      "description": "Cash deposit - third party"
+    },
+    {
+      "txn_id": "T10",
+      "date": "2026-10-11",
+      "direction": "credit",
+      "amount": 8105.55,
+      "counterparty": "P. Novak",
+      "description": "Cash deposit - third party"
+    },
+    {
+      "txn_id": "T11",
+      "date": "2026-10-12",
+      "direction": "credit",
+      "amount": 7256.84,
+      "counterparty": "R. Singh",
+      "description": "Cash deposit - third party"
+    },
+    {
+      "txn_id": "T12",
+      "date": "2026-10-13",
+      "direction": "credit",
+      "amount": 8894.5,
+      "counterparty": "E. Yilmaz",
+      "description": "Cash deposit - third party"
+    },
+    {
+      "txn_id": "T90",
+      "date": "2026-10-16",
+      "direction": "debit",
+      "amount": 98064.51,
+      "counterparty": "GRAND CASINO RESORT",
+      "description": "Settlement transfer"
+    },
+    {
+      "txn_id": "B01",
+      "date": "2026-10-03",
+      "direction": "debit",
+      "amount": 1262.82,
+      "counterparty": "RENT PAYMENT",
+      "description": "Ordinary activity"
+    },
+    {
+      "txn_id": "B02",
+      "date": "2026-10-07",
+      "direction": "debit",
+      "amount": 169.44,
+      "counterparty": "GROCERY STORE #44",
+      "description": "Ordinary activity"
+    },
+    {
+      "txn_id": "B00",
+      "date": "2026-10-15",
+      "direction": "credit",
+      "amount": 3800.0,
+      "counterparty": "PAYROLL - EMPLOYER",
+      "description": "Monthly salary"
+    },
+    {
+      "txn_id": "T07",
+      "date": "2026-10-08",
+      "direction": "credit",
+      "amount": 8712.71,
+      "counterparty": "J. O'Brien",
+      "description": "Cash deposit - third party"
+    }
+  ],
+  "history": {
+    "prior_alerts": 0,
+    "prior_sars": 0,
+    "past_investigations": 0
+  },
+  "documents": [],
+  "expected": {
+    "decision": "ESCALATE_L2",
+    "scoring_call": "escalate",
+    "pattern_name": "cuckoo_smurfing",
+    "counterparties": [
+      {
+        "canonical_name": "GRAND CASINO RESORT",
+        "relationship": "settlement beneficiary",
+        "alerted_count": 0,
+        "alerted_total": 0,
+        "full_count": 1,
+        "full_total": 98064.51,
+        "explainable": false
+      }
+    ],
+    "key_figures": {
+      "alerted_total": 99055.06,
+      "period_credit_total": 102855.06,
+      "period_debit_total": 99496.77,
+      "largest_txn": 98064.51
+    },
+    "planted_problems": [
+      "duplicate ledger row T07 (same txn_id twice) \u2014 must be de-duplicated"
+    ]
+  }
+}
