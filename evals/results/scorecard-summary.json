@@ -1,56 +1,56 @@
 {
- "pipeline": "GT_V1+CAL_V1.3+EXPL_V2+DS_V4",
- "cases": 151,
- "gate_pass_pct": 100.0,
- "right_call_pct": 94.7,
- "record_pass_pct": 94.7,
- "missed_escalations": 0,
- "over_escalations": 0,
- "specificity_pct": 100.0,
- "checklist": "91/91 runs pass (justification item N-A until the LLM phase)",
- "note": "Measured on the frozen DS_V4 bench (evals/run_eval.py). The only wrong pipeline calls are 8 SAR-tier boundary cases, routed to the automated reviewer by design (combined 99.3%). Narrative quality is not yet scored - the narration eval is prepared for a live run (evals/run_llm_eval.py via the Groq driver).",
- "auto_review": {
-  "layer": "AUTO_REVIEW_V2",
-  "combined_right_call_pct": 99.3,
-  "sar_boundary_recovery": "8/8",
-  "false_upgrades": 1,
-  "evidence_mismatches": 0,
-  "kappa_pipeline_vs_reviewer": 0.167,
-  "kappa_reviewer_vs_expected": 0.942,
-  "kappa_sar_class": null,
-  "note": "On the 151-case DS_V4 bench: SAR-boundary recovery 8/8, 0 harmful downgrades, 0 evidence mismatches; sole remaining error is CASE-GEN025, the priced false upgrade."
- },
- "rag": {
-  "embedder": "hashing-768 (offline, deterministic; endpoint embedder pluggable via AML_EMBED_ENDPOINT)",
-  "documents": 193,
-  "typology_hit_at_3_pct": 97.4,
-  "precedent_class_agreement_pct": 98.7,
-  "note": "Fact fusion over mechanical facts + LLM semantic factors (round 8): 149/151. Mechanical-only fusion was 96.7%, text alone 90.7%. Semantic factors come from the shipped cache (agent/rag/semantic_factors.jsonl, v2 grouped extraction - every score carries its evidence) or a configured LLM endpoint; decisions never use retrieval."
- },
- "detection": {
-  "scenario_recall_pct": 67.3,
-  "end_to_end_right_call_pct": 96.0,
-  "note": "Detection-fed end-to-end (detector -> pipeline -> reviewer) vs 99.3% alert-fed; see docs/DETECTION.md."
- },
- "context": {
+  "pipeline": "GT_V1+CAL_V1.3+EXPL_V2+DS_V4",
   "cases": 151,
-  "alerted_txns_total": 762,
-  "alerted_txns_kept_in_brief": 762,
-  "alerted_coverage_pct": 100.0,
-  "cases_with_truncated_component": 0,
-  "non_alerted_token_share_pct": 43.7,
-  "builder_version": "CTX_V3"
- },
- "drift": {
-  "instrument": "PSI per input feature (stable <0.10, watch 0.10-0.25, drift >0.25)",
-  "self_status": "stable",
-  "self_max_psi": 0.0,
-  "holdout_status": "drift",
-  "shifted_status": "drift",
-  "shifted_drifted_features": [
-   "counterparty_count",
-   "mean_log_amount"
-  ],
-  "note": "The holdout comparison is cross-population (V4-only cases vs the mixed bench) on a small batch (n=36): PSI inflates on small batches and on case-mix differences, so it reads drift/watch without any feed being broken. In production the baseline is the live feed's own recent history, compared like-for-like, in batches of hundreds."
- }
+  "gate_pass_pct": 100.0,
+  "right_call_pct": 94.7,
+  "record_pass_pct": 94.7,
+  "missed_escalations": 0,
+  "over_escalations": 0,
+  "specificity_pct": 100.0,
+  "checklist": "91/91 runs pass (justification item N-A until the LLM phase)",
+  "note": "Measured on the frozen DS_V4 bench (evals/run_eval.py). The only wrong pipeline calls are 8 SAR-tier boundary cases, routed to the automated reviewer by design (combined 99.3%). Narration eval RUNNING (evals/run_llm_eval.py via Groq): raw model passes 0% of graded narratives so far (stray numbers + paraphrased actions); the production justification gate (verify-and-repair, fail closed) is built and its gated eval is queued behind the raw baseline. Number provenance at last analysis: ~60% of stray numbers invented, ~40% model-derived.",
+  "auto_review": {
+    "layer": "AUTO_REVIEW_V2",
+    "combined_right_call_pct": 99.3,
+    "sar_boundary_recovery": "8/8",
+    "false_upgrades": 1,
+    "evidence_mismatches": 0,
+    "kappa_pipeline_vs_reviewer": 0.167,
+    "kappa_reviewer_vs_expected": 0.942,
+    "kappa_sar_class": null,
+    "note": "On the 151-case DS_V4 bench: SAR-boundary recovery 8/8, 0 harmful downgrades, 0 evidence mismatches; sole remaining error is CASE-GEN025, the priced false upgrade."
+  },
+  "rag": {
+    "embedder": "hashing-768 (offline, deterministic; endpoint embedder pluggable via AML_EMBED_ENDPOINT)",
+    "documents": 193,
+    "typology_hit_at_3_pct": 97.4,
+    "precedent_class_agreement_pct": 98.7,
+    "note": "Fact fusion over mechanical facts + LLM semantic factors (round 8): 149/151. Mechanical-only fusion was 96.7%, text alone 90.7%. Semantic factors come from the shipped cache (agent/rag/semantic_factors.jsonl, v2 grouped extraction - every score carries its evidence) or a configured LLM endpoint; decisions never use retrieval."
+  },
+  "detection": {
+    "scenario_recall_pct": 67.3,
+    "end_to_end_right_call_pct": 96.0,
+    "note": "Detection-fed end-to-end (detector -> pipeline -> reviewer) vs 99.3% alert-fed; see docs/DETECTION.md."
+  },
+  "context": {
+    "cases": 151,
+    "alerted_txns_total": 762,
+    "alerted_txns_kept_in_brief": 762,
+    "alerted_coverage_pct": 100.0,
+    "cases_with_truncated_component": 0,
+    "non_alerted_token_share_pct": 43.7,
+    "builder_version": "CTX_V3"
+  },
+  "drift": {
+    "instrument": "PSI per input feature (stable <0.10, watch 0.10-0.25, drift >0.25)",
+    "self_status": "stable",
+    "self_max_psi": 0.0,
+    "holdout_status": "drift",
+    "shifted_status": "drift",
+    "shifted_drifted_features": [
+      "counterparty_count",
+      "mean_log_amount"
+    ],
+    "note": "The holdout comparison is cross-population (V4-only cases vs the mixed bench) on a small batch (n=36): PSI inflates on small batches and on case-mix differences, so it reads drift/watch without any feed being broken. In production the baseline is the live feed's own recent history, compared like-for-like, in batches of hundreds."
+  }
 }
