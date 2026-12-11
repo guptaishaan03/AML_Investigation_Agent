@@ -54,76 +54,7 @@ def healthy() -> bool:
         return False
 
 
-def classify_strays(narrative, findings, key_figures, policy):
-    """Number provenance (2026-12-10): for every number in the
-    narrative that matches NO computed figure, try to explain it as
-    arithmetic over the computed figures. Each stray returns with a
-    class and, for derived classes, the derivation itself - so "the
-    model computed it from real figures" is a checkable claim with a
-    receipt, not a guess. Anything with no derivation path is
-    'invented'. Uses the checker's own helpers, so 'allowed' means
-    exactly what the groundedness check means."""
-    from agent.evaluator.justification_checks import (
-        REQUIRED_KEYS, _global_allowed, _matches, _numbers)
-
-    text = "\n".join(str(narrative.get(k, "")) for k in REQUIRED_KEYS)
-    allowed = _global_allowed(findings, key_figures, policy)
-    strays = [n for n in _numbers(text) if not _matches(n, allowed)]
-    parties = findings.get("counterparties", [])
-    aggregates = {}
-    if parties:
-        aggregates[round(sum(float(r["alerted_count"]) for r in parties), 6)] = \
-            "sum of the counterparties' alerted counts (total alerted transactions)"
-        aggregates[round(sum(float(r["alerted_total"]) for r in parties), 6)] = \
-            "sum of the counterparties' alerted totals"
-        aggregates[float(len(parties))] = "the number of counterparties"
-    vals = sorted({float(a) for a in allowed if a not in (0.0, 1.0)})
-    out = []
-    for v in sorted(set(strays)):
-        hit = None
-        for agg, label in aggregates.items():
-            if _matches(v, {agg}):
-                hit = ("derived_aggregate", label)
-                break
-        if hit is None:
-            for a in vals:
-                if _matches(v, {a * 100.0}) or _matches(v, {a / 100.0}):
-                    hit = ("derived_rescale", f"{a:g} rescaled by 100 (fraction <-> percent)")
-                    break
-        if hit is None:
-            for a in vals:
-                for figs in (2, 3):
-                    if _matches(v, {float(f"{a:.{figs}g}")}):
-                        hit = ("derived_rounded", f"{a:g} rounded to {figs} significant figures")
-                        break
-                if hit:
-                    break
-        if hit is None:
-            for a in vals:
-                for b in vals:
-                    if b and _matches(v, {a / b * 100.0}):
-                        hit = ("derived_ratio", f"{a:g} / {b:g} * 100 (a percentage share)")
-                        break
-                    if b and _matches(v, {a / b}):
-                        hit = ("derived_ratio", f"{a:g} / {b:g} (a ratio)")
-                        break
-                if hit:
-                    break
-        if hit is None:
-            for a in vals:
-                for b in vals:
-                    if _matches(v, {a + b}):
-                        hit = ("derived_sum", f"{a:g} + {b:g}")
-                        break
-                    if _matches(v, {abs(a - b)}):
-                        hit = ("derived_diff", f"|{a:g} - {b:g}|")
-                        break
-                if hit:
-                    break
-        klass, derivation = hit if hit else ("invented", "no derivation from the computed figures")
-        out.append({"value": v, "count": strays.count(v),
-                    "class": klass, "derivation": derivation})
-    return out
+from agent.evaluator.number_provenance import classify_strays  # noqa: E402 - production home since 2026-12-10
 
 
 def main() -> int:

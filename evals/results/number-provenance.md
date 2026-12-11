@@ -1,13 +1,13 @@
 # Number provenance - narration eval
-Graded rows: 40 · analysable (narrative saved): 15 · stray numbers classified: 47
+Graded rows: 73 · analysable (narrative saved): 48 · stray numbers classified: 163
 
-- invented: 27 (57.4% of strays)
-- derived_ratio: 11 (23.4% of strays)
-- derived_sum: 3 (6.4% of strays)
-- derived_diff: 2 (4.3% of strays)
-- derived_rounded: 2 (4.3% of strays)
-- derived_aggregate: 1 (2.1% of strays)
-- derived_rescale: 1 (2.1% of strays)
+- invented: 98 (60.1% of strays)
+- derived_ratio: 24 (14.7% of strays)
+- derived_sum: 19 (11.7% of strays)
+- derived_rounded: 9 (5.5% of strays)
+- derived_aggregate: 8 (4.9% of strays)
+- derived_diff: 4 (2.5% of strays)
+- derived_rescale: 1 (0.6% of strays)
 
 ## Every stray, with its receipt
 
@@ -40,3 +40,59 @@ Graded rows: 40 · analysable (narrative saved): 15 · stray numbers classified:
 - CASE-GEN025: **120** x1 - invented: no derivation from the computed figures
 - CASE-GEN025: **25000** x4 - invented: no derivation from the computed figures
 - CASE-GEN026: **25000** x3 - invented: no derivation from the computed figures
+- CASE-GEN027: **120** x1 - invented: no derivation from the computed figures
+- CASE-GEN027: **25000** x3 - invented: no derivation from the computed figures
+- CASE-GEN028: **120** x1 - derived_rounded: 117.17 rounded to 2 significant figures
+- CASE-GEN028: **25000** x4 - invented: no derivation from the computed figures
+- CASE-GEN029: **25000** x3 - invented: no derivation from the computed figures
+- CASE-GEN030: **25000** x2 - invented: no derivation from the computed figures
+- CASE-GEN031: **25000** x4 - invented: no derivation from the computed figures
+- CASE-GEN033: **25000** x3 - invented: no derivation from the computed figures
+- CASE-GEN034: **25000** x3 - invented: no derivation from the computed figures
+- CASE-GEN035: **25000** x3 - invented: no derivation from the computed figures
+- CASE-GEN036: **3** x2 - derived_aggregate: the number of counterparties
+- CASE-GEN036: **80** x3 - derived_sum: 7 + 72
+- CASE-GEN036: **120** x2 - invented: no derivation from the computed figures
+- CASE-GEN037: **80** x3 - derived_sum: 7 + 72
+- CASE-GEN037: **120** x2 - invented: no derivation from the computed figures
+- CASE-GEN038: **80** x4 - derived_sum: 7 + 72
+- CASE-GEN038: **120** x1 - invented: no derivation from the computed figures
+- CASE-GEN039: **3** x2 - derived_aggregate: the number of counterparties
+- CASE-GEN039: **80** x1 - derived_sum: 7 + 72
+- CASE-GEN039: **120** x2 - invented: no derivation from the computed figures
+- CASE-GEN039: **250** x1 - invented: no derivation from the computed figures
+- CASE-GEN040: **3** x1 - derived_aggregate: the number of counterparties
+- CASE-GEN040: **80** x4 - derived_sum: 7 + 72
+- CASE-GEN040: **120** x1 - invented: no derivation from the computed figures
+- CASE-GEN041: **3** x2 - derived_aggregate: the number of counterparties
+- CASE-GEN041: **19.5** x1 - invented: no derivation from the computed figures
+- CASE-GEN041: **80** x1 - derived_sum: 7 + 72
+- CASE-GEN041: **120** x2 - invented: no derivation from the computed figures
+- CASE-GEN041: **250** x1 - invented: no derivation from the computed figures
+- CASE-GEN042: **120** x2 - derived_ratio: 49035.6 / 41121 * 100 (a percentage share)
+- CASE-GEN044: **120** x2 - invented: no derivation from the computed figures
+- CASE-GEN045: **120** x1 - derived_rounded: 116.25 rounded to 2 significant figures
+- CASE-GEN046: **120** x1 - invented: no derivation from the computed figures
+- CASE-GEN047: **120** x2 - invented: no derivation from the computed figures
+- CASE-GEN048: **120** x1 - invented: no derivation from the computed figures
+- CASE-GEN049: **43.5** x1 - derived_ratio: 4600 / 107.02 (a ratio)
+- CASE-GEN049: **120** x3 - invented: no derivation from the computed figures
+- CASE-GEN050: **91** x1 - derived_ratio: 43500 / 48100 * 100 (a percentage share)
+- CASE-GEN050: **120** x2 - derived_rounded: 116.87 rounded to 2 significant figures
+- CASE-GEN051: **120** x2 - derived_diff: |35 - 154.79|
+- CASE-GEN052: **120** x1 - invented: no derivation from the computed figures
+- CASE-GEN053: **120** x3 - invented: no derivation from the computed figures
+- CASE-GEN055: **120** x2 - derived_rounded: 121.9 rounded to 2 significant figures
+- CASE-GEN056: **120** x1 - derived_rounded: 121.15 rounded to 2 significant figures
+- CASE-GEN057: **120** x2 - derived_ratio: 100 / 82.67 * 100 (a percentage share)
+- CASE-GEN058: **120** x2 - invented: no derivation from the computed figures
+- CASE-GEN058: **25000** x3 - invented: no derivation from the computed figures
+- CASE-GEN059: **120** x4 - derived_ratio: 600 / 5 (a ratio)
+- CASE-GEN059: **250** x1 - derived_ratio: 5 / 2 * 100 (a percentage share)
+- CASE-GEN059: **25000** x2 - invented: no derivation from the computed figures
+- CASE-GEN060: **120** x2 - invented: no derivation from the computed figures
+- CASE-GEN060: **25000** x3 - invented: no derivation from the computed figures
+- CASE-GEN061: **120** x2 - invented: no derivation from the computed figures
+- CASE-GEN061: **25000** x2 - invented: no derivation from the computed figures
+- CASE-GEN062: **120** x2 - derived_ratio: 600 / 5 (a ratio)
+- CASE-GEN062: **25000** x3 - invented: no derivation from the computed figures

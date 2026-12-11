@@ -26,7 +26,7 @@ sys.path.insert(0, str(ROOT / "evals"))
 def main() -> int:
     from agent.policy_engine.policy_engine import PolicyEngine
     from bridge import to_enriched
-    from run_llm_eval import classify_strays
+    from agent.evaluator.number_provenance import classify_strays
     from scorer import load_cases
 
     tmp = Path(tempfile.mkdtemp())

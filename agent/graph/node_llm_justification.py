@@ -337,9 +337,50 @@ def node_llm_justification(state: Dict[str, Any]) -> Dict[str, Any]:
                 policy_decision.get("reasons", []),
             )
 
-            # If all validations pass — return only updates so LangGraph merges correctly
+            # Justification gate (2026-12-10): the draft is verified
+            # against the computed record (Evaluator-lite) and only
+            # presented if it passes; failures drive provenance-aware
+            # repairs, and an unverifiable draft fails closed.
+            from agent.graph.justification_gate import verify_and_repair
+
+            enriched = state.get("enriched_case") or {}
+            flagged = enriched.get("flagged_transactions") or []
+            key_figures = state.get("key_figures") or {
+                "alerted_total": round(sum(float(f.get("amount", 0)) for f in flagged), 2)}
+            findings = state.get("findings") or {
+                "counterparties": state.get("counterparty_records") or []}
+
+            first = {"draft": validated}
+
+            def _regenerate(repair_notes):
+                msgs = build_messages(policy_decision, system_prompt)
+                if repair_notes:
+                    msgs = msgs + [{"role": "user", "content": repair_notes}]
+                resp = client.chat.completions.create(
+                    model=MODEL_NAME, messages=msgs,
+                    temperature=TEMPERATURE, max_tokens=1024)
+                content2 = resp.choices[0].message.content or ""
+                parsed2 = json.loads(_normalize_json_for_parsing(
+                    _extract_json_from_content(str(content2).strip())))
+                return validate_justification(parsed2)
+
+            def _generate(repair_notes):
+                if repair_notes is None and first["draft"] is not None:
+                    draft, first["draft"] = first["draft"], None
+                    return draft
+                return _regenerate(repair_notes)
+
+            gate = verify_and_repair(_generate, policy_decision, findings, key_figures)
+            meta["gate"] = {"status": gate["status"], "attempts": gate["attempts"],
+                            "checks": gate["checks"]}
+            if gate["status"] != "verified":
+                meta["error"] = ("justification failed verification after "
+                                  f"{gate['attempts']} attempts: {gate['failures']}")
+                return {"llm_justification": None, "llm_justification_meta": meta}
+
             meta["ok"] = True
-            return {"llm_justification": validated, "llm_justification_meta": meta}
+            return {"llm_justification": gate["justification"],
+                    "llm_justification_meta": meta}
 
         raise JustificationError("Max retries exceeded")
 
