@@ -8,7 +8,7 @@
   "over_escalations": 0,
   "specificity_pct": 100.0,
   "checklist": "91/91 runs pass (justification item N-A until the LLM phase)",
-  "note": "Measured on the frozen DS_V4 bench (evals/run_eval.py). The only wrong pipeline calls are 8 SAR-tier boundary cases, routed to the automated reviewer by design (combined 99.3%). Narration eval RUNNING (evals/run_llm_eval.py via Groq): raw model passes 0% of graded narratives so far (stray numbers + paraphrased actions); the production justification gate (verify-and-repair, fail closed) is built and its gated eval is queued behind the raw baseline. Number provenance at last analysis: ~60% of stray numbers invented, ~40% model-derived.",
+  "note": "Measured on the frozen DS_V4 bench (evals/run_eval.py). The only wrong pipeline calls are 8 SAR-tier boundary cases, routed to the automated reviewer by design (combined 99.3%). Narration eval COMPLETE: the raw model passed 0/151 narratives (groundedness_numbers failed 149/151, trajectory 138/151; format, names and completeness pass) - see evals/results/llm-scorecard.md and number-provenance.md (~60% of stray numbers invented, ~40% model-derived). The production justification gate (verify-and-repair, fail closed) is built; its gated eval is running for the before/after.",
   "auto_review": {
     "layer": "AUTO_REVIEW_V2",
     "combined_right_call_pct": 99.3,
