@@ -52,5 +52,58 @@
       "mean_log_amount"
     ],
     "note": "The holdout comparison is cross-population (V4-only cases vs the mixed bench) on a small batch (n=36): PSI inflates on small batches and on case-mix differences, so it reads drift/watch without any feed being broken. In production the baseline is the live feed's own recent history, compared like-for-like, in batches of hundreds."
+  },
+  "uncertainty": {
+    "intervals_95_wilson": {
+      "pipeline_right_call": {
+        "k": 143,
+        "n": 151,
+        "ci95_pct": [
+          89.9,
+          97.3
+        ]
+      },
+      "combined_right_call": {
+        "k": 150,
+        "n": 151,
+        "ci95_pct": [
+          96.3,
+          99.9
+        ]
+      },
+      "rag_precedent_agreement": {
+        "k": 149,
+        "n": 151,
+        "ci95_pct": [
+          95.3,
+          99.6
+        ]
+      },
+      "detection_end_to_end": {
+        "k": 145,
+        "n": 151,
+        "ci95_pct": [
+          91.6,
+          98.2
+        ]
+      },
+      "holdout": {
+        "k": 36,
+        "n": 36,
+        "ci95_pct": [
+          90.4,
+          100.0
+        ]
+      }
+    },
+    "prevalence": {
+      "bench_specificity_pct": 100.0,
+      "note": "Precision at real-world prevalence is UNKNOWN, not 100%: with bench specificity at exactly 100% the prevalence adjustment is vacuous, and that 100% was measured on self-authored benign cases. An external sample is the only honest way to fill this in.",
+      "implied_precision_if_specificity_held": {
+        "1pct": 100.0,
+        "5pct": 100.0
+      }
+    },
+    "rule": "No claim in this project carries more precision than its interval; differences inside the interval are reported as noise."
   }
 }
