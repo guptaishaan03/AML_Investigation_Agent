@@ -11,6 +11,10 @@ Built with LangGraph, FastAPI, and React. The design doctrine, borrowed from how
 production AML vendors are converging: *prompting is not enforcement — judgment may be
 probabilistic, correctness may not.*
 
+This project is built under a standing ideology — own it end to end, adoption is the
+bar, honest measured numbers, operate a level above your own:
+[docs/PROJECT_IDEOLOGY.md](docs/PROJECT_IDEOLOGY.md).
+
 ## Measured results
 
 Frozen bench, 151 synthetic investigation cases (dataset v4 — including fifteen typologies derived from famous real-world cases: Deutsche Bank mirror trading, the Russian Laundromat, BCCI loan-backs, Crown cuckoo smurfing, Tornado Cash mixer flows, PPP-loan dissipation, and more), pipeline

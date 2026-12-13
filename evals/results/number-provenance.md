@@ -1,0 +1,225 @@
+# Number provenance - narration eval
+Graded rows: 151 · analysable (narrative saved): 126 · stray numbers classified: 424
+
+- invented: 256 (60.4% of strays)
+- derived_ratio: 96 (22.6% of strays)
+- derived_sum: 19 (4.5% of strays)
+- derived_rounded: 18 (4.2% of strays)
+- derived_aggregate: 15 (3.5% of strays)
+- derived_diff: 13 (3.1% of strays)
+- derived_rescale: 7 (1.7% of strays)
+
+## Every stray, with its receipt
+
+- CASE-GEN011: **3** x2 - derived_ratio: 64 / 2884.37 * 100 (a percentage share)
+- CASE-GEN011: **48** x1 - derived_ratio: 3636.89 / 75 (a ratio)
+- CASE-GEN011: **120** x2 - invented: no derivation from the computed figures
+- CASE-GEN012: **3** x1 - derived_aggregate: sum of the counterparties' alerted counts (total alerted transactions)
+- CASE-GEN012: **15** x1 - derived_ratio: 100 / 7 (a ratio)
+- CASE-GEN012: **120** x1 - invented: no derivation from the computed figures
+- CASE-GEN013: **120** x2 - derived_diff: |40 - 160.03|
+- CASE-GEN014: **120** x1 - derived_rounded: 123.37 rounded to 2 significant figures
+- CASE-GEN015: **120** x1 - derived_rounded: 115.89 rounded to 2 significant figures
+- CASE-GEN016: **120** x1 - derived_sum: 10 + 110.71
+- CASE-GEN016: **250** x1 - derived_ratio: 100 / 40 * 100 (a percentage share)
+- CASE-GEN017: **120** x1 - invented: no derivation from the computed figures
+- CASE-GEN018: **30** x2 - derived_ratio: 1363.21 / 46.14 (a ratio)
+- CASE-GEN018: **25000** x2 - invented: no derivation from the computed figures
+- CASE-GEN019: **3** x1 - derived_rescale: 279.56 rescaled by 100 (fraction <-> percent)
+- CASE-GEN019: **30** x2 - invented: no derivation from the computed figures
+- CASE-GEN019: **120** x1 - derived_sum: 40 + 79
+- CASE-GEN019: **25000** x2 - invented: no derivation from the computed figures
+- CASE-GEN020: **30** x2 - derived_ratio: 203.83 / 7 (a ratio)
+- CASE-GEN020: **25000** x2 - invented: no derivation from the computed figures
+- CASE-GEN021: **30** x1 - derived_ratio: 40 / 130.79 * 100 (a percentage share)
+- CASE-GEN021: **25000** x1 - invented: no derivation from the computed figures
+- CASE-GEN023: **120** x1 - derived_sum: 7 + 112.85
+- CASE-GEN023: **25000** x3 - invented: no derivation from the computed figures
+- CASE-GEN024: **25** x1 - derived_ratio: 100 / 4 (a ratio)
+- CASE-GEN024: **25000** x3 - invented: no derivation from the computed figures
+- CASE-GEN025: **120** x1 - invented: no derivation from the computed figures
+- CASE-GEN025: **25000** x4 - invented: no derivation from the computed figures
+- CASE-GEN026: **25000** x3 - invented: no derivation from the computed figures
+- CASE-GEN027: **120** x1 - invented: no derivation from the computed figures
+- CASE-GEN027: **25000** x3 - invented: no derivation from the computed figures
+- CASE-GEN028: **120** x1 - derived_rounded: 117.17 rounded to 2 significant figures
+- CASE-GEN028: **25000** x4 - invented: no derivation from the computed figures
+- CASE-GEN029: **25000** x3 - invented: no derivation from the computed figures
+- CASE-GEN030: **25000** x2 - invented: no derivation from the computed figures
+- CASE-GEN031: **25000** x4 - invented: no derivation from the computed figures
+- CASE-GEN033: **25000** x3 - invented: no derivation from the computed figures
+- CASE-GEN034: **25000** x3 - invented: no derivation from the computed figures
+- CASE-GEN035: **25000** x3 - invented: no derivation from the computed figures
+- CASE-GEN036: **3** x2 - derived_aggregate: the number of counterparties
+- CASE-GEN036: **80** x3 - derived_sum: 7 + 72
+- CASE-GEN036: **120** x2 - invented: no derivation from the computed figures
+- CASE-GEN037: **80** x3 - derived_sum: 7 + 72
+- CASE-GEN037: **120** x2 - invented: no derivation from the computed figures
+- CASE-GEN038: **80** x4 - derived_sum: 7 + 72
+- CASE-GEN038: **120** x1 - invented: no derivation from the computed figures
+- CASE-GEN039: **3** x2 - derived_aggregate: the number of counterparties
+- CASE-GEN039: **80** x1 - derived_sum: 7 + 72
+- CASE-GEN039: **120** x2 - invented: no derivation from the computed figures
+- CASE-GEN039: **250** x1 - invented: no derivation from the computed figures
+- CASE-GEN040: **3** x1 - derived_aggregate: the number of counterparties
+- CASE-GEN040: **80** x4 - derived_sum: 7 + 72
+- CASE-GEN040: **120** x1 - invented: no derivation from the computed figures
+- CASE-GEN041: **3** x2 - derived_aggregate: the number of counterparties
+- CASE-GEN041: **19.5** x1 - invented: no derivation from the computed figures
+- CASE-GEN041: **80** x1 - derived_sum: 7 + 72
+- CASE-GEN041: **120** x2 - invented: no derivation from the computed figures
+- CASE-GEN041: **250** x1 - invented: no derivation from the computed figures
+- CASE-GEN042: **120** x2 - derived_ratio: 49035.6 / 41121 * 100 (a percentage share)
+- CASE-GEN044: **120** x2 - invented: no derivation from the computed figures
+- CASE-GEN045: **120** x1 - derived_rounded: 116.25 rounded to 2 significant figures
+- CASE-GEN046: **120** x1 - invented: no derivation from the computed figures
+- CASE-GEN047: **120** x2 - invented: no derivation from the computed figures
+- CASE-GEN048: **120** x1 - invented: no derivation from the computed figures
+- CASE-GEN049: **43.5** x1 - derived_ratio: 4600 / 107.02 (a ratio)
+- CASE-GEN049: **120** x3 - invented: no derivation from the computed figures
+- CASE-GEN050: **91** x1 - derived_ratio: 43500 / 48100 * 100 (a percentage share)
+- CASE-GEN050: **120** x2 - derived_rounded: 116.87 rounded to 2 significant figures
+- CASE-GEN051: **120** x2 - derived_diff: |35 - 154.79|
+- CASE-GEN052: **120** x1 - invented: no derivation from the computed figures
+- CASE-GEN053: **120** x3 - invented: no derivation from the computed figures
+- CASE-GEN055: **120** x2 - derived_rounded: 121.9 rounded to 2 significant figures
+- CASE-GEN056: **120** x1 - derived_rounded: 121.15 rounded to 2 significant figures
+- CASE-GEN057: **120** x2 - derived_ratio: 100 / 82.67 * 100 (a percentage share)
+- CASE-GEN058: **120** x2 - invented: no derivation from the computed figures
+- CASE-GEN058: **25000** x3 - invented: no derivation from the computed figures
+- CASE-GEN059: **120** x4 - derived_ratio: 600 / 5 (a ratio)
+- CASE-GEN059: **250** x1 - derived_ratio: 5 / 2 * 100 (a percentage share)
+- CASE-GEN059: **25000** x2 - invented: no derivation from the computed figures
+- CASE-GEN060: **120** x2 - invented: no derivation from the computed figures
+- CASE-GEN060: **25000** x3 - invented: no derivation from the computed figures
+- CASE-GEN061: **120** x2 - invented: no derivation from the computed figures
+- CASE-GEN061: **25000** x2 - invented: no derivation from the computed figures
+- CASE-GEN062: **120** x2 - derived_ratio: 600 / 5 (a ratio)
+- CASE-GEN062: **25000** x3 - invented: no derivation from the computed figures
+- CASE-HRD05: **30** x1 - derived_diff: |6 - 36.04|
+- CASE-HRD05: **25000** x1 - derived_ratio: 20900 / 0.84 (a ratio)
+- CASE-STR01: **3** x1 - derived_aggregate: the number of counterparties
+- CASE-STR01: **25000** x5 - invented: no derivation from the computed figures
+- CASE-V201: **25** x1 - derived_rescale: 2427.78 rescaled by 100 (fraction <-> percent)
+- CASE-V201: **25000** x3 - invented: no derivation from the computed figures
+- CASE-V203: **3** x2 - derived_ratio: 64 / 1714.58 * 100 (a percentage share)
+- CASE-V203: **120** x2 - derived_ratio: 1834.69 / 1524.65 * 100 (a percentage share)
+- CASE-V204: **25000** x4 - invented: no derivation from the computed figures
+- CASE-V205: **3** x1 - derived_ratio: 75 / 2018.8 * 100 (a percentage share)
+- CASE-V205: **25000** x3 - invented: no derivation from the computed figures
+- CASE-V206: **3** x2 - derived_ratio: 64 / 1670.68 * 100 (a percentage share)
+- CASE-V206: **19.5** x1 - derived_rescale: 1894.28 rescaled by 100 (fraction <-> percent)
+- CASE-V206: **120** x2 - derived_ratio: 1563.59 / 1300.36 * 100 (a percentage share)
+- CASE-V207: **250** x1 - invented: no derivation from the computed figures
+- CASE-V207: **25000** x3 - invented: no derivation from the computed figures
+- CASE-V208: **120** x1 - invented: no derivation from the computed figures
+- CASE-V208: **250** x1 - derived_ratio: 1498.63 / 6 (a ratio)
+- CASE-V208: **25000** x2 - derived_ratio: 1498.63 / 6 * 100 (a percentage share)
+- CASE-V209: **120** x1 - invented: no derivation from the computed figures
+- CASE-V209: **250** x1 - invented: no derivation from the computed figures
+- CASE-V209: **25000** x3 - invented: no derivation from the computed figures
+- CASE-V210: **120** x1 - invented: no derivation from the computed figures
+- CASE-V210: **250** x1 - invented: no derivation from the computed figures
+- CASE-V210: **25000** x2 - invented: no derivation from the computed figures
+- CASE-V211: **120** x1 - invented: no derivation from the computed figures
+- CASE-V211: **250** x1 - invented: no derivation from the computed figures
+- CASE-V211: **25000** x3 - invented: no derivation from the computed figures
+- CASE-V212: **250** x1 - invented: no derivation from the computed figures
+- CASE-V212: **25000** x3 - invented: no derivation from the computed figures
+- CASE-V214: **120** x2 - invented: no derivation from the computed figures
+- CASE-V214: **127** x1 - invented: no derivation from the computed figures
+- CASE-V215: **120** x2 - invented: no derivation from the computed figures
+- CASE-V216: **120** x1 - derived_diff: |40 - 159.48|
+- CASE-V217: **120** x1 - invented: no derivation from the computed figures
+- CASE-V219: **3** x3 - derived_ratio: 0.64 / 18 * 100 (a percentage share)
+- CASE-V219: **120** x3 - derived_ratio: 2163.79 / 18 (a ratio)
+- CASE-V220: **3** x2 - derived_ratio: 0.64 / 16 * 100 (a percentage share)
+- CASE-V220: **120** x2 - derived_ratio: 1731.1 / 1442.33 * 100 (a percentage share)
+- CASE-V220: **250** x1 - derived_ratio: 18748.4 / 75 (a ratio)
+- CASE-V221: **120** x1 - derived_ratio: 815.91 / 680.13 * 100 (a percentage share)
+- CASE-V222: **3** x2 - derived_rescale: 353.93 rescaled by 100 (fraction <-> percent)
+- CASE-V222: **120** x2 - derived_ratio: 1055.45 / 874.72 * 100 (a percentage share)
+- CASE-V224: **25000** x4 - invented: no derivation from the computed figures
+- CASE-V301: **25000** x3 - invented: no derivation from the computed figures
+- CASE-V302: **25000** x3 - invented: no derivation from the computed figures
+- CASE-V303: **25000** x3 - invented: no derivation from the computed figures
+- CASE-V304: **120** x1 - invented: no derivation from the computed figures
+- CASE-V304: **25000** x3 - invented: no derivation from the computed figures
+- CASE-V304: **250000** x1 - invented: no derivation from the computed figures
+- CASE-V305: **4** x1 - derived_aggregate: sum of the counterparties' alerted counts (total alerted transactions)
+- CASE-V305: **350** x2 - invented: no derivation from the computed figures
+- CASE-V306: **25000** x4 - invented: no derivation from the computed figures
+- CASE-V307: **25000** x3 - invented: no derivation from the computed figures
+- CASE-V308: **3** x2 - derived_aggregate: sum of the counterparties' alerted counts (total alerted transactions)
+- CASE-V308: **120** x2 - invented: no derivation from the computed figures
+- CASE-V308: **25000** x2 - derived_ratio: 388842 / 1560.84 * 100 (a percentage share)
+- CASE-V310: **25000** x3 - invented: no derivation from the computed figures
+- CASE-V311: **120** x1 - invented: no derivation from the computed figures
+- CASE-V317: **3** x1 - derived_ratio: 6 / 165.71 * 100 (a percentage share)
+- CASE-V317: **25000** x3 - invented: no derivation from the computed figures
+- CASE-V318: **120** x1 - invented: no derivation from the computed figures
+- CASE-V318: **25000** x4 - invented: no derivation from the computed figures
+- CASE-V407: **25000** x3 - invented: no derivation from the computed figures
+- CASE-V418: **35** x1 - derived_ratio: 12548.9 / 35069.3 * 100 (a percentage share)
+- CASE-V418: **120** x2 - invented: no derivation from the computed figures
+- CASE-V430: **3** x1 - derived_aggregate: sum of the counterparties' alerted counts (total alerted transactions)
+- CASE-V430: **25000** x3 - invented: no derivation from the computed figures
+- CASE-V312: **120** x2 - invented: no derivation from the computed figures
+- CASE-V312: **25000** x2 - invented: no derivation from the computed figures
+- CASE-V402: **25000** x3 - invented: no derivation from the computed figures
+- CASE-V417: **120** x1 - invented: no derivation from the computed figures
+- CASE-V432: **120** x2 - derived_rounded: 118.31 rounded to 2 significant figures
+- CASE-V432: **25000** x1 - invented: no derivation from the computed figures
+- CASE-V322: **3** x1 - derived_aggregate: sum of the counterparties' alerted counts (total alerted transactions)
+- CASE-V322: **25000** x3 - derived_diff: |42967.1 - 68069.4|
+- CASE-V412: **3** x1 - derived_ratio: 40 / 10 (a ratio)
+- CASE-V412: **18.7** x1 - derived_ratio: 2469.22 / 126.93 (a ratio)
+- CASE-V412: **120** x2 - derived_ratio: 2960.62 / 2469.22 * 100 (a percentage share)
+- CASE-V428: **80** x2 - derived_diff: |5 - 85|
+- CASE-V428: **120** x1 - derived_ratio: 600 / 5 (a ratio)
+- CASE-V320: **120** x2 - invented: no derivation from the computed figures
+- CASE-V320: **25000** x2 - invented: no derivation from the computed figures
+- CASE-V413: **30** x2 - derived_ratio: 10000 / 33429.2 * 100 (a percentage share)
+- CASE-V413: **250** x1 - invented: no derivation from the computed figures
+- CASE-V431: **25000** x3 - invented: no derivation from the computed figures
+- CASE-V313: **30** x2 - derived_rescale: 2939.08 rescaled by 100 (fraction <-> percent)
+- CASE-V314: **30** x2 - derived_ratio: 1250 / 42.71 (a ratio)
+- CASE-V315: **30** x4 - derived_ratio: 11 / 36 * 100 (a percentage share)
+- CASE-V315: **120** x1 - derived_rounded: 123.41 rounded to 2 significant figures
+- CASE-V316: **3** x1 - derived_ratio: 43.33 / 11 (a ratio)
+- CASE-V316: **30** x2 - derived_ratio: 1306.35 / 43.33 (a ratio)
+- CASE-V321: **25000** x4 - invented: no derivation from the computed figures
+- CASE-V323: **25000** x3 - invented: no derivation from the computed figures
+- CASE-V324: **3** x2 - derived_ratio: 40 / 1486.91 * 100 (a percentage share)
+- CASE-V324: **120** x2 - derived_rounded: 122.31 rounded to 2 significant figures
+- CASE-V324: **25000** x3 - invented: no derivation from the computed figures
+- CASE-V401: **25000** x4 - invented: no derivation from the computed figures
+- CASE-V403: **25000** x3 - invented: no derivation from the computed figures
+- CASE-V404: **3** x2 - derived_ratio: 72 / 3314.63 * 100 (a percentage share)
+- CASE-V404: **120** x2 - derived_diff: |5568.49 - 5689.44|
+- CASE-V406: **25000** x3 - invented: no derivation from the computed figures
+- CASE-V408: **120** x2 - invented: no derivation from the computed figures
+- CASE-V408: **25000** x3 - invented: no derivation from the computed figures
+- CASE-V409: **120** x2 - invented: no derivation from the computed figures
+- CASE-V410: **3** x2 - derived_ratio: 40 / 10 (a ratio)
+- CASE-V410: **120** x2 - derived_ratio: 1786.33 / 1495.84 * 100 (a percentage share)
+- CASE-V411: **3** x1 - derived_aggregate: sum of the counterparties' alerted counts (total alerted transactions)
+- CASE-V411: **120** x1 - invented: no derivation from the computed figures
+- CASE-V414: **30** x3 - derived_ratio: 1633.01 / 5600 * 100 (a percentage share)
+- CASE-V415: **30** x3 - invented: no derivation from the computed figures
+- CASE-V419: **120** x1 - invented: no derivation from the computed figures
+- CASE-V420: **120** x2 - invented: no derivation from the computed figures
+- CASE-V421: **120** x1 - derived_ratio: 43812.1 / 36647.1 * 100 (a percentage share)
+- CASE-V422: **13.5** x1 - derived_ratio: 40 / 3 (a ratio)
+- CASE-V422: **68.5** x1 - invented: no derivation from the computed figures
+- CASE-V422: **120** x2 - derived_rounded: 121.31 rounded to 2 significant figures
+- CASE-V423: **120** x1 - invented: no derivation from the computed figures
+- CASE-V424: **120** x2 - derived_ratio: 5200 / 4305.25 * 100 (a percentage share)
+- CASE-V425: **25000** x4 - derived_ratio: 50228.8 / 2 (a ratio)
+- CASE-V426: **25000** x3 - derived_ratio: 21310.7 / 85 * 100 (a percentage share)
+- CASE-V429: **25000** x3 - invented: no derivation from the computed figures
+- CASE-V433: **25000** x3 - invented: no derivation from the computed figures
+- CASE-V434: **25000** x3 - derived_ratio: 74927.5 / 3 (a ratio)
+- CASE-V435: **120** x2 - invented: no derivation from the computed figures
+- CASE-V436: **120** x2 - derived_rounded: 122.98 rounded to 2 significant figures
+- CASE-V436: **25000** x4 - invented: no derivation from the computed figures
